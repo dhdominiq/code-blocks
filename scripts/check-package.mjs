@@ -5,7 +5,7 @@ import path from 'node:path'
 
 const [, , os, resources] = process.argv
 const need = {
-  win: ['mingw/bin/g++.exe', 'mingw/bin/gdb.exe', 'mingw/bin/ld.exe.manifest', 'clangd/bin/clangd.exe', 'app.asar.unpacked/node_modules/node-pty/prebuilds/win32-x64/conpty.node'],
+  win: ['mingw/bin/g++.exe', 'mingw/bin/gdb.exe', 'mingw/bin/ld.exe', 'clangd/bin/clangd.exe', 'app.asar.unpacked/node_modules/node-pty/prebuilds/win32-x64/conpty.node'],
   mac: ['clangd/bin/clangd', 'app.asar.unpacked/node_modules/node-pty/prebuilds/darwin-arm64/pty.node', 'app.asar.unpacked/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper'],
   linux: ['clangd/bin/clangd', 'app.asar.unpacked/node_modules/node-pty/build/Release/pty.node']
 }[os]

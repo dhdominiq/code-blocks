@@ -28,7 +28,10 @@ jobs:
       - run: npm run fetch-tools
       - run: npm run typecheck
       - run: npm test
-      - run: npm run dist
+      # Later steps run even after a failed test, so one run shows every problem.
+      - id: dist
+        if: ${{ !cancelled() }}
+        run: npm run dist
       - name: Check the package contents
         shell: bash
         run: |
@@ -39,6 +42,7 @@ jobs:
           esac
       # The finished program is tested from a folder with Polish letters, as on many school accounts.
       - name: Test the packaged app
+        if: ${{ !cancelled() && steps.dist.outcome == 'success' }}
         shell: bash
         run: |
           if [ "$RUNNER_OS" = Windows ]; then

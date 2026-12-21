@@ -48,18 +48,26 @@ const MANIFEST = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 `
 /**
  * GCC itself declares UTF-8 support, but its assembler, linker and GDB do not, so they fail in
- * folders with letters outside the system code page. A manifest file next to a program declares it
- * without touching the program, whose digital signature stays valid.
+ * folders with letters outside the system code page. Windows reads this declaration only from
+ * inside a program, so it is added there; the changed files lose their author's signature.
  */
-function utf8(root) {
+async function utf8(root) {
+  const { NtExecutable, NtExecutableResource } = await import('resedit')
   const done = []
   for (const rel of fs.readdirSync(root, { recursive: true })) {
-    if (!/\.exe$/i.test(rel) || fs.readFileSync(path.join(root, rel)).includes('<assembly')) continue
-    fs.writeFileSync(path.join(root, `${rel}.manifest`), MANIFEST)
+    if (!/\.exe$/i.test(rel)) continue
+    const file = path.join(root, rel)
+    const data = fs.readFileSync(file)
+    if (data.includes('<assembly')) continue
+    const exe = NtExecutable.from(data, { ignoreCert: true })
+    const res = NtExecutableResource.from(exe)
+    res.entries.push({ type: 24, id: 1, lang: 1033, codepage: 0, bin: new TextEncoder().encode(MANIFEST).buffer })
+    res.outputResource(exe)
+    fs.writeFileSync(file, Buffer.from(exe.generate()))
     done.push(path.basename(rel))
   }
-  console.log('UTF-8 declared for', done.length, 'programs')
-  if (!done.includes('ld.exe') || !done.includes('gdb.exe')) throw new Error('unexpected toolkit layout')
+  console.log('UTF-8 declared in', done.length, 'programs')
+  for (const f of ['as.exe', 'ld.exe', 'gdb.exe']) if (!done.includes(f)) throw new Error(`unexpected toolkit layout: ${f}`)
 }
 
 const id = `${platform}-${arch}`
@@ -123,6 +131,6 @@ if (gcc) {
   fs.rmSync(path.join(out, 'mingw'), { recursive: true, force: true })
   fs.renameSync(path.join(dir, 'w64devkit'), path.join(out, 'mingw'))
   trim(path.join(out, 'mingw'))
-  utf8(path.join(out, 'mingw'))
+  await utf8(path.join(out, 'mingw'))
 }
 console.log('ready:', out, fs.readdirSync(out).join(', '))
