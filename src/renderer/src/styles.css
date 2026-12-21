@@ -57,8 +57,8 @@ kbd { font: 12px/1 'Figtree Variable', system-ui, sans-serif; color: var(--faint
 .menu-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; border-radius: 6px; white-space: nowrap; font-size: 13.5px; }
 .menu-item kbd { margin-left: auto; padding-left: 28px; }
 .menu-check { width: 15px; display: flex; }
-.menu-item:hover:not([aria-disabled=true]), .menu-item:focus-visible { background: var(--select); }
-.menu-item[aria-disabled=true] { opacity: .45; }
+.menu-item:hover:not([aria-disabled=true]):not(:disabled), .menu-item:focus-visible { background: var(--select); }
+.menu-item[aria-disabled=true], .menu-item:disabled { opacity: .45; }
 .menu-item.danger { color: var(--coral-text); }
 
 .toolbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 10px 9px; }
@@ -233,3 +233,7 @@ fieldset { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; } legend { fon
 @media (max-width: 1080px) { .toolbar .group:not(.center) .tool span { display: none; } .titlebar .title { display: none; } .titlebar.mac .title { display: block; } }
 @media (max-width: 760px) { .kinds { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* The console fills its panel with the terminal's own colour (see console.ts). */
+.console { background: #15171e; }
+[data-theme=light] .console { background: #fafbfd; }

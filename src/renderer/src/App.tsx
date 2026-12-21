@@ -5,7 +5,7 @@ import { set, useApp } from './store'
 import { Bottom } from './ui/Bottom'
 import { Debug } from './ui/Debug'
 import { Dialogs } from './ui/Dialogs'
-import { Context, StatusBar, Tabs, TitleBar, Toast, Toolbar } from './ui/Shell'
+import { Context, editorMenu, StatusBar, Tabs, TitleBar, Toast, Toolbar } from './ui/Shell'
 import { Side } from './ui/Side'
 import { Start } from './ui/Start'
 
@@ -38,7 +38,7 @@ function EditorPane() {
   const ref = useRef<HTMLDivElement>(null)
   const empty = useApp((s) => !s.active)
   useEffect(() => createEditor(ref.current!), [])
-  return <div className="editor" ref={ref} style={{ visibility: empty ? 'hidden' : undefined }} />
+  return <div className="editor" ref={ref} onContextMenu={editorMenu} style={{ visibility: empty ? 'hidden' : undefined }} />
 }
 
 export function App() {

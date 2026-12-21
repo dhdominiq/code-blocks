@@ -264,7 +264,7 @@ export function createEditor(el: HTMLElement): () => void {
   editor = monaco.editor.create(el, {
     ...options(), theme: isDark() ? 'blocks-dark' : 'blocks-light', model: null, automaticLayout: true, glyphMargin: true, fontFamily: "'JetBrains Mono', monospace", fontLigatures: false,
     folding: true, scrollBeyondLastLine: false, padding: { top: 12, bottom: 12 }, smoothScrolling: true, cursorSmoothCaretAnimation: 'off', bracketPairColorization: { enabled: true },
-    guides: { bracketPairs: false, indentation: true }, autoClosingBrackets: 'languageDefined', autoIndent: 'full', formatOnType: false, contextmenu: true, mouseWheelZoom: false, fixedOverflowWidgets: true,
+    guides: { bracketPairs: false, indentation: true }, autoClosingBrackets: 'languageDefined', autoIndent: 'full', formatOnType: false, contextmenu: false, mouseWheelZoom: false, fixedOverflowWidgets: true,
     lineNumbersMinChars: 3, stickyScroll: { enabled: false }, occurrencesHighlight: 'singleFile', unicodeHighlight: { ambiguousCharacters: false }, 'semanticHighlighting.enabled': true,
     renderLineHighlight: 'line', overviewRulerBorder: false, copyWithSyntaxHighlighting: true, linkedEditing: false
   })

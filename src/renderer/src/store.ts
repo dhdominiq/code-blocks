@@ -83,6 +83,9 @@ export interface App {
 export interface ContextItem {
   label?: string
   run?: () => void
+  /** Shortcut shown on the right. */
+  key?: string
+  disabled?: boolean
   danger?: boolean
   separator?: boolean
 }

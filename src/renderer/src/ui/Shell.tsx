@@ -3,8 +3,8 @@ import * as a from '../actions'
 import { api, basename, dirname, isMac } from '../api'
 import { buildMenus, command, keyLabel, pretty, run } from '../commands'
 import * as ed from '../editor'
-import { useT, type Key } from '../i18n'
-import { projectOf, set, targetOf, useApp, type App } from '../store'
+import { t, useT, type Key } from '../i18n'
+import { projectOf, set, targetOf, useApp, type App, type ContextItem } from '../store'
 import { FileIcon, Icon, Logo, type IconName, type Tone } from './Icon'
 
 /* ---- title bar with the menu (Windows and Linux); macOS uses the system menu ---- */
@@ -76,6 +76,37 @@ function editRole(role: string) {
     })
   } else if (role === 'selectAll' && ed.editor?.hasTextFocus()) ed.act('editor.action.selectAll')
   else document.execCommand(role)
+}
+
+/** Right-click in the editor: the app's own menu, in its language and with its shortcuts. */
+export function editorMenu(e: React.MouseEvent) {
+  const editor = ed.editor
+  if (!editor?.getModel() || !(e.target as HTMLElement).closest('.monaco-editor')) return
+  e.preventDefault()
+  // In the margin the right button sets a breakpoint condition.
+  if ((e.target as HTMLElement).closest('.margin, .find-widget, .rename-box')) return
+  let { clientX: x, clientY: y } = e
+  const at = e.button === 2 ? editor.getTargetAtClientPoint(x, y)?.position : null
+  if (at) {
+    if (!editor.getSelections()?.some((r) => !r.isEmpty() && r.containsPosition(at))) editor.setPosition(at)
+  } else if (e.button !== 2) {
+    // Opened from the keyboard: show it at the text cursor.
+    const c = editor.getScrolledVisiblePosition(editor.getPosition()!)
+    const box = editor.getDomNode()!.getBoundingClientRect()
+    if (c) [x, y] = [box.left + c.left, box.top + c.top + c.height]
+  }
+  editor.focus()
+  const s = useApp.getState()
+  const empty = !!editor.getSelection()?.isEmpty()
+  const cmd = (id: Key): ContextItem => ({ label: t(id), key: keyLabel(id), run: () => run(id), disabled: !!command(id).on && !command(id).on!(s) })
+  const role = (id: 'cut' | 'copy' | 'paste', key: string, disabled = false): ContextItem => ({ label: t(id), key: pretty(key), run: () => { editor.focus(); editRole(id) }, disabled })
+  const line: ContextItem = { separator: true }
+  set({ context: { x, y, items: [
+    role('cut', 'Mod+X', empty), role('copy', 'Mod+C', empty), role('paste', 'Mod+V'), line,
+    cmd('search.definition'), cmd('search.references'), cmd('edit.rename'), line,
+    cmd('edit.comment'), cmd('edit.format'), line,
+    cmd('debug.breakpoint'), cmd('debug.runTo')
+  ] } })
 }
 
 export function TitleBar() {
@@ -254,8 +285,25 @@ export function Context() {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!c) return
+    const before = document.activeElement as HTMLElement | null
     const off = (e: Event) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) set({ context: null })
+      if (!(e instanceof KeyboardEvent)) return void (ref.current?.contains(e.target as Node) || set({ context: null }))
+      const items = [...ref.current!.querySelectorAll<HTMLElement>('.menu-item:not(:disabled)')]
+      const i = items.indexOf(document.activeElement as HTMLElement)
+      if (e.key === 'ArrowDown') items[(i + 1) % items.length]?.focus()
+      else if (e.key === 'ArrowUp') items[(i <= 0 ? items.length : i) - 1]?.focus()
+      else if ((e.key === 'Enter' || e.key === ' ') && i >= 0) {
+        before?.focus()
+        items[i].click()
+      } else if (/^(Shift|Control|Alt|Meta)$/.test(e.key)) return
+      else {
+        // Escape closes the menu; any other key closes it and does its usual job.
+        before?.focus()
+        set({ context: null })
+        if (e.key !== 'Escape') return
+      }
+      e.preventDefault()
+      e.stopPropagation()
     }
     window.addEventListener('mousedown', off, true)
     window.addEventListener('keydown', off, true)
@@ -272,7 +320,11 @@ export function Context() {
   if (!c) return null
   return (
     <div className="popup context" role="menu" ref={ref}>
-      {c.items.map((x, i) => x.separator ? <hr key={i} /> : <button key={i} role="menuitem" className={`menu-item${x.danger ? ' danger' : ''}`} onClick={() => { set({ context: null }); x.run?.() }}>{x.label}</button>)}
+      {c.items.map((x, i) => x.separator ? <hr key={i} /> : (
+        <button key={i} role="menuitem" className={`menu-item${x.danger ? ' danger' : ''}`} disabled={x.disabled} onMouseDown={(e) => e.preventDefault()} onClick={() => { set({ context: null }); x.run?.() }}>
+          <span>{x.label}</span>{x.key && <kbd>{x.key}</kbd>}
+        </button>
+      ))}
     </div>
   )
 }
