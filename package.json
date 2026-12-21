@@ -1,0 +1,44 @@
+{
+  "name": "blocks-ide",
+  "productName": "Blocks",
+  "version": "1.0.0",
+  "description": "A modern, friendly C and C++ IDE for learners, compatible with Code::Blocks projects",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "main": "out/main/index.js",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.mjs",
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "fetch-tools": "node scripts/fetch-tools.mjs",
+    "dist": "npm run build && electron-builder --publish never"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "^0.9.12",
+    "node-pty": "^1.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "lucide-react": "^1.94.0",
+    "monaco-editor": "^0.58.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "zustand": "^5.1.0"
+  }
+}

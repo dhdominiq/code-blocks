@@ -1,0 +1,76 @@
+import type { Diagnostic, Severity } from './types'
+
+const POSITIONED = /^((?:[A-Za-z]:)?[^:\n]+):(\d+):(?:(\d+):)?\s+(fatal error|error|warning|note):\s+(.*)$/
+const LINK_AT = /^(?:.*?(?:ld|ld\.exe|collect2(?:\.exe)?):\s+)?((?:[A-Za-z]:)?[^:\n]+\.(?:c|cc|cpp|cxx|h|hpp)):(\d+):\s+(undefined reference to .*|multiple definition of .*)$/i
+const LINK_ANY = /(?:^|:\s*)((?:undefined reference to|multiple definition of) [`'"].*)$/
+const APPLE_UNDEF = /^\s+"(.+)", referenced from:$/
+const APPLE_DUP = /^duplicate symbol '(.+)' in:$/
+const LD_ERROR = /^.*?\bld(?:\.exe)?: (?:error: )?(cannot find .*|cannot open output file .*|library .* not found|library '.*' not found)$/
+
+/** Turns GCC, Clang and linker text into a list of problems. */
+export function parseDiagnostics(text: string): Diagnostic[] {
+  const out: Diagnostic[] = []
+  const seen = new Set<string>()
+  const add = (file: string, line: number, col: number, severity: Severity, message: string) => {
+    const key = `${file}|${line}|${col}|${message}`
+    if (seen.has(key)) return
+    seen.add(key)
+    out.push({ file, line, col, severity, message })
+  }
+  for (const raw of text.split(/\r?\n/)) {
+    let m = POSITIONED.exec(raw)
+    if (m) {
+      const sev = m[4] === 'fatal error' ? 'error' : (m[4] as Severity)
+      add(m[1], +m[2], m[3] ? +m[3] : 1, sev, m[5])
+    } else if ((m = LINK_AT.exec(raw))) {
+      add(m[1], +m[2], 1, 'error', m[3])
+    } else if ((m = LINK_ANY.exec(raw))) {
+      add('', 0, 0, 'error', m[1])
+    } else if ((m = APPLE_UNDEF.exec(raw))) {
+      add('', 0, 0, 'error', `undefined reference to '${m[1].replace(/^_(?=main$)/, '')}'`)
+    } else if ((m = APPLE_DUP.exec(raw))) {
+      add('', 0, 0, 'error', `multiple definition of '${m[1]}'`)
+    } else if ((m = LD_ERROR.exec(raw))) {
+      add('', 0, 0, 'error', m[1])
+    }
+  }
+  return out
+}
+
+/** Splits a command-line style string, honouring quotes and backslash-escaped quotes. */
+export function splitArgs(s: string): string[] {
+  const out: string[] = []
+  let cur = ''
+  let quote = ''
+  let started = false
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]
+    if (c === '\\' && s[i + 1] === '"') {
+      cur += '"'
+      i++
+      started = true
+    } else if (quote) {
+      if (c === quote) quote = ''
+      else cur += c
+    } else if (c === '"' || c === "'") {
+      quote = c
+      started = true
+    } else if (/\s/.test(c)) {
+      if (started) out.push(cur)
+      cur = ''
+      started = false
+    } else {
+      cur += c
+      started = true
+    }
+  }
+  if (started) out.push(cur)
+  return out
+}
+
+/** Compares program output the way online judges do: trailing blanks do not matter. */
+export function sameOutput(a: string, b: string): boolean {
+  const norm = (s: string) =>
+    s.replace(/\r\n?/g, '\n').split('\n').map((l) => l.trimEnd()).join('\n').trimEnd()
+  return norm(a) === norm(b)
+}
