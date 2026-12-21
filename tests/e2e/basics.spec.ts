@@ -22,6 +22,9 @@ test('errors are explained in plain language and lead to the line', async ({ ide
   await ide.openAndWait(ide.write('zle.cpp', '#include <iostream>\nusing namespace std;\nint main()\n{\n    int x = 5\n    cout << x << endl;\n    return 0;\n}\n'))
   await ide.page.keyboard.press('F9')
   await expect(ide.page.locator('.problem.error').first()).toContainText('Brakuje średnika')
+  // Exactly where it is missing: the end of line 5, in the list and beside the code.
+  await expect(ide.page.locator('.problem.error .problem-at').first()).toHaveText('zle.cpp:5')
+  await expect(ide.page.locator('.view-line', { hasText: 'int' }).filter({ hasText: 'Brakuje' })).toHaveCount(1)
   expect([5, 6]).toContain(await ide.state((s) => s.cursor.line))
   await ide.line(5)
   await ide.page.keyboard.press('End')
@@ -157,6 +160,7 @@ test('settings, language and every dialog work', async ({ ide }) => {
   await expect(ide.page.getByRole('dialog')).toContainText('Appearance')
   await ide.page.selectOption('[data-setting=theme]', 'light')
   await expect(ide.page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await ide.page.click('[data-settings=compiler]')
   await ide.page.selectOption('[data-setting=cppStandard]', 'gnu++20')
   await expect.poll(() => fs.readFileSync(path.join(ide.home, 'settings.json'), 'utf8')).toContain('gnu++20')
   await ide.page.keyboard.press('Escape')

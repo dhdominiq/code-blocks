@@ -520,6 +520,10 @@ export function problems(s = get()) {
   return [...s.buildDiags.filter((d) => d.severity !== 'note'), ...live]
 }
 
+useApp.subscribe((s, p) => {
+  if (s.buildDiags !== p.buildDiags || s.liveDiags !== p.liveDiags || s.active !== p.active || s.settings !== p.settings) queueMicrotask(() => ed.drawInline(problems()))
+})
+
 /* ---- debugging ---- */
 
 export async function debugStartOrContinue() {
@@ -662,7 +666,11 @@ export async function openLesson(id: string): Promise<boolean> {
     for (const f of l.data ?? []) if ((await api.mtime(joinPath(x.root, f.name))) === null) await api.createFile(joinPath(x.root, f.name), f.text)
     if ((await api.mtime(x.owner)) === null) {
       if (x.text.project) await api.createProject({ dir: x.dir, name: l.name, lang: 'cpp', files: x.text.files })
-      else await api.createFile(x.main, x.text.files[0].text)
+      else {
+        // Work from the shorter course of version 1.0 continues under the new name.
+        const before = l.was ? await api.readFile(joinPath(x.root, `${l.was}.cpp`)).catch(() => null) : null
+        await api.createFile(x.main, before?.text.replaceAll('11-numbers.txt', 'dane.txt') ?? x.text.files[0].text)
+      }
       set((s) => ({ folderTick: s.folderTick + 1 }))
     }
   } catch (e) {
@@ -701,6 +709,13 @@ export async function resetLesson(id: string) {
   set({ results: get().tests.map(() => null) })
 }
 
+export const focusEditor = () => setTimeout(() => ed.editor?.focus())
+/** The introduction needs an open program to point at. */
+export async function startTour() {
+  if (!get().docs.length) await quickProgram()
+  set({ tour: 0, dialog: null, bottomOpen: true, sideOpen: true })
+}
+
 /* ---- search ---- */
 
 const openTexts = () => Object.fromEntries(get().docs.map((d) => [d.path, ed.modelOf(d.path)?.getValue() ?? '']))
@@ -735,7 +750,7 @@ export async function changeSettings(patch: Partial<Settings>) {
   applyTheme()
   if ('compilerPath' in patch) await refreshTools()
   else if ('braceStyle' in patch) void startLsp()
-  else if (['cppStandard', 'cStandard', 'warnings'].some((k) => k in patch)) void sendCommands()
+  else if (['cppStandard', 'cStandard', 'warnings', 'defines', 'extraFlags'].some((k) => k in patch)) void sendCommands()
   if ('examMode' in patch || 'liveErrors' in patch || 'lang' in patch) {
     void startLsp()
     ed.drawBuildMarkers(get().buildDiags)
@@ -750,7 +765,7 @@ export function applyTheme() {
   const dark = ed.isDark()
   document.documentElement.dataset.theme = dark ? 'dark' : 'light'
   document.documentElement.lang = get().settings.lang
-  void api.setTitleBar(dark ? '#15171e' : '#eef0f6', dark ? '#c9cede' : '#3b4356')
+  void api.setTitleBar(dark ? '#2a2a2c' : '#f1f1f3', dark ? '#d5d5d8' : '#3a3a3d')
   con.theme(dark)
 }
 
@@ -769,6 +784,7 @@ export async function start() {
   if (session.activeProject && get().projects.some((p) => p.file === session.activeProject)) set({ activeProject: session.activeProject })
   if (session.active && docOf(session.active)) activate(session.active)
   set({ ready: true })
+  const first = !settings.tourDone && !session.files.length && !session.recent.length && !session.projects.length
   // From the first moment: the tools below may take seconds to start.
   let timer = 0
   let last = JSON.stringify(sessionOf(get()))
@@ -781,6 +797,9 @@ export async function start() {
     }, 500)
   })
   for (const f of await api.startupFiles()) await openPath(f)
+  // The very first start shows a ready program, not an empty window.
+  if (first && !get().docs.length) await quickProgram()
+  if (!settings.tourDone && get().docs.length) set({ tour: 0 })
   await tools
   await startLsp()
 }

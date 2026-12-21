@@ -1,6 +1,6 @@
 appId: org.ceplus.ide
 productName: CePlus
-copyright: GPL-3.0-or-later
+copyright: © 2026 Dominik Pala, GPL-3.0-or-later
 directories: { output: dist, buildResources: build }
 # Each system lists its files in full: a list with only exclusions would pack the whole folder, and
 # the platform placeholder means the building machine, not the target.
@@ -50,7 +50,7 @@ linux:
   category: Development
   target: [{ target: AppImage }, { target: deb }]
   artifactName: CePlus-${version}-linux-${arch}.${ext}
-  maintainer: CePlus
+  maintainer: Dominik Pala
   synopsis: Friendly C and C++ IDE
 deb:
   depends: [g++, gdb, libgtk-3-0 | libgtk-3-0t64, libnss3, libasound2 | libasound2t64, libgbm1, libxss1, libxtst6, libatspi2.0-0 | libatspi2.0-0t64, libuuid1, libnotify4, xdg-utils]

@@ -17,7 +17,7 @@ export function Side() {
     <aside className="side">
       <div className="side-tabs" role="tablist">
         {TABS.map(([id, icon]) => (
-          <button key={id} role="tab" aria-selected={side === id} onClick={() => set({ side: id })} data-side={id} title={t(id)} aria-label={t(id)}><Icon name={icon} tone="blue" size={18} /><span>{t(id)}</span></button>
+          <button key={id} role="tab" aria-selected={side === id} onClick={() => set({ side: id })} data-side={id} title={t(id)} aria-label={t(id)}><Icon name={icon} size={18} /><span>{t(id)}</span></button>
         ))}
       </div>
       <div className="side-body">{side === 'files' ? <Files /> : side === 'symbols' ? <Symbols /> : side === 'search' ? <Search /> : <Learn />}</div>
@@ -62,7 +62,7 @@ function ProjectNode({ p }: { p: Project }) {
   return (
     <div className="project">
       <div className={`row head${current ? ' current' : ''}`} onContextMenu={(e) => menu(e, items)}>
-        <button className="grow" aria-expanded={open} onClick={() => setOpen(!open)}><span className={`twist${open ? ' open' : ''}`}><Icon name="chevron" size={14} /></span><Icon name="project" tone="blue" size={17} /><span>{p.title}</span></button>
+        <button className="grow" aria-expanded={open} onClick={() => setOpen(!open)}><span className={`twist${open ? ' open' : ''}`}><Icon name="chevron" size={14} /></span><Icon name="project" size={17} /><span>{p.title}</span></button>
         <button className="mini" aria-label={t('more')} title={t('more')} onClick={(e) => menu(e, items)}><Icon name="more" size={16} /></button>
       </div>
       {open && groups.map(([label, units]) => units.length > 0 && (
@@ -100,7 +100,7 @@ function Folder({ path, depth }: { path: string; depth: number }) {
         <div key={e.path}>
           <button className="row file" style={{ paddingLeft: 14 + depth * 14 }} aria-expanded={open.has(e.path)}
             onClick={() => setOpen((o) => { const n = new Set(o); if (!n.delete(e.path)) n.add(e.path); return n })}>
-            <span className={`twist${open.has(e.path) ? ' open' : ''}`}><Icon name="chevron" size={13} /></span><Icon name="folder" tone="amber" size={16} /><span>{e.name}</span>
+            <span className={`twist${open.has(e.path) ? ' open' : ''}`}><Icon name="chevron" size={13} /></span><Icon name="folder" size={16} /><span>{e.name}</span>
           </button>
           {open.has(e.path) && <Folder path={e.path} depth={depth + 1} />}
         </div>

@@ -208,6 +208,22 @@ export function drawBuildMarkers(list: Diagnostic[]) {
   }
 }
 
+/** The explanation in words, at the end of the line it is about. */
+let inline: monaco.editor.IEditorDecorationsCollection | null = null
+export function drawInline(list: Diagnostic[]) {
+  const m = current ? models.get(current) : null
+  inline?.clear()
+  if (!m || !editor || get().settings.examMode) return
+  const first = new Map<number, Diagnostic>()
+  for (const d of list) if (d.file === current && d.line > 0 && d.line <= m.getLineCount() && (!first.has(d.line) || (d.severity === 'error' && first.get(d.line)!.severity !== 'error'))) first.set(d.line, d)
+  inline = editor.createDecorationsCollection([...first.values()].map((d) => {
+    const col = m.getLineMaxColumn(d.line)
+    // The first sentence is enough here; the Problems tab has the rest.
+    const text = (explain(d.message, get().settings.lang) ?? d.message).split(/(?<=[.!?])\s/)[0]
+    return { range: new monaco.Range(d.line, col, d.line, col), options: { showIfCollapsed: true, after: { content: `\u2003\u2003${text}`, inlineClassName: `inline-problem ${d.severity}`, cursorStops: monaco.editor.InjectedTextCursorStops.None } } }
+  }))
+}
+
 /* ---- themes ---- */
 
 const common = (c: Record<string, string>): monaco.editor.ITokenThemeRule[] => [
@@ -219,27 +235,33 @@ const common = (c: Record<string, string>): monaco.editor.ITokenThemeRule[] => [
   { token: 'property', foreground: c.prop }, { token: 'enumMember', foreground: c.number }, { token: 'parameter', foreground: c.param }, { token: 'variable', foreground: c.text }, { token: 'identifier', foreground: c.text },
   { token: 'delimiter', foreground: c.punct }, { token: '', foreground: c.text }
 ]
-monaco.editor.defineTheme('ceplus-dark', {
-  base: 'vs-dark', inherit: true,
-  rules: common({ comment: '7a839c', keyword: '7fb0ff', macro: 'f0928e', string: '8fd6a5', escape: 'f5c869', number: 'f5c869', type: 'f5c869', func: 'a9d3ff', name: 'b9c2d8', prop: 'd5c4f7', param: 'e6d3b8', text: 'dfe4f0', punct: 'a5aec4' }),
-  colors: {
-    'editor.background': '#1a1d26', 'editor.foreground': '#dfe4f0', 'editorLineNumber.foreground': '#5d6680', 'editorLineNumber.activeForeground': '#c9d0e2',
-    'editor.lineHighlightBackground': '#222633', 'editor.lineHighlightBorder': '#00000000', 'editorCursor.foreground': '#7fb0ff', 'editor.selectionBackground': '#33508a88',
-    'editorIndentGuide.background1': '#272c3a', 'editorIndentGuide.activeBackground1': '#3d4560', 'editorWidget.background': '#222633', 'editorWidget.border': '#343b4f',
-    'editorSuggestWidget.selectedBackground': '#33508a', 'editorHoverWidget.background': '#222633', 'editorHoverWidget.border': '#343b4f', 'input.background': '#15171e', 'focusBorder': '#4c8dff',
-    'editorError.foreground': '#ff7b76', 'editorWarning.foreground': '#f5b83d', 'scrollbarSlider.background': '#4a536b55', 'menu.background': '#222633', 'menu.foreground': '#dfe4f0', 'menu.selectionBackground': '#33508a'
-  }
-})
-monaco.editor.defineTheme('ceplus-light', {
-  base: 'vs', inherit: true,
-  rules: common({ comment: '6b7387', keyword: '1f5fd0', macro: 'b83a34', string: '1b7a45', escape: '94630a', number: '94630a', type: '8a5a00', func: '0f4f9e', name: '4b5469', prop: '6741b5', param: '7a4b12', text: '1d2230', punct: '586178' }),
-  colors: {
-    'editor.background': '#ffffff', 'editor.foreground': '#1d2230', 'editorLineNumber.foreground': '#9aa2b6', 'editorLineNumber.activeForeground': '#3b4356',
-    'editor.lineHighlightBackground': '#f4f6fb', 'editor.lineHighlightBorder': '#00000000', 'editorCursor.foreground': '#1f5fd0', 'editor.selectionBackground': '#bcd3ff99',
-    'editorIndentGuide.background1': '#e9ecf3', 'editorIndentGuide.activeBackground1': '#c3cadb', 'editorWidget.background': '#ffffff', 'editorWidget.border': '#d5dae6',
-    'editorError.foreground': '#d0332d', 'editorWarning.foreground': '#b87a00', 'focusBorder': '#1f5fd0', 'scrollbarSlider.background': '#9aa2b655'
-  }
-})
+/** The second palette repeats the colours of Code::Blocks: blue keywords, green directives, red-pink numbers. */
+const RULES = {
+  'ceplus-dark': { comment: '8a8a90', keyword: '74b2f2', macro: 'd99a6c', string: '8fc98f', escape: 'e0b56a', number: 'e0b56a', type: '78c4c0', func: 'dcd29a', name: 'c8c8cc', prop: 'b9b4e6', param: 'd8c4ae', text: 'e9e9eb', punct: 'b6b6bb' },
+  'ceplus-light': { comment: '6a6a70', keyword: '0b57ad', macro: '9a4a12', string: '1b6e3c', escape: '8a5a00', number: '8a5a00', type: '0f6b69', func: '6b5400', name: '4d4d52', prop: '5747a3', param: '704a1c', text: '1d1d1f', punct: '55555b' },
+  'classic-dark': { comment: '9a9a9f', keyword: '7f9dff', macro: '5fc46a', string: '8fb4ff', escape: 'ffb86c', number: 'f08ae0', type: '7f9dff', func: 'e9e9eb', name: 'e9e9eb', prop: 'e9e9eb', param: 'e9e9eb', text: 'e9e9eb', punct: 'ff8a7a' },
+  'classic-light': { comment: '6f6f6f', keyword: '0000a0', macro: '007a00', string: '0000ff', escape: 'b35900', number: 'c000c0', type: '0000a0', func: '000000', name: '000000', prop: '000000', param: '000000', text: '000000', punct: 'd00000' }
+}
+for (const [name, rules] of Object.entries(RULES)) {
+  const dark = name.endsWith('dark')
+  monaco.editor.defineTheme(name, {
+    base: dark ? 'vs-dark' : 'vs', inherit: true, rules: common(rules),
+    colors: dark ? {
+      'editor.background': '#1e1e1f', 'editor.foreground': '#e9e9eb', 'editorLineNumber.foreground': '#77777d', 'editorLineNumber.activeForeground': '#d5d5d8',
+      'editor.lineHighlightBackground': '#28282a', 'editor.lineHighlightBorder': '#00000000', 'editorCursor.foreground': '#ffffff', 'editor.selectionBackground': '#3b6390aa',
+      'editorIndentGuide.background1': '#303033', 'editorIndentGuide.activeBackground1': '#55555a', 'editorWidget.background': '#2f2f31', 'editorWidget.border': '#4a4a4e',
+      'editorSuggestWidget.selectedBackground': '#2b4a6b', 'editorHoverWidget.background': '#2f2f31', 'editorHoverWidget.border': '#4a4a4e', 'input.background': '#1e1e1f', 'focusBorder': '#3d8fe6',
+      'editorError.foreground': '#ff7a69', 'editorWarning.foreground': '#e8a33d', 'scrollbarSlider.background': '#7a7a8055'
+    } : {
+      'editor.background': '#ffffff', 'editor.foreground': '#1d1d1f', 'editorLineNumber.foreground': '#9b9ba1', 'editorLineNumber.activeForeground': '#3a3a3d',
+      'editor.lineHighlightBackground': '#f5f5f7', 'editor.lineHighlightBorder': '#00000000', 'editorCursor.foreground': '#000000', 'editor.selectionBackground': '#b9d7f8aa',
+      'editorIndentGuide.background1': '#ebebee', 'editorIndentGuide.activeBackground1': '#c4c4ca', 'editorWidget.background': '#ffffff', 'editorWidget.border': '#d2d2d7',
+      'editorError.foreground': '#cf3f2e', 'editorWarning.foreground': '#b97400', 'focusBorder': '#1f6fd1', 'scrollbarSlider.background': '#9b9ba155'
+    }
+  })
+}
+const themeName = () => `${get().settings.codeColors === 'classic' ? 'classic' : 'ceplus'}-${isDark() ? 'dark' : 'light'}`
+const fontOf = (f: string) => `${f === 'system' ? "ui-monospace, 'SF Mono', Menlo, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono'" : f === 'courier' ? "'Courier New', Courier" : "'JetBrains Mono'"}, monospace`
 
 export const isDark = () => {
   const th = get().settings.theme
@@ -250,6 +272,7 @@ function options(): monaco.editor.IStandaloneEditorConstructionOptions {
   const s = get().settings
   const help = s.suggestions && !s.examMode
   return {
+    fontFamily: fontOf(s.codeFont), lineNumbers: s.lineNumbers ? 'on' : 'off', renderWhitespace: s.showSpaces ? 'all' : 'selection',
     fontSize: s.fontSize, lineHeight: Math.round(s.fontSize * 1.6), wordWrap: s.wordWrap ? 'on' : 'off', minimap: { enabled: s.minimap },
     quickSuggestions: help ? { other: true, comments: false, strings: false } : false, suggestOnTriggerCharacters: help, parameterHints: { enabled: help },
     tabCompletion: help ? 'on' : 'off', wordBasedSuggestions: 'off', snippetSuggestions: help ? 'inline' : 'none', acceptSuggestionOnEnter: 'smart',
@@ -258,14 +281,14 @@ function options(): monaco.editor.IStandaloneEditorConstructionOptions {
   }
 }
 export function applySettings() {
-  monaco.editor.setTheme(isDark() ? 'ceplus-dark' : 'ceplus-light')
+  monaco.editor.setTheme(themeName())
   editor?.updateOptions(options())
   for (const m of models.values()) m.updateOptions({ tabSize: get().settings.tabSize })
 }
 
 export function createEditor(el: HTMLElement): () => void {
   editor = monaco.editor.create(el, {
-    ...options(), theme: isDark() ? 'ceplus-dark' : 'ceplus-light', model: null, automaticLayout: true, glyphMargin: true, fontFamily: "'JetBrains Mono', monospace", fontLigatures: false,
+    ...options(), theme: themeName(), model: null, automaticLayout: true, glyphMargin: true, fontLigatures: false,
     folding: true, scrollBeyondLastLine: false, padding: { top: 12, bottom: 12 }, smoothScrolling: true, cursorSmoothCaretAnimation: 'off', bracketPairColorization: { enabled: true },
     guides: { bracketPairs: false, indentation: true }, autoClosingBrackets: 'languageDefined', autoIndent: 'full', formatOnType: false, contextmenu: false, mouseWheelZoom: false, fixedOverflowWidgets: true,
     lineNumbersMinChars: 3, stickyScroll: { enabled: false }, occurrencesHighlight: 'singleFile', unicodeHighlight: { ambiguousCharacters: false }, 'semanticHighlighting.enabled': true,

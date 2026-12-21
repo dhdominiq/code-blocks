@@ -5,9 +5,9 @@ import { basename } from '../api'
 import * as con from '../console'
 import { useT } from '../i18n'
 import { set, useApp, type BottomTab } from '../store'
-import { Icon, type IconName, type Tone } from './Icon'
+import { Icon, type IconName } from './Icon'
 
-const TABS: [BottomTab, IconName, Tone][] = [['console', 'console', 'green'], ['problems', 'problems', 'coral'], ['log', 'log', 'amber'], ['tests', 'tests', 'green']]
+const TABS: [BottomTab, IconName][] = [['console', 'console'], ['problems', 'problems'], ['log', 'log'], ['tests', 'tests']]
 
 export function Bottom() {
   const t = useT()
@@ -18,9 +18,9 @@ export function Bottom() {
   return (
     <section className="bottom">
       <div className="bottom-tabs" role="tablist">
-        {TABS.map(([id, icon, tone]) => (
+        {TABS.map(([id, icon]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => a.show(id)} data-tab={id}>
-            <Icon name={icon} tone={tone} size={17} /><span>{t(id)}</span>
+            <Icon name={icon} size={17} /><span>{t(id)}</span>
             {id === 'problems' && count > 0 && <b className="badge">{count}</b>}
             {id === 'tests' && results.some(Boolean) && <b className={`badge${passed === results.length ? ' ok' : ''}`}>{passed}/{results.length}</b>}
           </button>
@@ -64,7 +64,7 @@ function Problems() {
         const help = s.settings.examMode ? null : explain(d.message, lang)
         return (
           <button key={i} className={`problem ${d.severity}`} onClick={() => d.file && d.line && void a.goToFile(d.file, d.line, d.col)}>
-            <Icon name="problems" tone={d.severity === 'error' ? 'coral' : 'amber'} size={18} />
+            <Icon name={d.severity === 'error' ? 'error' : 'warn'} tone={d.severity === 'error' ? 'coral' : 'amber'} size={18} />
             <span className="problem-text">{help && <strong>{help}</strong>}<code>{d.message}</code></span>
             {d.file && <span className="problem-at">{basename(d.file)}{d.line ? `:${d.line}` : ''}</span>}
           </button>
@@ -105,7 +105,7 @@ function Tests() {
               {r && <span className={`verdict ${r.status}`}>{t(r.status)}{r.status !== 'timeout' && ` · ${(r.ms / 1000).toFixed(2)} s`}</span>}
               <span className="grow" />
               {r?.status === 'fail' && <button className="link" onClick={() => edit(i, { expected: r.output })}>{t('useActual')}</button>}
-              <button className="mini" aria-label={t('remove')} title={t('remove')} onClick={() => a.setTests(tests.filter((_, n) => n !== i), results.filter((_, n) => n !== i))}><Icon name="trash" tone="coral" size={16} /></button>
+              <button className="mini" aria-label={t('remove')} title={t('remove')} onClick={() => a.setTests(tests.filter((_, n) => n !== i), results.filter((_, n) => n !== i))}><Icon name="trash" size={16} /></button>
             </div>
             <div className="test-io">
               <label>{t('input')}<textarea spellCheck={false} value={x.input} onChange={(e) => edit(i, { input: e.target.value })} /></label>

@@ -1,10 +1,10 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { parseDiagnostics, splitArgs } from '../shared/diagnostics'
+import { parseDiagnostics, pinpoint, splitArgs } from '../shared/diagnostics'
 import {
   isC, isSource,
   type BuildRequest, type BuildResult, type FlagSet, type LogLine, type Project, type Settings, type Target, type Toolchain, type Unit
@@ -98,6 +98,8 @@ export function compileFlags(ctx: Context, source: string, given: string[]): str
   return [
     ...(own.some(isWarn) ? [] : warningFlags(ctx.settings.warnings)),
     ...(own.some(isStd) ? [] : [`-std=${c ? ctx.settings.cStandard : ctx.settings.cppStandard}`]),
+    ...splitArgs(ctx.settings.defines.replace(/[,;]/g, ' ')).map((d) => (d.startsWith('-D') ? d : `-D${d}`)),
+    ...splitArgs(ctx.settings.extraFlags),
     ...own,
     ...sanitizeFlags(ctx),
     ...compatFlags(source)
@@ -106,6 +108,8 @@ export function compileFlags(ctx: Context, source: string, given: string[]): str
 
 const libArg = (l: string, dir: string) =>
   /[\\/]|\.(a|lib|so|dylib|o)$/i.test(l) ? path.resolve(dir, l) : `-l${l.replace(/^lib(?=.+)/, '')}`
+
+const globalLibs = (ctx: Context, dir: string) => splitArgs(ctx.settings.linkLibs.replace(/[,;]/g, ' ')).map((l) => (l.startsWith('-') ? l : libArg(l, dir)))
 
 let active = new Set<ChildProcess>()
 let cancelled = false
@@ -117,7 +121,8 @@ export function cancelBuild() {
 
 function run(file: string, args: string[], cwd: string, env: NodeJS.ProcessEnv): Promise<{ code: number; text: string }> {
   return new Promise((done) => {
-    const child = spawn(file, args, { cwd, env: { ...env, LC_ALL: 'C' }, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+    // PWD: without it the debug data names the folder behind a link, and breakpoints would not match.
+    const child = spawn(file, args, { cwd, env: { ...env, PWD: cwd, LC_ALL: 'C' }, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
     active.add(child)
     const parts: Buffer[] = []
     let size = 0
@@ -217,9 +222,18 @@ async function buildWith(plain: PlainPaths, req: BuildRequest, project: Project 
   const pl = ctx.settings.lang === 'pl'
   const say = (kind: LogLine['kind'], text: string) => ctx.log([{ kind, text }])
   let text = ''
+  const texts = new Map<string, string[]>()
+  const linesOf = (f: string) => {
+    if (!texts.has(f)) {
+      let text = ''
+      try { text = readFileSync(f, 'latin1') } catch { /* the message then stays where the compiler put it */ }
+      texts.set(f, text.split(/\r?\n/))
+    }
+    return texts.get(f)!
+  }
   const result = (ok: boolean, exe: string | null, cwd: string, args: string[], runnable: boolean): BuildResult => ({
     ok, cancelled, exe, cwd, args, runnable, ms: Date.now() - started,
-    diagnostics: parseDiagnostics(text).map((d) => ({ ...d, file: d.file && path.resolve(cwdOf, d.file) }))
+    diagnostics: parseDiagnostics(text).map((d) => pinpoint({ ...d, file: d.file && path.resolve(cwdOf, d.file) }, linesOf))
   })
 
   const t = project?.targets.find((x) => x.name === req.target) ?? project?.targets.find((x) => x.name === project.defaultTarget) ?? null
@@ -267,9 +281,10 @@ async function buildWith(plain: PlainPaths, req: BuildRequest, project: Project 
   } else {
     const src = path.basename(req.path)
     const c = isC(src)
-    units = [{ source: src, object: fileObject(req.path), cc: c ? ctx.tools.cc : ctx.tools.cxx, args: [...compileFlags(ctx, src, []), '-g'] }]
+    units = [{ source: src, object: fileObject(req.path), cc: c ? ctx.tools.cc : ctx.tools.cxx, args: [...compileFlags(ctx, src, ctx.settings.optimize ? ['-O2'] : []), '-g'] }]
     exe = fileExe(req.path)
-    link = { file: units[0].cc, args: ['-o', exe, units[0].object, ...sanitizeFlags(ctx).slice(0, 1), ...(c && !win ? ['-lm'] : [])] }
+    runArgs = splitArgs(ctx.settings.programArgs)
+    link = { file: units[0].cc, args: ['-o', exe, units[0].object, ...sanitizeFlags(ctx).slice(0, 1), ...globalLibs(ctx, cwdOf), ...(c && !win ? ['-lm'] : [])] }
   }
 
   const runnable = type === 0 || type === 1

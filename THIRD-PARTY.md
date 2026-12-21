@@ -12,6 +12,7 @@ The test folder contains three unmodified project and workspace files from the C
 | [React](https://react.dev), [zustand](https://github.com/pmndrs/zustand), [xmldom](https://github.com/xmldom/xmldom) | interface, data | MIT |
 | [clangd](https://clangd.llvm.org) 23.1.0 | hints, live errors, formatting | Apache-2.0 with LLVM exception |
 | [w64devkit](https://github.com/skeeto/w64devkit) 2.12.1 (Windows only) | GCC compiler and GDB debugger, run as separate programs | GPL-3.0 with runtime exception and others; sources are published with each w64devkit release |
-| [Figtree](https://github.com/erikdkennedy/figtree), [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | fonts | OFL-1.1 |
+| [Fluent System Icons](https://github.com/microsoft/fluentui-system-icons) | icons | MIT |
+| [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | code font | OFL-1.1 |
 
 The w64devkit programs are unmodified. Tools that are not needed for C and C++ were left out (see `scripts/fetch-tools.mjs`).

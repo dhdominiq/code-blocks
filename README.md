@@ -1,6 +1,6 @@
 # CePlus
 
-**Prosty, nowoczesny program do nauki C i C++.** Działa jak Code::Blocks i otwiera te same projekty, ale nie wygląda jak z 2005 roku.
+**Edytor C i C++ do nauki.** Działa jak Code::Blocks i otwiera te same projekty, tylko łatwiej się w nim odnaleźć.
 
 *A simple, modern C and C++ IDE for learners. It works like Code::Blocks and opens the same projects. The interface is available in Polish and English.*
 
@@ -12,16 +12,18 @@
 - Projekty `.cbp` i `.workspace`: otwiera je i zapisuje tak, że nadal działają w Code::Blocks 25.03
 - Te same skróty: `F9` zbuduj i uruchom, `Ctrl+F9` zbuduj, `F8` debuguj, `F7` następna linia, `F5` punkt przerwania, `F4` do kursora
 - Wersje Debug i Release, konsola z kodem wyjścia i czasem działania, zakładki, zwijanie kodu, skróty słowne (`for` + Tab), przełączanie `.h` / `.cpp` pod `F11`
+- Ustawienia kompilatora: wersja języka, ostrzeżenia, optymalizacja, własne opcje, definicje i biblioteki, argumenty programu; kolory kodu jak w Code::Blocks
 - Na Windows kompilator GCC i debugger GDB są w instalatorze. Nic nie trzeba ustawiać
 
 **To, czego tam brakuje**
-- Kurs C++ krok po kroku: 14 krótkich lekcji z opisanym przykładem i zadaniem, które program sam sprawdza
-- Objaśnienia błędów po polsku, z przejściem do właściwej linii
+- Przy pierwszym uruchomieniu gotowy program „Witaj, świecie!” i krótki przewodnik po oknie, który można pominąć
+- Kurs C++: 32 lekcje w 6 rozdziałach, od `cout` do NWD, sortowania, szyfru Cezara i plików z danymi. Każda ma zadanie, które program sprawdza
+- Objaśnienia błędów po polsku, obok linii, której dotyczą. Brak średnika jest pokazany tam, gdzie go brakuje, a nie linię niżej
 - Błędy i podpowiedzi widoczne już podczas pisania, idź do definicji, zmiana nazwy w całym projekcie
 - Program działa w konsoli wewnątrz okna, z przyciskiem Zatrzymaj na nieskończone pętle (podczas debugowania na Windows konsola otwiera się osobno)
 - Debugger od razu pokazuje zmienne i zawartość `vector` oraz `string`, a przy awarii wskazuje linię
 - Testy: wpisujesz dane i oczekiwany wynik, program sprawdza się sam
-- Tryb egzaminu: jednym kliknięciem wyłącza podpowiedzi i objaśnienia
+- Tryb maturalny: jednym kliknięciem wyłącza podpowiedzi i objaśnienia
 - Ciemny i jasny motyw, automatyczny zapis, przykłady na start, poprawna obsługa polskich znaków
 
 **Czego celowo nie ma:** edytora okienek wxSmith, wtyczek i skryptów, kreatorów dla mikrokontrolerów, Fortrana i D, dziesiątek zakładek z ustawieniami. Nie ma też żadnego AI.
@@ -56,4 +58,4 @@ npm run dist          # instalatory w folderze dist/
 | `src/renderer` | interfejs |
 | `tests/unit`, `tests/e2e` | testy |
 
-Uzasadnienie decyzji: [docs/DECYZJE.md](docs/DECYZJE.md). Licencja: GPL-3.0, tak jak Code::Blocks. Projekt niezależny, niezwiązany z zespołem Code::Blocks. Użyte składniki: [THIRD-PARTY.md](THIRD-PARTY.md).
+Uzasadnienie decyzji: [docs/DECYZJE.md](docs/DECYZJE.md). © 2026 Dominik Pala. Licencja: GPL-3.0, tak jak Code::Blocks. Projekt niezależny, niezwiązany z zespołem Code::Blocks. Użyte składniki: [THIRD-PARTY.md](THIRD-PARTY.md).

@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { DapDebugger } from '../../src/main/debug/dap'
@@ -98,5 +99,28 @@ describe('debugging', () => {
       d.start({ exe: b.exe!, args: [], cwd: dir, breakpoints: {}, cols: 80, rows: 24 }).catch(fail)
     })
     expect(got.type === 'stopped' && got.frames.find((x) => x.file)!.line).toBe(4)
+  })
+  it('stops in a folder reached through a link', async () => {
+    fs.mkdirSync(path.join(dir, 'prawdziwy'))
+    const link = path.join(dir, 'skrot')
+    fs.symlinkSync(path.join(dir, 'prawdziwy'), link, 'junction')
+    const f = write('skrot/a.cpp', 'int main() {\n  int x = 1;\n  x++;\n  return x - 2;\n}\n')
+    const b = await single(f)
+    const got = await new Promise<DebugEvent>((done, fail) => {
+      const d = make({
+        tools: ctx.tools, env: toolEnv(ctx.tools) as Record<string, string>, output: () => {}, onInput: () => {}, onResize: () => {},
+        emit: (e) => {
+          if (e.type === 'ended') fail(new Error('did not stop'))
+          if (e.type !== 'stopped') return
+          done(e)
+          setTimeout(() => d.stop(), 0)
+        }
+      })
+      d.start({ exe: b.exe!, args: [], cwd: link, breakpoints: { [f]: [{ line: 3 }] }, cols: 80, rows: 24 }).catch(fail)
+    })
+    const at = got.type === 'stopped' ? got.frames[0] : null
+    expect(at?.line).toBe(3)
+    // The same path the file is open under, or a second tab would appear.
+    expect(path.relative(f, at!.file!)).toBe('')
   })
 })

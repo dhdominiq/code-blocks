@@ -19,7 +19,7 @@ CKE nie publikuje uzasadnienia swojego wyboru. Poniższe powody to **wniosek** z
 | `F9` i konsola z kodem wyjścia | tak samo |
 | Debugger | te same klawisze, prostszy panel |
 | Projekty `.cbp` | ten sam format, nieznane fragmenty pliku pozostają nietknięte |
-| Zakaz AI na egzaminie | AI nie ma w ogóle, jest za to tryb egzaminu |
+| Zakaz AI na egzaminie | AI nie ma w ogóle, jest za to tryb maturalny |
 
 ## Napisane od nowa, a nie przerobione
 

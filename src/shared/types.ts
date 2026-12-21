@@ -18,6 +18,20 @@ export interface Settings {
   cStandard: string
   warnings: 'off' | 'normal' | 'strict'
   sanitize: boolean
+  /** -O2 for single files. */
+  optimize: boolean
+  /** Free text, as in the compiler settings of Code::Blocks. */
+  defines: string
+  extraFlags: string
+  linkLibs: string
+  /** Given to programs that are single files. */
+  programArgs: string
+  codeFont: 'jetbrains' | 'system' | 'courier'
+  codeColors: 'ceplus' | 'classic'
+  lineNumbers: boolean
+  showSpaces: boolean
+  /** The introduction was finished or skipped. */
+  tourDone: boolean
   compilerPath: string
   workFolder: string
   /** Finished lessons of the course. */
@@ -308,7 +322,7 @@ export interface Events {
 
 export const DEFAULT_SETTINGS: Settings = {
   lang: 'en',
-  theme: 'dark',
+  theme: 'system',
   fontSize: 15,
   tabSize: 4,
   wordWrap: false,
@@ -319,6 +333,16 @@ export const DEFAULT_SETTINGS: Settings = {
   suggestions: true,
   liveErrors: true,
   examMode: false,
+  optimize: false,
+  defines: '',
+  extraFlags: '',
+  linkLibs: '',
+  programArgs: '',
+  codeFont: 'jetbrains',
+  codeColors: 'ceplus',
+  lineNumbers: true,
+  showSpaces: false,
+  tourDone: false,
   cppStandard: 'gnu++17',
   cStandard: 'gnu17',
   warnings: 'normal',

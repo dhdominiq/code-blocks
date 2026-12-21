@@ -47,8 +47,11 @@ describe('building single files', () => {
     const r = await single(write('flood.cpp', '#include <cstdio>\nint main(){for(;;)puts("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");}\n'))
     let size = 0
     await new Promise<void>((done) => {
-      startProgram({ exe: r.exe!, args: [], cwd: dir, cols: 80, rows: 24, tools: ctx.tools }, (s) => (size += s.length), () => done())
-      setTimeout(stopProgram, 1200)
+      startProgram({ exe: r.exe!, args: [], cwd: dir, cols: 80, rows: 24, tools: ctx.tools }, (s) => {
+        // Counted from the first output: a new program may take a while to start on a busy computer.
+        if (!size) setTimeout(stopProgram, 1200)
+        size += s.length
+      }, () => done())
     })
     expect(size).toBeGreaterThan(1000)
     expect(size).toBeLessThan(5_000_000)

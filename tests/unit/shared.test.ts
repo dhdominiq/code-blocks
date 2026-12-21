@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseDiagnostics, sameOutput, splitArgs } from '../../src/shared/diagnostics'
+import { parseDiagnostics, pinpoint, sameOutput, splitArgs } from '../../src/shared/diagnostics'
 import { decode, encode } from '../../src/shared/encoding'
 import { explain, explainExit } from '../../src/shared/explain'
 import { parseMi, miQuote } from '../../src/main/debug/mi'
@@ -8,6 +8,19 @@ import { searchRegex } from '../../src/shared/search'
 import { parseDeps } from '../../src/main/build'
 
 describe('diagnostics', () => {
+  it('shows a missing character where it belongs, not on the next line', () => {
+    const src = ['int main()', '{', '    int x = 5   // piec', '', '    // komentarz', '    cout << x;', '    f(a b);', '}']
+    const at = (line: number, col: number, message: string) => { const d = pinpoint({ file: 'a.cpp', line, col, severity: 'error', message }, () => src); return [d.line, d.col] }
+    expect(at(6, 5, "expected ',' or ';' before 'cout'")).toEqual([3, 13])
+    expect(at(6, 5, "Expected ';' at end of declaration")).toEqual([3, 13])
+    expect(at(6, 5, "expected initializer before 'cout'")).toEqual([3, 13])
+    expect(at(7, 9, "expected ')' before 'b'")).toEqual([7, 9])
+    expect(at(6, 5, "'cout' was not declared in this scope")).toEqual([6, 5])
+  })
+  it('says which { has no pair', () => {
+    const [d] = parseDiagnostics("a.cpp:9:2: error: expected '}' at end of input\na.cpp:4:1: note: to match this '{'\n")
+    expect(explain(d.message, 'pl')).toContain('z linii 4')
+  })
   it('hides "unused" warnings only while the same file has errors', () => {
     const w = "a.cpp:5:9: warning: unused variable 'x' [-Wunused-variable]\n"
     const other = 'a.cpp:7:3: warning: no return statement [-Wreturn-type]\n'

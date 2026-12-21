@@ -8,6 +8,7 @@ import { Dialogs } from './ui/Dialogs'
 import { Context, editorMenu, StatusBar, Tabs, TitleBar, Toast, Toolbar } from './ui/Shell'
 import { Side } from './ui/Side'
 import { Start } from './ui/Start'
+import { Tour } from './ui/Tour'
 
 const stored = (k: string, d: number) => Number(localStorage.getItem(k)) || d
 function useSize(key: string, start: number, min: number, max: () => number) {
@@ -72,6 +73,7 @@ export function App() {
       <Dialogs />
       <Context />
       <Toast />
+      <Tour />
     </div>
   )
 }

@@ -43,6 +43,9 @@ export const COMMANDS: Command[] = [
   { id: 'edit.undo', run: () => ed.act('undo'), on: hasFile },
   { id: 'edit.redo', run: () => ed.act('redo'), on: hasFile },
   { id: 'edit.comment', keys: ['Mod+Shift+C', 'Mod+/'], run: () => ed.act('editor.action.commentLine'), on: hasFile },
+  { id: 'edit.blockComment', keys: ['Mod+Shift+X'], run: () => ed.act('editor.action.blockComment'), on: hasFile },
+  { id: 'edit.upper', run: () => ed.act('editor.action.transformToUppercase'), on: hasFile },
+  { id: 'edit.lower', run: () => ed.act('editor.action.transformToLowercase'), on: hasFile },
   { id: 'edit.format', keys: ['Mod+Shift+I', 'Alt+Shift+F'], run: () => ed.act('editor.action.formatDocument'), on: (s) => hasFile(s) && s.lsp === 'on' },
   { id: 'edit.duplicate', keys: ['Mod+D'], run: () => ed.act('editor.action.copyLinesDownAction'), on: hasFile },
   { id: 'edit.deleteLine', keys: ['Mod+Shift+L'], run: () => ed.act('editor.action.deleteLines'), on: hasFile },
@@ -86,6 +89,8 @@ export const COMMANDS: Command[] = [
   { id: 'run.clean', run: () => a.buildNow('clean'), on: canRun },
   { id: 'run.stop', keys: ['Shift+F9'], mac: ['Mod+.'], run: () => a.stop(), on: (s) => s.running || s.building || s.debug !== 'off' },
   { id: 'run.tests', keys: ['F6'], run: () => a.runTests(), on: canRun },
+  { id: 'run.args', run: () => { const p = currentProject(); set({ dialog: p && a.subjectOf()?.kind === 'project' ? { kind: 'options', file: p.file } : { kind: 'settings', tab: 'run' } }) } },
+  { id: 'run.settings', run: () => set({ dialog: { kind: 'settings', tab: 'compiler' } }) },
   { id: 'run.nextError', keys: ['Alt+F2'], run: () => a.jumpProblem(1) },
   { id: 'run.prevError', keys: ['Alt+F1'], run: () => a.jumpProblem(-1) },
 
@@ -100,6 +105,7 @@ export const COMMANDS: Command[] = [
   { id: 'debug.clear', run: () => { for (const f of Object.keys(get().breakpoints)) ed.setBreakpoints(f, []) }, on: (s) => Object.keys(s.breakpoints).length > 0 },
 
   { id: 'help.learn', run: () => set({ side: 'learn', sideOpen: true, lesson: null }) },
+  { id: 'help.tour', run: () => a.startTour(), on: (s) => s.debug === 'off' },
   { id: 'help.shortcuts', run: () => set({ dialog: { kind: 'shortcuts' } }) },
   { id: 'help.reference', run: () => api.openLink('https://en.cppreference.com/w/'), on: (s) => !s.settings.examMode },
   { id: 'help.about', run: () => set({ dialog: { kind: 'about' } }) }
@@ -115,13 +121,13 @@ type Row = Key | '-' | { role: string; label: Key }
 const role = (r: string, label: Key): Row => ({ role: r, label })
 const MENUS: [Key, Row[]][] = [
   ['file', ['file.quick', 'file.new', 'file.open', 'file.openFolder', '-', 'file.save', 'file.saveAs', 'file.saveAll', '-', 'file.close', 'file.closeAll', 'file.reopen', '-', 'file.settings']],
-  ['edit', ['edit.undo', 'edit.redo', '-', role('cut', 'cut'), role('copy', 'copy'), role('paste', 'paste'), role('selectAll', 'selectAll'), '-', 'edit.comment', 'edit.format', 'edit.rename', '-', 'edit.duplicate', 'edit.deleteLine', 'edit.moveUp', 'edit.moveDown', 'edit.nextOccurrence', '-', 'edit.bookmark', 'edit.nextBookmark', 'edit.prevBookmark', '-', 'edit.foldAll', 'edit.unfoldAll', 'edit.swap']],
+  ['edit', ['edit.undo', 'edit.redo', '-', role('cut', 'cut'), role('copy', 'copy'), role('paste', 'paste'), role('selectAll', 'selectAll'), '-', 'edit.comment', 'edit.blockComment', 'edit.format', 'edit.rename', 'edit.upper', 'edit.lower', '-', 'edit.duplicate', 'edit.deleteLine', 'edit.moveUp', 'edit.moveDown', 'edit.nextOccurrence', '-', 'edit.bookmark', 'edit.nextBookmark', 'edit.prevBookmark', '-', 'edit.foldAll', 'edit.unfoldAll', 'edit.swap']],
   ['search', ['search.find', 'search.replace', 'search.files', '-', 'search.line', 'search.definition', 'search.references']],
   ['view', ['view.palette', '-', 'view.sidebar', 'view.bottom', '-', 'view.theme', 'view.zoomIn', 'view.zoomOut', 'view.zoomReset', '-', 'view.exam']],
   ['project', ['project.addNew', 'project.addExisting', '-', 'project.options', 'project.close']],
-  ['buildMenu', ['run.buildRun', 'run.build', 'run.run', '-', 'run.compile', 'run.rebuild', 'run.clean', '-', 'run.tests', 'run.stop', '-', 'run.nextError', 'run.prevError']],
+  ['buildMenu', ['run.buildRun', 'run.build', 'run.run', '-', 'run.compile', 'run.rebuild', 'run.clean', '-', 'run.tests', 'run.stop', '-', 'run.nextError', 'run.prevError', '-', 'run.args', 'run.settings']],
   ['debugMenu', ['debug.start', 'debug.pause', 'debug.stop', '-', 'debug.next', 'debug.stepIn', 'debug.stepOut', 'debug.runTo', '-', 'debug.breakpoint', 'debug.clear']],
-  ['help', ['help.learn', '-', 'help.shortcuts', 'help.reference', 'help.about']]
+  ['help', ['help.tour', 'help.learn', '-', 'help.shortcuts', 'help.reference', 'help.about']]
 ]
 export function buildMenus(s: App): MenuDef[] {
   return MENUS.map(([label, rows]) => ({
@@ -168,7 +174,7 @@ export function installKeys() {
     const s = get()
     // AltGr types Polish letters on Windows and arrives as Ctrl+Alt.
     if (e.getModifierState('AltGraph') || e.isComposing) return
-    if (s.dialog || s.ask) return
+    if (s.dialog || s.ask || s.tour !== null) return
     const inTerm = !!(e.target as HTMLElement).closest?.('.term')
     const inField = !inTerm && !(e.target as HTMLElement).closest?.('.monaco-editor') && /^(INPUT|TEXTAREA)$/.test((e.target as HTMLElement).tagName)
     for (const c of COMMANDS) {

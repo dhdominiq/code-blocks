@@ -9,8 +9,9 @@ const RULES: Rule[] = [
   [r("windows\\.h['’]?:? (?:file not found|No such file)"), 'Biblioteka windows.h istnieje tylko w systemie Windows. Usuń ten #include, jeśli program ma działać także na innych systemach.', 'windows.h exists only on Windows. Remove this #include if the program should also work on other systems.'],
   [r("conio\\.h['’]?:? (?:file not found|No such file)"), 'Biblioteka conio.h (np. getch) istnieje tylko w systemie Windows. Zwykle można ją po prostu usunąć.', 'conio.h (getch and friends) exists only on Windows. You can usually just remove it.'],
   [r("[`'‘]?([^\\s'’`‘]+)['’]?:? (?:file not found|No such file or directory)"), 'Nie znaleziono pliku „$1”. Sprawdź, czy nazwa w #include jest poprawna. Własne pliki dołącza się w cudzysłowie: #include "plik.h".', 'The file "$1" was not found. Check the name in #include. Your own files use quotes: #include "file.h".'],
-  [r("expected (?:['‘],['’] or )?['‘]?;['’]?"), 'Brakuje średnika „;”. Najczęściej trzeba go dopisać na końcu poprzedniej linii.', 'A semicolon ";" is missing, most often at the end of the previous line.'],
+  [r("expected (?:['‘],['’] or )?['‘]?;['’]?"), 'Brakuje średnika „;” w tym miejscu.', 'A semicolon ";" is missing here.'],
   [r("expected ['‘]?\\)['’]?"), 'Brakuje nawiasu zamykającego „)” albo jest go za dużo w innym miejscu.', 'A closing parenthesis ")" is missing, or there is an extra one elsewhere.'],
+  [r("expected ['‘]?\\}['’]?.*is on line (\\d+)"), 'Brakuje klamry zamykającej „}”. Bez pary jest „{” z linii $1.', 'A closing brace "}" is missing. The "{" on line $1 has no pair.'],
   [r("expected ['‘]?\\}['’]?"), 'Brakuje klamry zamykającej „}”. Sprawdź, czy każda „{” ma swoją parę.', 'A closing brace "}" is missing. Check that every "{" has its pair.'],
   [r("extraneous closing brace|expected declaration before ['‘]\\}"), 'Jest o jedną klamrę „}” za dużo.', 'There is one closing brace "}" too many.'],
   [r("['‘](cout|cin|endl|cerr|string|vector|map|set|sort|swap|max|min|pair|queue|stack|getline|fixed|setprecision|ifstream|ofstream)['’] (?:was not declared|does not name a type)"), 'Nazwa „$1” należy do biblioteki standardowej. Dodaj odpowiedni #include oraz „using namespace std;” albo pisz std::$1.', '"$1" belongs to the standard library. Add the right #include and "using namespace std;", or write std::$1.'],
@@ -47,6 +48,7 @@ const RULES: Rule[] = [
   [r("stray ['‘]\\\\|unexpected character|non-ASCII"), 'W kodzie jest niedozwolony znak, często „ładny” cudzysłów skopiowany ze strony lub Worda. Wpisz go ręcznie.', 'There is an invalid character, often a "smart" quote copied from a web page or Word. Retype it.'],
   [r("integer constant is too large|overflow in|implicit conversion .* changes value"), 'Liczba nie mieści się w tym typie. Dla dużych liczb użyj long long.', 'The number does not fit in this type. Use long long for large numbers.'],
   [r("expected (?:primary-)?expression"), 'W tym miejscu brakuje wartości lub wyrażenia. Sprawdź też poprzednią linię.', 'A value or expression is missing here. Check the previous line too.'],
+  [r("expected initializer"), 'Ta deklaracja jest niedokończona. Zwykle brakuje średnika „;” albo nazwa ma spację w środku.', 'This declaration is unfinished. Usually a semicolon ";" is missing, or the name has a space in it.'],
   [r("expected unqualified-id"), 'Kod jest poza funkcją albo wcześniej jest zbędny średnik lub klamra.', 'This code is outside any function, or there is an extra semicolon or brace before it.']
 ]
 

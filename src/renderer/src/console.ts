@@ -72,6 +72,6 @@ export function text(): string {
 }
 export function theme(dark: boolean) {
   term.options.theme = dark
-    ? { background: '#15171e', foreground: '#dfe4f0', cursor: '#7fb0ff', selectionBackground: '#33508a', black: '#2b3040', red: '#ff7b76', green: '#5fd39a', yellow: '#f5c869', blue: '#7fb0ff', magenta: '#d5a9f2', cyan: '#72d5d9', white: '#dfe4f0', brightBlack: '#8a93ab' }
-    : { background: '#fafbfd', foreground: '#1d2230', cursor: '#1f5fd0', selectionBackground: '#bcd3ff', black: '#1d2230', red: '#c42e28', green: '#17703d', yellow: '#855700', blue: '#1f5fd0', magenta: '#7a3fb0', cyan: '#0c6f78', white: '#586178', brightBlack: '#6b7387' }
+    ? { background: '#1e1e1f', foreground: '#e9e9eb', cursor: '#e9e9eb', selectionBackground: '#3b6390', black: '#3b3b3e', red: '#ff7b76', green: '#5fd39a', yellow: '#f5c869', blue: '#7fb0ff', magenta: '#d5a9f2', cyan: '#72d5d9', white: '#dfe4f0', brightBlack: '#8a93ab' }
+    : { background: '#ffffff', foreground: '#1d1d1f', cursor: '#1d1d1f', selectionBackground: '#b9d7f8', black: '#1d1d1f', red: '#c42e28', green: '#17703d', yellow: '#855700', blue: '#1f5fd0', magenta: '#7a3fb0', cyan: '#0c6f78', white: '#586178', brightBlack: '#6b7387' }
 }

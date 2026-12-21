@@ -1,3 +1,4 @@
+import { pinpoint, withOpening } from '../../shared/diagnostics'
 import { explain } from '../../shared/explain'
 import { isCode, type Diagnostic } from '../../shared/types'
 import { api, on } from './api'
@@ -76,27 +77,41 @@ on('lspExit', () => {
 })
 let restarts = 0
 
+/** Code that is being typed is always "wrong", so messages wait until the typing pauses. */
+const PAUSE = 700
+const edited = new Map<string, number>()
+const held = new Map<string, number>()
+onModelChange((p) => edited.set(p, Date.now()))
 function diagnostics(p: { uri: string; diagnostics: any[] }) {
-  // After a syntax error clangd often calls a needed #include unused, which only misleads a beginner.
-  p = { ...p, diagnostics: p.diagnostics.filter((d) => d.code !== 'unused-includes') }
   const path = fromUri(p.uri)
+  clearTimeout(held.get(path))
+  const left = (edited.get(path) ?? 0) + PAUSE - Date.now()
+  if (left > 0 && p.diagnostics.length) held.set(path, window.setTimeout(() => show(path, p.diagnostics), left))
+  else show(path, p.diagnostics)
+}
+function show(path: string, found: any[]) {
   const m = modelOf(path)
   const s = get().settings
-  const show = s.liveErrors && !s.examMode
-  const list: Diagnostic[] = p.diagnostics.map((d) => ({
-    file: path, line: d.range.start.line + 1, col: d.range.start.character + 1,
-    severity: d.severity === 1 ? 'error' : d.severity === 2 ? 'warning' : 'note', message: String(d.message).replace(/ \(fix(es)? available\)$/, '').split('\n')[0]
-  }))
-  set((x) => ({ liveDiags: { ...x.liveDiags, [path]: show ? list.filter((d) => d.severity !== 'note') : [] } }))
-  if (!m) return
-  monaco.editor.setModelMarkers(m, 'live', show ? p.diagnostics.map((d) => {
-    const help = explain(d.message, s.lang)
-    return {
-      ...rangeOf(d.range), message: help ? `${help}\n\n${d.message}` : d.message, code: undefined,
-      severity: d.severity === 1 ? monaco.MarkerSeverity.Error : d.severity === 2 ? monaco.MarkerSeverity.Warning : monaco.MarkerSeverity.Hint,
-      tags: d.tags
+  const on = s.liveErrors && !s.examMode
+  const lines = m?.getLinesContent() ?? []
+  // After a syntax error clangd often calls a needed #include unused, which only misleads a beginner.
+  const list = on ? found.filter((d) => d.code !== 'unused-includes').map((d) => {
+    const at: Diagnostic = {
+      file: path, line: d.range.start.line + 1, col: d.range.start.character + 1,
+      severity: d.severity === 1 ? 'error' : d.severity === 2 ? 'warning' : 'note', message: withOpening(String(d.message)).replace(/ \(fix(es)? available\)/, '')
     }
-  }) : [])
+    const to = pinpoint(at, () => lines)
+    return { to, range: to === at ? rangeOf(d.range) : { startLineNumber: to.line, startColumn: to.col, endLineNumber: to.line, endColumn: to.col + 1 }, tags: d.tags }
+  }) : []
+  set((x) => ({ liveDiags: { ...x.liveDiags, [path]: list.map((d) => d.to).filter((d) => d.severity !== 'note') } }))
+  if (!m) return
+  monaco.editor.setModelMarkers(m, 'live', list.map(({ to, range, tags }) => {
+    const help = explain(to.message, s.lang)
+    return {
+      ...range, message: help ? `${help}\n\n${to.message}` : to.message,
+      severity: to.severity === 'error' ? monaco.MarkerSeverity.Error : to.severity === 'warning' ? monaco.MarkerSeverity.Warning : monaco.MarkerSeverity.Hint, tags
+    }
+  }))
 }
 const rangeOf = (r: LspRange) => ({ startLineNumber: r.start.line + 1, startColumn: r.start.character + 1, endLineNumber: r.end.line + 1, endColumn: r.end.character + 1 })
 

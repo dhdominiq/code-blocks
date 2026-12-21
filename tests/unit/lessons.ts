@@ -6,12 +6,11 @@ import { runTest } from '../../src/main/run'
 import { LESSONS, lessonText } from '../../src/shared/lessons'
 import { clearLog, ctx, dir, log, single, write } from './harness'
 
-describe('lessons', () => {
+export const checkLessons = (lang: 'pl' | 'en') => describe('lessons', () => {
   it('have unique names and complete texts', () => {
     for (const k of ['id', 'name'] as const) expect(new Set(LESSONS.map((l) => l[k])).size).toBe(LESSONS.length)
     for (const l of LESSONS) for (const x of [l.title, l.intro, l.task, l.hint]) expect(x.every((y) => y.trim().length > 3), l.id).toBe(true)
   })
-  for (const lang of ['pl', 'en'] as const) {
     it(`${lang}: the starting code builds without warnings but does not pass; the solution does`, async () => {
       for (const l of LESSONS) {
         for (const solved of [false, true]) {
@@ -33,5 +32,4 @@ describe('lessons', () => {
         }
       }
     }, 240000)
-  }
 })

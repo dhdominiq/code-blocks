@@ -1,9 +1,8 @@
-import '@fontsource-variable/figtree/index.css'
 import '@fontsource/jetbrains-mono/400.css'
 import '@fontsource/jetbrains-mono/400-italic.css'
 import '@fontsource/jetbrains-mono/700.css'
 import { createRoot } from 'react-dom/client'
-import { on } from './api'
+import { on, platform } from './api'
 import { App } from './App'
 import { installKeys, installMenu } from './commands'
 import * as con from './console'
@@ -11,6 +10,7 @@ import * as ed from './editor'
 import { useApp } from './store'
 import './styles.css'
 
+document.documentElement.dataset.os = platform
 installKeys()
 installMenu((f) => on('command', f))
 // Read-only window into the app for the end-to-end tests.

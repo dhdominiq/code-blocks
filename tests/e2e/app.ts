@@ -16,7 +16,7 @@ export class Ide {
 
   async start(settings: object | null = {}, args: string[] = [], env: Record<string, string> = {}) {
     if (settings && !fs.existsSync(path.join(this.home, 'settings.json')))
-      fs.writeFileSync(path.join(this.home, 'settings.json'), JSON.stringify({ lang: 'pl', theme: 'dark', workFolder: this.work, ...settings }))
+      fs.writeFileSync(path.join(this.home, 'settings.json'), JSON.stringify({ lang: 'pl', theme: 'dark', workFolder: this.work, tourDone: true, ...settings }))
     const packaged = process.env.CEPLUS_APP
     const sandbox = process.platform === 'linux' ? ['--no-sandbox'] : []
     this.app = await _electron.launch({
@@ -53,6 +53,16 @@ export class Ide {
     await expect.poll(() => this.state((s) => s.cursor.line)).toBe(n)
     // Keys typed before the editor has the focus back would be lost.
     await expect(this.page.locator('.monaco-editor.focused')).toHaveCount(1)
+    // The editor takes over the arrow keys a moment after the focus.
+    await this.page.waitForTimeout(200)
+  }
+  /** Moves right to a column, however slow the computer is. */
+  async column(n: number) {
+    await expect.poll(async () => {
+      const now = await this.state((s) => s.cursor.col)
+      if (now < n) await this.page.keyboard.press('ArrowRight')
+      return now
+    }, { intervals: [20] }).toBe(n)
   }
   menu = (id: string) => this.app.evaluate(({ BrowserWindow }, c) => BrowserWindow.getAllWindows()[0].webContents.send('event', 'command', c), id)
   finished = () => expect.poll(this.console, { timeout: 30000 }).toMatch(/Program zakończył się z kodem/)

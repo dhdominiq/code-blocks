@@ -1,7 +1,7 @@
 {
   "name": "ceplus",
   "productName": "CePlus",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A modern, friendly C and C++ IDE for learners, compatible with Code::Blocks projects",
   "license": "GPL-3.0-or-later",
   "private": true,
@@ -22,7 +22,6 @@
     "node-pty": "^1.1.0"
   },
   "devDependencies": {
-    "@fontsource-variable/figtree": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
@@ -42,6 +41,6 @@
     "vitest": "^5.1.2",
     "zustand": "^5.1.0"
   },
-  "author": "CePlus contributors",
+  "author": "Dominik Pala",
   "homepage": "https://github.com/dhdominiq/code-blocks"
 }

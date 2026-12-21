@@ -124,13 +124,13 @@ export function TitleBar() {
 
 /* ---- toolbar ---- */
 
-function Tool({ id, icon, tone, label, kind }: { id: Key; icon: IconName; tone?: Tone; label?: boolean; kind?: string }) {
+function Tool({ id, icon, tone, label, kind, tip }: { id: Key; icon: IconName; tone?: Tone; label?: boolean | Key; kind?: string; tip?: Key }) {
   const t = useT()
   const enabled = useApp((s) => { const c = command(id); return !c.on || c.on(s) })
   const k = keyLabel(id)
   return (
-    <button className={`tool ${kind ?? ''}`} disabled={!enabled} onClick={() => run(id)} title={`${t(id)}${k ? `  (${k})` : ''}`} aria-label={t(id)} data-cmd={id}>
-      <Icon name={icon} tone={tone} />{label && <span>{t(id).replace('…', '')}</span>}
+    <button className={`tool ${kind ?? ''}`} disabled={!enabled} onClick={() => run(id)} title={`${t(id)}${k ? `  (${k})` : ''}${tip ? `\n${t(tip)}` : ''}`} aria-label={t(id)} data-cmd={id}>
+      <Icon name={icon} tone={tone} />{label && <span>{t(label === true ? id : label).replace('…', '')}</span>}
     </button>
   )
 }
@@ -143,7 +143,7 @@ function SubjectChip() {
   const p = s.projects.find((x) => x.file === sub.path)
   return (
     <div className="subject">
-      {p ? <Icon name="project" tone="blue" size={16} /> : <FileIcon path={sub.path} />}
+      {p ? <Icon name="project" size={16} /> : <FileIcon path={sub.path} />}
       <span className="subject-name" title={sub.path}>{sub.label}</span>
       {p && p.targets.length > 1 && (
         <select value={targetOf(p, s.target)} onChange={(e) => a.setTarget(p.file, e.target.value)} aria-label={t('target')} title={t('target')} disabled={s.building || s.debug !== 'off'}>
@@ -164,39 +164,39 @@ export function Toolbar() {
   return (
     <div className="toolbar" role="toolbar">
       <div className="group">
-        <Tool id="file.new" icon="newFile" tone="blue" label />
-        <Tool id="file.open" icon="open" tone="blue" />
-        <Tool id="file.save" icon="save" tone="blue" />
+        <Tool id="file.new" icon="newFile" label tip="tipNew" />
+        <Tool id="file.open" icon="open" label tip="tipOpen" />
+        <Tool id="file.save" icon="save" label />
       </div>
       <div className="group center">
         <SubjectChip />
         {debug === 'off' ? (
           <>
-            <Tool id="run.build" icon="build" tone="amber" label />
+            <Tool id="run.build" icon="build" label tip="tipBuild" />
             {busy ? <Tool id="run.stop" icon="stop" tone="coral" label kind="wide stop" />
               : (
-                <button className="tool run" disabled={!a.subjectOf()} onClick={() => run('run.buildRun')} title={`${t('run.buildRun')}  (${keyLabel('run.buildRun')})`} data-cmd="run.buildRun">
+                <button className="tool run" disabled={!a.subjectOf()} onClick={() => run('run.buildRun')} title={`${t('run.buildRun')}  (${keyLabel('run.buildRun')})\n${t('tipRun')}`} data-cmd="run.buildRun">
                   <Icon name="play" /><span>{t('buildMenu')}</span><kbd>{keyLabel('run.buildRun')}</kbd>
                 </button>
               )}
-            <Tool id="debug.start" icon="bug" tone="coral" />
+            <Tool id="debug.start" icon="bug" label="debugMenu" tip="tipDebug" />
           </>
         ) : (
           <div className="debugbar">
-            {debug === 'running' ? <Tool id="debug.pause" icon="pause" tone="amber" /> : <Tool id="debug.start" icon="resume" tone="green" />}
-            <Tool id="debug.next" icon="next" tone="blue" label />
-            <Tool id="debug.stepIn" icon="stepIn" tone="blue" />
-            <Tool id="debug.stepOut" icon="stepOut" tone="blue" />
-            <Tool id="debug.runTo" icon="runTo" tone="blue" />
+            {debug === 'running' ? <Tool id="debug.pause" icon="pause" label /> : <Tool id="debug.start" icon="resume" tone="green" label="goOn" tip="tipGoOn" />}
+            <Tool id="debug.next" icon="next" label tip="tipNext" />
+            <Tool id="debug.stepIn" icon="stepIn" tip="tipStepIn" />
+            <Tool id="debug.stepOut" icon="stepOut" tip="tipStepOut" />
+            <Tool id="debug.runTo" icon="runTo" tip="tipRunTo" />
             <Tool id="debug.stop" icon="stop" tone="coral" />
           </div>
         )}
       </div>
       <div className="group end">
-        <Tool id="edit.format" icon="tidy" tone="amber" />
-        <button className={`tool${exam ? ' on' : ''}`} aria-pressed={exam} onClick={() => run('view.exam')} title={`${t('view.exam')}\n${t('examNote')}`} aria-label={t('view.exam')} data-cmd="view.exam"><Icon name="exam" tone="green" /></button>
-        <button className="tool" onClick={() => run('view.theme')} title={t('view.theme')} aria-label={t('view.theme')} data-cmd="view.theme"><Icon name={dark ? 'sun' : 'moon'} tone="amber" /></button>
-        <Tool id="file.settings" icon="settings" tone="blue" />
+        <Tool id="edit.format" icon="tidy" label="tidy" tip="tipTidy" />
+        <button className={`tool${exam ? ' on' : ''}`} aria-pressed={exam} onClick={() => run('view.exam')} title={`${t('view.exam')}\n${t('examNote')}`} aria-label={t('view.exam')} data-cmd="view.exam"><Icon name="exam" /><span>{t('exam')}</span></button>
+        <button className="tool" onClick={() => run('view.theme')} title={t('view.theme')} aria-label={t('view.theme')} data-cmd="view.theme"><Icon name={dark ? 'sun' : 'moon'} /></button>
+        <Tool id="file.settings" icon="settings" />
       </div>
     </div>
   )

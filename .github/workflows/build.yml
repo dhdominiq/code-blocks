@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+    # A new video or text does not need a new build.
+    paths-ignore: ['docs/**', '*.md']
   workflow_dispatch:
     inputs:
       mac: { description: Also build for macOS, type: boolean, default: true }

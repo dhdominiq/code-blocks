@@ -280,9 +280,9 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1360, height: 860, minWidth: 820, minHeight: 540, show: false,
     title: 'CePlus',
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#15171e' : '#f3f4f8',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#2a2a2c' : '#f1f1f3',
     titleBarStyle: 'hidden',
-    ...(mac ? { trafficLightPosition: { x: 14, y: 13 } } : { titleBarOverlay: { color: '#15171e', symbolColor: '#c9cede', height: 40 } }),
+    ...(mac ? { trafficLightPosition: { x: 14, y: 13 } } : { titleBarOverlay: { color: '#2a2a2c', symbolColor: '#d5d5d8', height: 40 } }),
     ...(process.platform === 'linux' ? { icon: shipped('icon.png') } : {}),
     webPreferences: { preload: path.join(import.meta.dirname, '../preload/index.cjs'), sandbox: true, contextIsolation: true, spellcheck: false }
   })

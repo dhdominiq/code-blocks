@@ -5,8 +5,9 @@ import { basename, dirname } from '../api'
 import { keyLabel, run } from '../commands'
 import { useT } from '../i18n'
 import { set, useApp } from '../store'
+import { COPYRIGHT, VERSION } from '../about'
 import { InstallHelp } from './Dialogs'
-import { FileIcon, Icon } from './Icon'
+import { FileIcon, Icon, Logo } from './Icon'
 
 export function Start() {
   const t = useT()
@@ -16,13 +17,13 @@ export function Start() {
   return (
     <main className="start">
       <div className="start-in">
-        <h1>{t('welcome')}</h1>
+        <header className="start-head"><Logo size={44} /><div><h1>CePlus</h1><small>{t('startNote')}</small></div></header>
         <InstallHelp />
         <div className="big">
-          <button className="big-new" onClick={() => run('file.quick')} data-start="program"><Icon name="play" tone="green" size={30} /><span><strong>{t('newProgram')}</strong><small>{t('programNote')}</small></span><kbd>{keyLabel('file.quick')}</kbd></button>
-          <button onClick={() => set({ dialog: { kind: 'new', tab: 'project' } })} data-start="project"><Icon name="project" tone="blue" size={30} /><span><strong>{t('newProject')}</strong><small>{t('projectNote')}</small></span></button>
-          <button onClick={() => run('file.open')} data-start="open"><Icon name="open" tone="amber" size={30} /><span><strong>{t('openFile')}</strong><small>.cpp  .c  .h  .cbp  .workspace</small></span><kbd>{keyLabel('file.open')}</kbd></button>
-          <button onClick={() => run('help.learn')} data-start="learn"><Icon name="learn" tone="blue" size={30} /><span><strong>{t('help.learn')}</strong><small>{t('learnNote')}</small></span>{done > 0 && <kbd>{done}/{LESSONS.length}</kbd>}</button>
+          <button onClick={() => run('file.quick')} data-start="program"><Icon name="newFile" size={24} /><span><strong>{t('newProgram')}</strong><small>{t('programNote')}</small></span><kbd>{keyLabel('file.quick')}</kbd></button>
+          <button onClick={() => set({ dialog: { kind: 'new', tab: 'project' } })} data-start="project"><Icon name="project" size={24} /><span><strong>{t('newProject')}</strong><small>{t('projectNote')}</small></span></button>
+          <button onClick={() => run('file.open')} data-start="open"><Icon name="open" size={24} /><span><strong>{t('openFile')}</strong><small>.cpp, .c, .h, .cbp, .workspace</small></span><kbd>{keyLabel('file.open')}</kbd></button>
+          <button onClick={() => run('help.learn')} data-start="learn"><Icon name="learn" size={24} /><span><strong>{t('help.learn')}</strong><small>{t('learnNote')}</small></span>{done > 0 && <kbd>{done}/{LESSONS.length}</kbd>}</button>
         </div>
         <div className="cols">
           <section><h2>{t('recent')}</h2>
@@ -32,6 +33,7 @@ export function Start() {
             {TEMPLATES.filter((x) => !/^(hello|empty)/.test(x.id)).map((x) => <button key={x.id} className="row recent" onClick={() => void a.quickProgram(x.id)} data-example={x.id}><span>{x.title[pl]}</span><small>{x.note[pl]}</small></button>)}
           </section>
         </div>
+        <footer className="start-foot">{VERSION} · {COPYRIGHT} · <button className="link" onClick={() => run('help.tour')}>{t('help.tour')}</button></footer>
       </div>
     </main>
   )

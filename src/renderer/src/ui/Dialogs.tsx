@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { classFiles, TEMPLATES } from '../../../shared/templates'
 import { isCode, isHeader, type ProjectChange, type Settings } from '../../../shared/types'
+import { COPYRIGHT, VERSION } from '../about'
 import * as a from '../actions'
 import { api, dirname, joinPath, validName } from '../api'
 import { COMMANDS, currentProject, keyLabel, run } from '../commands'
@@ -49,7 +50,7 @@ export function Dialogs() {
   return (
     <>
       {d?.kind === 'new' && <NewDialog key={opened.current.n} tab={d.tab} template={d.template} />}
-      {d?.kind === 'settings' && <SettingsDialog />}
+      {d?.kind === 'settings' && <SettingsDialog key={opened.current.n} first={d.tab} />}
       {d?.kind === 'options' && <Options file={d.file} />}
       {d?.kind === 'palette' && <Palette />}
       {d?.kind === 'about' && <About />}
@@ -86,7 +87,7 @@ function AskDialog() {
 /* ---- new ---- */
 
 type NewTab = 'program' | 'project' | 'file' | 'class'
-const NEW: [NewTab, Key, Key, IconName][] = [['program', 'program', 'programNote', 'play'], ['project', 'project', 'projectNote', 'project'], ['file', 'plainFile', 'fileNote', 'newFile'], ['class', 'klass', 'classNote', 'symbols']]
+const NEW: [NewTab, Key, Key, IconName][] = [['program', 'program', 'programNote', 'edit'], ['project', 'project', 'projectNote', 'project'], ['file', 'plainFile', 'fileNote', 'newFile'], ['class', 'klass', 'classNote', 'symbols']]
 
 function NewDialog({ tab: first = 'program', template = 'hello' }: { tab?: NewTab; template?: string }) {
   const t = useT()
@@ -136,7 +137,7 @@ function NewDialog({ tab: first = 'program', template = 'hello' }: { tab?: NewTa
       <form onSubmit={(e) => { e.preventDefault(); void submit() }}>
         <h2>{t('newTitle')}</h2>
         <div className="kinds" role="tablist">
-          {NEW.map(([id, label, note, icon]) => <button type="button" key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} data-new={id}><Icon name={icon} tone={id === 'program' ? 'green' : id === 'project' ? 'blue' : 'amber'} size={24} /><strong>{t(label)}</strong><small>{t(note)}</small></button>)}
+          {NEW.map(([id, label, note, icon]) => <button type="button" key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} data-new={id}><Icon name={icon} size={22} /><strong>{t(label)}</strong><small>{t(note)}</small></button>)}
         </div>
         {(tab === 'program' || tab === 'project') && (
           <fieldset><legend>{t('startFrom')}</legend>
@@ -190,42 +191,72 @@ export function InstallHelp() {
   )
 }
 
-function SettingsDialog() {
+/** Free text; saved when the field is left or Enter is pressed. */
+function TextRow({ k, label, note, hint }: { k: 'defines' | 'extraFlags' | 'linkLibs' | 'programArgs'; label: string; note?: string; hint: string }) {
+  const now = useApp((s) => s.settings[k])
+  const [v, setV] = useState(now)
+  const save = () => v !== now && void a.changeSettings({ [k]: v.trim() })
+  return <label className="text-row"><span>{label}{note && <small>{note}</small>}</span><input value={v} placeholder={hint} spellCheck={false} data-setting={k} onChange={(e) => setV(e.target.value)} onBlur={save} onKeyDown={(e) => e.key === 'Enter' && save()} /></label>
+}
+
+type SettingsTab = 'look' | 'editor' | 'compiler' | 'run'
+const SETTINGS: [SettingsTab, Key, IconName][] = [['look', 'look', 'look'], ['editor', 'editor', 'edit'], ['compiler', 'compiler', 'build'], ['run', 'runTab', 'console']]
+let lastTab: SettingsTab = 'look'
+
+function SettingsDialog({ first }: { first?: SettingsTab }) {
   const t = useT()
   const tools = useApp((s) => s.tools)
   const custom = useApp((s) => s.settings.compilerPath)
   const work = useApp((s) => s.settings.workFolder)
+  const [tab, setTab] = useState<SettingsTab>(first ?? (tools && !tools.ok ? 'compiler' : lastTab))
+  lastTab = tab
   return (
     <Modal onClose={close} className="settings" label={t('settings')}>
       <div className="modal-head"><h2>{t('settings')}</h2><button className="mini" aria-label={t('close')} onClick={close}><Icon name="close" size={18} /></button></div>
-      <div className="settings-body">
-        <section><h3>{t('look')}</h3>
-          <Pick k="lang" label={t('language')} items={[['pl', 'Polski'], ['en', 'English']]} />
-          <Pick k="theme" label={t('theme')} items={[['dark', t('dark')], ['light', t('light')], ['system', t('system')]]} />
-          <Pick k="fontSize" label={t('fontSize')} items={[...new Set([11, 12, 13, 14, 15, 16, 18, 20, 24, 28, useApp.getState().settings.fontSize])].sort((x, y) => x - y).map((n) => [n, `${n}`])} />
-        </section>
-        <section><h3>{t('editor')}</h3>
-          <Switch k="examMode" label={t('view.exam')} note={t('examNote')} />
-          <Switch k="suggestions" label={t('suggestions')} />
-          <Switch k="liveErrors" label={t('liveErrors')} />
-          <Switch k="autoSave" label={t('autoSave')} />
-          <Switch k="formatOnSave" label={t('formatOnSave')} />
-          <Pick k="braceStyle" label={t('braces')} items={[['newline', t('newline')], ['sameline', t('sameline')]]} />
-          <Pick k="tabSize" label={t('tabSize')} items={[[2, '2'], [4, '4'], [8, '8']]} />
-          <Switch k="wordWrap" label={t('wordWrap')} />
-          <Switch k="minimap" label={t('minimap')} />
-        </section>
-        <section><h3>{t('compiler')}</h3>
-          <InstallHelp />
-          {tools?.ok && <div className="pick"><span>{t('foundCompiler')}<small>{tools.kind === 'gcc' ? 'GCC' : 'Clang'} {tools.version} · {tools.cxx}</small></span>
-            <span className="btns">{custom && <button className="btn small" onClick={() => void a.changeSettings({ compilerPath: '' })}>{t('automatic')}</button>}<button className="btn small" onClick={async () => { const [f] = await api.openDialog('compiler'); if (f) void a.changeSettings({ compilerPath: f }) }}>{t('chooseCompiler')}</button></span></div>}
-          <p className="hint">{t('defaultsNote')}</p>
-          <Pick k="cppStandard" label={t('cppStandard')} items={CPP} />
-          <Pick k="cStandard" label={t('cStandard')} items={C} />
-          <Pick k="warnings" label={t('warnings')} items={[['off', t('warnOff')], ['normal', t('warnNormal')], ['strict', t('warnStrict')]]} />
-          {tools?.platform !== 'win32' && <Switch k="sanitize" label={t('sanitize')} />}
-          <div className="pick"><span>{t('workFolder')}<small>{work}</small></span><button className="btn small" onClick={async () => { const [d] = await api.openDialog('folder', work); if (d) void a.changeSettings({ workFolder: d }) }}>{t('change')}</button></div>
-        </section>
+      <div className="settings-main">
+        <div className="settings-tabs" role="tablist" aria-orientation="vertical">
+          {SETTINGS.map(([id, label, icon]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} data-settings={id}><Icon name={icon} size={18} />{t(label)}</button>)}
+        </div>
+        <div className="settings-body" role="tabpanel">
+          {tab === 'look' && <>
+            <Pick k="lang" label={t('language')} items={[['pl', 'Polski'], ['en', 'English']]} />
+            <Pick k="theme" label={t('theme')} items={[['system', t('system')], ['light', t('light')], ['dark', t('dark')]]} />
+            <Pick k="codeColors" label={t('codeColors')} items={[['ceplus', 'CePlus'], ['classic', t('likeCodeBlocks')]]} />
+            <Pick k="codeFont" label={t('codeFont')} items={[['jetbrains', 'JetBrains Mono'], ['system', t('systemFont')], ['courier', 'Courier New']]} />
+            <Pick k="fontSize" label={t('fontSize')} items={[...new Set([11, 12, 13, 14, 15, 16, 18, 20, 24, 28, useApp.getState().settings.fontSize])].sort((x, y) => x - y).map((n) => [n, `${n}`])} />
+          </>}
+          {tab === 'editor' && <>
+            <Switch k="examMode" label={t('view.exam')} note={t('examNote')} />
+            <Switch k="suggestions" label={t('suggestions')} />
+            <Switch k="liveErrors" label={t('liveErrors')} />
+            <Switch k="autoSave" label={t('autoSave')} />
+            <Switch k="formatOnSave" label={t('formatOnSave')} />
+            <Pick k="braceStyle" label={t('braces')} items={[['newline', t('newline')], ['sameline', t('sameline')]]} />
+            <Pick k="tabSize" label={t('tabSize')} items={[[2, '2'], [4, '4'], [8, '8']]} />
+            <Switch k="lineNumbers" label={t('lineNumbers')} />
+            <Switch k="showSpaces" label={t('showSpaces')} />
+            <Switch k="wordWrap" label={t('wordWrap')} />
+            <Switch k="minimap" label={t('minimap')} />
+          </>}
+          {tab === 'compiler' && <>
+            <InstallHelp />
+            {tools?.ok && <div className="pick"><span>{t('foundCompiler')}<small>{tools.kind === 'gcc' ? 'GCC' : 'Clang'} {tools.version} · {tools.cxx}</small></span>
+              <span className="btns">{custom && <button className="btn small" onClick={() => void a.changeSettings({ compilerPath: '' })}>{t('automatic')}</button>}<button className="btn small" onClick={async () => { const [f] = await api.openDialog('compiler'); if (f) void a.changeSettings({ compilerPath: f }) }}>{t('chooseCompiler')}</button></span></div>}
+            <Pick k="cppStandard" label={t('cppStandard')} items={CPP} />
+            <Pick k="cStandard" label={t('cStandard')} items={C} />
+            <Pick k="warnings" label={t('warnings')} items={[['off', t('warnOff')], ['normal', `${t('warnNormal')} (-Wall)`], ['strict', `${t('warnStrict')} (-Wall -Wextra)`]]} />
+            <Switch k="optimize" label={`${t('optimizeAll')} (-O2)`} note={t('optimizeNote')} />
+            {tools?.platform !== 'win32' && <Switch k="sanitize" label={t('sanitize')} />}
+            <TextRow k="extraFlags" label={t('extraFlags')} hint="-Wshadow -pedantic" />
+            <TextRow k="defines" label={t('defines')} hint="DEBUG MAX=100" />
+            <TextRow k="linkLibs" label={t('linkLibs')} note={t('linkLibsNote')} hint="m pthread" />
+            <p className="hint">{t('defaultsNote')}</p>
+          </>}
+          {tab === 'run' && <>
+            <TextRow k="programArgs" label={t('args')} note={t('argsNote')} hint="dane.txt 10" />
+            <div className="pick"><span>{t('workFolder')}<small>{work}</small></span><button className="btn small" onClick={async () => { const [d] = await api.openDialog('folder', work); if (d) void a.changeSettings({ workFolder: d }) }}>{t('change')}</button></div>
+          </>}
+        </div>
       </div>
     </Modal>
   )
@@ -331,10 +362,12 @@ function Shortcuts() {
 
 function About() {
   const t = useT()
+  const tools = useApp((s) => s.tools)
   return (
     <Modal onClose={close} className="about" label={t('help.about')}>
-      <Logo size={64} /><h2>CePlus 1.0</h2><p>{t('aboutText')}</p>
-      <div className="actions"><button className="btn" onClick={() => void api.openLink('https://www.codeblocks.org')}>codeblocks.org</button><button className="btn primary" onClick={close}>{t('close')}</button></div>
+      <Logo size={72} /><h2>{VERSION}</h2><p className="about-by">{COPYRIGHT}</p><p>{t('aboutText')}</p>
+      {tools?.ok && <small>{tools.kind === 'gcc' ? 'GCC' : 'Clang'} {tools.version}</small>}
+      <div className="actions"><button className="btn primary" onClick={close}>{t('close')}</button></div>
     </Modal>
   )
 }
