@@ -99,6 +99,7 @@ export function goTo(line: number, col = 1, length = 0) {
   editor.revealLineInCenterIfOutsideViewport(line)
   editor.focus()
 }
+export const focus = () => editor?.focus()
 export const act = (id: string) => {
   editor?.focus()
   editor?.trigger('menu', id, null)

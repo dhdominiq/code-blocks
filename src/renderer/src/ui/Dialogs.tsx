@@ -4,6 +4,7 @@ import { isCode, isHeader, type ProjectChange, type Settings } from '../../../sh
 import * as a from '../actions'
 import { api, dirname, joinPath, validName } from '../api'
 import { COMMANDS, currentProject, keyLabel, run } from '../commands'
+import { focus as focusEditor } from '../editor'
 import { useT, type Key } from '../i18n'
 import { get, set, targetOf, toast, useApp } from '../store'
 import { Icon, Logo, type IconName } from './Icon'
@@ -32,7 +33,8 @@ function Modal({ children, onClose, className = '', label }: { children: ReactNo
     window.addEventListener('keydown', key, true)
     return () => {
       window.removeEventListener('keydown', key, true)
-      if (prev?.isConnected) prev.focus()
+      // Something else may already have taken the focus on purpose, such as a newly opened file.
+      if (document.activeElement === document.body && prev?.isConnected) prev.focus()
     }
   }, [])
   return <div className="veil" onMouseDown={(e) => e.target === e.currentTarget && onClose()}><div className={`modal ${className}`} role="dialog" aria-modal="true" aria-label={label} ref={ref} tabIndex={-1}>{children}</div></div>
@@ -123,7 +125,11 @@ function NewDialog({ tab: first = 'program', template = 'hello' }: { tab?: NewTa
     }
     setBusy(false)
     // Creating can take a while; another dialog may have been opened since.
-    if (done && get().dialog === mine) close()
+    if (done && get().dialog === mine) {
+      close()
+      // Start typing at once, without a click.
+      setTimeout(focusEditor)
+    }
   }
   return (
     <Modal onClose={close} className="new" label={t('newTitle')}>

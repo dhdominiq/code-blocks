@@ -15,6 +15,8 @@ test('project: create, add a class, build, switch target, reopen', async ({ ide 
   await dialog.getByRole('button', { name: 'Utwórz' }).click()
   await expect.poll(() => ide.read('Gra/Gra.cbp')).toContain('<Unit filename="Gracz.cpp" />')
   expect(ide.read('Gra/Gra.cbp')).toContain('<Unit filename="Gracz.h" />')
+  await expect(dialog).toHaveCount(0)
+  await expect(ide.page.locator('.monaco-editor.focused')).toHaveCount(1)
   await ide.page.keyboard.press('F9')
   await ide.finished()
   expect(await ide.console()).toContain('Witaj, świecie!')
