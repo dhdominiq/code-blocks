@@ -31,7 +31,7 @@ export const LESSONS: Lesson[] = [
   {
     id: 'hello', chapter: 0, name: '01-start', title: ['Pierwszy program', 'Your first program'],
     intro: ['Program to lista poleceń wykonywanych od góry do dołu. cout wypisuje tekst na ekran, a endl przechodzi do nowej linii.', 'A program is a list of instructions carried out from top to bottom. cout prints text on the screen and endl starts a new line.'],
-    task: ['Dopisz polecenie, które w drugiej linii wypisze: Ucze sie C++', 'Add an instruction that prints on the second line: I am learning C++'],
+    task: ['Dopisz polecenie, które w drugiej linii wypisze: Uczę się C++', 'Add an instruction that prints on the second line: I am learning C++'],
     hint: ['Skopiuj linię z cout i zmień tekst w cudzysłowie. Pamiętaj o średniku na końcu.', 'Copy the line with cout and change the text in quotes. Remember the semicolon at the end.'],
     files: (p) => [{ name: '01-start.cpp', text: `// ${p('To jest komentarz: kompilator go pomija, jest dla ludzi.', 'This is a comment: the compiler skips it, it is for people.')}
 // ${p('Naciśnij F9, aby uruchomić program i zobaczyć wynik w konsoli.', 'Press F9 to run the program and see the result in the console.')}
@@ -42,7 +42,7 @@ using namespace std;    // ${p('pozwala pisać cout zamiast std::cout', 'lets yo
 
 int main()              // ${p('od main zaczyna się każdy program', 'every program starts at main')}
 {
-    cout << "${p('Czesc!', 'Hi!')}" << endl;
+    cout << "${p('Cześć!', 'Hi!')}" << endl;
 
 ${TASK}
 
@@ -50,13 +50,13 @@ ${TASK}
 }
 ` }],
     start: (p) => `    // ${p('ZADANIE: wypisz tutaj drugą linię', 'TASK: print the second line here')}`,
-    solution: (p) => `    cout << "${p('Ucze sie C++', 'I am learning C++')}" << endl;`,
-    tests: (p) => [one(p('Czesc!\nUcze sie C++\n', 'Hi!\nI am learning C++\n'))]
+    solution: (p) => `    cout << "${p('Uczę się C++', 'I am learning C++')}" << endl;`,
+    tests: (p) => [one(p('Cześć!\nUczę się C++\n', 'Hi!\nI am learning C++\n'))]
   },
   {
     id: 'variables', chapter: 0, name: '02-variables', title: ['Zmienne i obliczenia', 'Variables and arithmetic'],
     intro: ['Zmienna to pudełko z nazwą, w którym program trzyma wartość. Typ mówi, co się w nim zmieści: int to liczba całkowita, double to ułamek, string to tekst.', 'A variable is a named box where a program keeps a value. The type says what fits in it: int is a whole number, double a fraction, string a text.'],
-    task: ['Oblicz obwód prostokąta i wypisz go w linii pod polem, np. Obwod: 26', 'Work out the perimeter of the rectangle and print it below the area, like this: Perimeter: 26'],
+    task: ['Oblicz obwód prostokąta i wypisz go w linii pod polem, np. Obwód: 26', 'Work out the perimeter of the rectangle and print it below the area, like this: Perimeter: 26'],
     hint: ['Obwód to 2 * (a + b). Wypisz go tak samo jak pole.', 'The perimeter is 2 * (a + b). Print it the same way as the area.'],
     files: (p) => [{ name: '02-variables.cpp', text: `#include <iostream>
 #include <string>
@@ -66,7 +66,7 @@ using namespace std;
 int main()
 {
     // ${p('typ nazwa = wartość;', 'type name = value;')}
-    string ${p('figura', 'shape')} = "${p('prostokat', 'rectangle')}";
+    string ${p('figura', 'shape')} = "${p('prostokąt', 'rectangle')}";
     int a = 8;
     int b = 5;
 
@@ -83,8 +83,8 @@ ${TASK}
 }
 ` }],
     start: (p) => `    // ${p('ZADANIE: oblicz i wypisz obwód', 'TASK: work out and print the perimeter')}`,
-    solution: (p) => `    int ${p('obwod', 'perimeter')} = 2 * (a + b);\n    cout << "${p('Obwod: ', 'Perimeter: ')}" << ${p('obwod', 'perimeter')} << endl;`,
-    tests: (p) => [one(p('Figura: prostokat\nPole: 40\nObwod: 26\n', 'Shape: rectangle\nArea: 40\nPerimeter: 26\n'))]
+    solution: (p) => `    int ${p('obwod', 'perimeter')} = 2 * (a + b);\n    cout << "${p('Obwód: ', 'Perimeter: ')}" << ${p('obwod', 'perimeter')} << endl;`,
+    tests: (p) => [one(p('Figura: prostokąt\nPole: 40\nObwód: 26\n', 'Shape: rectangle\nArea: 40\nPerimeter: 26\n'))]
   },
   {
     id: 'input', chapter: 0, name: '03-input', title: ['Wczytywanie danych', 'Reading input'],
@@ -229,13 +229,13 @@ int main()
     cin >> a >> b;
 
     cout << "${p('Kwadraty: ', 'Squares: ')}" << ${p('kwadrat', 'square')}(a) << " " << ${p('kwadrat', 'square')}(b) << endl;
-    cout << "${p('Wieksza: ', 'Larger: ')}" << ${p('maksimum', 'maximum')}(a, b) << endl;
+    cout << "${p('Większa: ', 'Larger: ')}" << ${p('maksimum', 'maximum')}(a, b) << endl;
     return 0;
 }
 ` }],
     start: (p) => `    // ${p('ZADANIE: zwróć większą z liczb a i b', 'TASK: return the larger of a and b')}\n    return a;`,
     solution: () => '    if (a > b)\n        return a;\n    return b;',
-    tests: (p) => [one(p('Kwadraty: 9 25\nWieksza: 5\n', 'Squares: 9 25\nLarger: 5\n'), '3 5\n'), one(p('Kwadraty: 64 4\nWieksza: 8\n', 'Squares: 64 4\nLarger: 8\n'), '8 2\n'), one(p('Kwadraty: 49 1\nWieksza: -1\n', 'Squares: 49 1\nLarger: -1\n'), '-7 -1\n')]
+    tests: (p) => [one(p('Kwadraty: 9 25\nWiększa: 5\n', 'Squares: 9 25\nLarger: 5\n'), '3 5\n'), one(p('Kwadraty: 64 4\nWiększa: 8\n', 'Squares: 64 4\nLarger: 8\n'), '8 2\n'), one(p('Kwadraty: 49 1\nWiększa: -1\n', 'Squares: 49 1\nLarger: -1\n'), '-7 -1\n')]
   },
   {
     id: 'vector', chapter: 2, name: '08-vector', title: ['Wiele liczb: vector', 'Many numbers: vector'],
@@ -285,7 +285,7 @@ int main()
     string ${w};
     cin >> ${w};               // ${p('czyta do pierwszej spacji', 'reads up to the first space')}
 
-    cout << "${p('Dlugosc: ', 'Length: ')}" << ${w}.size() << endl;
+    cout << "${p('Długość: ', 'Length: ')}" << ${w}.size() << endl;
     cout << "${p('Pierwszy znak: ', 'First character: ')}" << ${w}[0] << endl;
 
     // ${p('Od ostatniego znaku do pierwszego', 'From the last character to the first')}
@@ -300,7 +300,7 @@ ${TASK}
 ` }] },
     start: (p) => `    // ${p('ZADANIE: policz litery a', 'TASK: count the letters a')}`,
     solution: (p) => `    int ${p('ile', 'count')} = 0;\n    for (char c : ${p('slowo', 'word')})\n        if (c == 'a')\n            ${p('ile', 'count')}++;\n    cout << ${p('ile', 'count')} << endl;`,
-    tests: (p) => { const x = (n: number, f: string, r: string, a: number) => `${p('Dlugosc', 'Length')}: ${n}\n${p('Pierwszy znak', 'First character')}: ${f}\n${r}\n${a}\n`; return [one(x(6, 'b', 'ananab', 3), 'banana\n'), one(x(3, 'k', 'tok', 0), 'kot\n')] }
+    tests: (p) => { const x = (n: number, f: string, r: string, a: number) => `${p('Długość', 'Length')}: ${n}\n${p('Pierwszy znak', 'First character')}: ${f}\n${r}\n${a}\n`; return [one(x(6, 'b', 'ananab', 3), 'banana\n'), one(x(3, 'k', 'tok', 0), 'kot\n')] }
   },
   {
     id: 'struct', chapter: 2, name: '10-struct', title: ['Struktury i sortowanie', 'Structures and sorting'],
@@ -374,7 +374,7 @@ ${TASK}
     }
 
     cout << "${p('Liczb: ', 'Numbers: ')}" << ${n} << endl;
-    cout << "${p('Wiekszych od 50: ', 'Greater than 50: ')}" << ${b} << endl;
+    cout << "${p('Większych od 50: ', 'Greater than 50: ')}" << ${b} << endl;
 
     // ${p('Zapis działa podobnie: ofstream wynik("wynik.txt"); wynik << x;', 'Writing works in a similar way: ofstream out("result.txt"); out << x;')}
     return 0;
@@ -382,7 +382,7 @@ ${TASK}
 ` }] },
     start: (p) => `        // ${p('ZADANIE: policz liczby większe od 50', 'TASK: count the numbers greater than 50')}`,
     solution: (p) => `        if (x > 50)\n            ${p('duze', 'big')}++;`,
-    tests: (p) => [one(p('Liczb: 8\nWiekszych od 50: 4\n', 'Numbers: 8\nGreater than 50: 4\n'))]
+    tests: (p) => [one(p('Liczb: 8\nWiększych od 50: 4\n', 'Numbers: 8\nGreater than 50: 4\n'))]
   },
   {
     id: 'debugger', chapter: 3, name: '12-debugger', title: ['Znajdź błąd debuggerem', 'Find a bug with the debugger'],
@@ -402,13 +402,13 @@ int main()
 ${TASK}
         ${s} += ${o}[i];       // STOP
 
-    cout << "${p('Srednia: ', 'Average: ')}" << ${s} / ${o}.size() << endl;
+    cout << "${p('Średnia: ', 'Average: ')}" << ${s} / ${o}.size() << endl;
     return 0;
 }
 ` }] },
     start: (p) => `    // ${p('ZADANIE: gdzieś tu jest błąd', 'TASK: there is a bug somewhere here')}\n    for (int i = 1; i < (int)${p('oceny', 'marks')}.size(); i++)`,
     solution: (p) => `    for (int i = 0; i < (int)${p('oceny', 'marks')}.size(); i++)`,
-    tests: (p) => [one(p('Srednia: 4.5\n', 'Average: 4.5\n'))]
+    tests: (p) => [one(p('Średnia: 4.5\n', 'Average: 4.5\n'))]
   },
   {
     id: 'recursion', chapter: 3, name: '13-recursion', title: ['Rekurencja', 'Recursion'],
@@ -502,9 +502,9 @@ int main()
     cin >> ${m};
 
     if (k.${w}(${m}))
-        cout << "${p('Wyplacono', 'Withdrawn')}" << endl;
+        cout << "${p('Wypłacono', 'Withdrawn')}" << endl;
     else
-        cout << "${p('Za malo pieniedzy', 'Not enough money')}" << endl;
+        cout << "${p('Za mało pieniędzy', 'Not enough money')}" << endl;
     cout << "${p('Stan: ', 'Balance: ')}" << k.${g}() << endl;
     return 0;
 }
@@ -513,7 +513,7 @@ int main()
     },
     start: (p) => `    // ${p('ZADANIE: sprawdź, czy wystarczy pieniędzy', 'TASK: check that there is enough money')}`,
     solution: (p) => `    if (${p('kwota', 'amount')} > ${p('stan', 'balance')})\n        return false;`,
-    tests: (p) => [one(p('Wyplacono\nStan: 70\n', 'Withdrawn\nBalance: 70\n'), '30\n'), one(p('Za malo pieniedzy\nStan: 100\n', 'Not enough money\nBalance: 100\n'), '101\n', p('za dużo', 'too much')), one(p('Wyplacono\nStan: 0\n', 'Withdrawn\nBalance: 0\n'), '100\n')]
+    tests: (p) => [one(p('Wypłacono\nStan: 70\n', 'Withdrawn\nBalance: 70\n'), '30\n'), one(p('Za mało pieniędzy\nStan: 100\n', 'Not enough money\nBalance: 100\n'), '101\n', p('za dużo', 'too much')), one(p('Wypłacono\nStan: 0\n', 'Withdrawn\nBalance: 0\n'), '100\n')]
   }
 ]
 

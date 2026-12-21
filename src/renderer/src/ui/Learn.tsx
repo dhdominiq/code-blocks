@@ -44,6 +44,7 @@ function LessonView({ id }: { id: string }) {
   const lang = useApp((s) => s.settings.lang)
   const pl = lang === 'pl' ? 0 : 1
   const done = useApp((s) => s.settings.lessonsDone.includes(id))
+  const all = useApp((s) => LESSONS.every((l) => s.settings.lessonsDone.includes(l.id)))
   const busy = useApp((s) => s.testing || s.building)
   const failed = useApp((s) => !s.testing && s.results.some((r) => r && r.status !== 'pass'))
   const [checked, setChecked] = useState(false)
@@ -66,9 +67,9 @@ function LessonView({ id }: { id: string }) {
       <div className="learn-task">
         <h3>{t('lessonTask')}</h3>
         <p>{l.task[pl]}</p>
-        <button className="btn primary" onClick={() => void check()} disabled={busy} data-learn="check"><Icon name="tests" size={16} />{t('lessonCheck')}</button>
+        <button className="btn primary" onClick={() => void check()} disabled={busy} data-learn="check"><Icon name="check" size={16} />{t('lessonCheck')}</button>
         <div role="status">
-          {done ? <p className="learn-ok"><Icon name="check" size={16} />{t('lessonDone')}{!next && ` ${t('lessonAllDone')}`}</p> : checked && failed && <p className="learn-no">{t('lessonNot')}</p>}
+          {done ? <p className="learn-ok"><Icon name="check" size={16} />{t('lessonDone')}{all && ` ${t('lessonAllDone')}`}</p> : checked && failed && <p className="learn-no">{t('lessonNot')}</p>}
         </div>
         {done && next && <button className="btn primary" onClick={() => void a.openLesson(next.id)} data-learn="next">{t('lessonNext')}</button>}
       </div>

@@ -13,6 +13,7 @@
 - Na Windows kompilator GCC i debugger GDB są w instalatorze. Nic nie trzeba ustawiać
 
 **To, czego tam brakuje**
+- Kurs C++ krok po kroku: 14 krótkich lekcji z opisanym przykładem i zadaniem, które program sam sprawdza
 - Objaśnienia błędów po polsku, z przejściem do właściwej linii
 - Błędy i podpowiedzi widoczne już podczas pisania, idź do definicji, zmiana nazwy w całym projekcie
 - Program działa w konsoli wewnątrz okna, z przyciskiem Zatrzymaj na nieskończone pętle (podczas debugowania na Windows konsola otwiera się osobno)
