@@ -6,6 +6,22 @@ const r = (s: string) => new RegExp(s, 'i')
 
 /** Plain-language help for the messages beginners meet most. $1, $2 refer to regex groups. */
 const RULES: Rule[] = [
+  [r(`no member named ${Q}.*did you mean ${Q}`), 'Ten typ nie ma nic o nazwie „$1”. Czy chodziło o „$2”?', 'This type has nothing called "$1". Did you mean "$2"?'],
+  [r(`no member named ${Q}`), 'Ten typ nie ma nic o nazwie „$1”. Sprawdź pisownię, np. length() albo push_back().', 'This type has nothing called "$1". Check the spelling, for example length() or push_back().'],
+  [r("request for member .* which is of non-class type|member reference base type .* is not a structure"), 'Po kropce można używać funkcji tylko z obiektami, np. string lub vector. Zwykła zmienna i tablica ich nie mają.', 'Functions after a dot work only with objects such as string or vector. A plain variable or array has none.'],
+  [r("main['’] must return ['‘]int"), 'Funkcja main musi być typu int: int main().', 'The main function must be of type int: int main().'],
+  [r("with no type|a type specifier is required|no template named ['‘]main"), 'Przed nazwą brakuje typu, np. int main() albo int x.', 'The type is missing before the name, for example int main() or int x.'],
+  [r("multi-character character constant"), 'W apostrofach może być tylko jeden znak. Dłuższy tekst pisze się w cudzysłowie: "abc".', 'Single quotes hold only one character. Longer text goes in double quotes: "abc".'],
+  [r("break['’]? statement not"), 'break działa tylko wewnątrz pętli albo switch.', 'break works only inside a loop or a switch.'],
+  [r("continue['’]? statement not"), 'continue działa tylko wewnątrz pętli.', 'continue works only inside a loop.'],
+  [r("case['’]? (?:statement not in switch|label .* not within)|default['’]? (?:statement not in switch|label not within)|(?:case|default) label.* not within"), 'case i default mogą być tylko wewnątrz switch.', 'case and default may only appear inside a switch.'],
+  [r("jump to case label|cannot jump from switch"), 'Zmienna utworzona w jednym case jest widoczna w następnych. Otocz treść tego case klamrami { }.', 'A variable created in one case is visible in the next ones. Put the body of that case in braces { }.'],
+  [r("cannot be used as a function|is not a function or function pointer"), 'To jest zmienna, a nie funkcja, więc nie można po niej wstawić nawiasów ( ).', 'This is a variable, not a function, so it cannot be followed by brackets ( ).'],
+  [r("statement has no effect|expression result unused"), 'Ta linia niczego nie zmienia. Może chodziło o „=”, „+=” albo wypisanie wyniku?', 'This line changes nothing. Did you mean "=", "+=" or to print the result?'],
+  [r("set but not used"), 'Ta zmienna dostaje wartość, ale nigdzie nie jest potem używana.', 'This variable gets a value but is never used afterwards.'],
+  [r("invalid operands.*operator%"), 'Resztę z dzielenia % liczy się tylko dla liczb całkowitych (int).', 'The remainder % works only with whole numbers (int).'],
+  [r("invalid operands of types"), 'Tego działania nie można wykonać na wartościach tych typów.', 'This operation does not work on values of these types.'],
+  [r("function-style cast or type construction"), 'Kompilator nie zna nazwy przed nawiasem. Sprawdź, czy to nie literówka w for, while lub if.', 'The compiler does not know the name before the bracket. Check for a typo in for, while or if.'],
   [r("windows\\.h['’]?:? (?:file not found|No such file)"), 'Biblioteka windows.h istnieje tylko w systemie Windows. Usuń ten #include, jeśli program ma działać także na innych systemach.', 'windows.h exists only on Windows. Remove this #include if the program should also work on other systems.'],
   [r("conio\\.h['’]?:? (?:file not found|No such file)"), 'Biblioteka conio.h (np. getch) istnieje tylko w systemie Windows. Zwykle można ją po prostu usunąć.', 'conio.h (getch and friends) exists only on Windows. You can usually just remove it.'],
   [r("[`'‘]?([^\\s'’`‘]+)['’]?:? (?:file not found|No such file or directory)"), 'Nie znaleziono pliku „$1”. Sprawdź, czy nazwa w #include jest poprawna. Własne pliki dołącza się w cudzysłowie: #include "plik.h".', 'The file "$1" was not found. Check the name in #include. Your own files use quotes: #include "file.h".'],
@@ -32,12 +48,12 @@ const RULES: Rule[] = [
   [r("no return statement in function returning|non-void function does not return a value|control reaches end of non-void"), 'Funkcja powinna zwracać wartość, a nie zawsze to robi. Dopisz return.', 'The function should return a value but does not always do so. Add a return.'],
   [r("division by zero"), 'Dzielenie przez zero. Program najpewniej się tu zatrzyma.', 'Division by zero. The program will most likely crash here.'],
   [r("comparison of integer expressions of different signedness|comparison of integers of different signs"), 'Porównujesz liczbę ze znakiem i bez znaku (np. int z size()). Użyj size_t albo rzutowania (int).', 'You compare signed and unsigned numbers (for example int with size()). Use size_t or cast to (int).'],
-  [r("no match for ['‘]operator>>|invalid operands to binary expression.*istream"), 'Tej wartości nie da się wczytać przez „>>”. Przy cin używa się „>>”, a przy cout „<<”.', 'This cannot be read with ">>". Use ">>" with cin and "<<" with cout.'],
-  [r("no match for ['‘]operator<<|invalid operands to binary expression.*ostream"), 'Tej wartości nie da się wypisać przez „<<”. Przy cout używa się „<<”, a przy cin „>>”. Tablice i wektory wypisuje się w pętli.', 'This cannot be printed with "<<". Use "<<" with cout and ">>" with cin. Print arrays and vectors in a loop.'],
+  [r("no match for ['‘]operator>>|invalid operands to binary expression.*istream"), 'Tak nie da się wczytać tej wartości. Przy cin używa się „>>”, a przy cout „<<”.', 'This cannot be read with ">>". Use ">>" with cin and "<<" with cout.'],
+  [r("no match for ['‘]operator<<|invalid operands to binary expression.*ostream"), 'Tak nie da się wypisać tej wartości. Przy cout używa się „<<”, a przy cin „>>”. Tablice i wektory wypisuje się w pętli.', 'This cannot be printed with "<<". Use "<<" with cout and ">>" with cin. Print arrays and vectors in a loop.'],
   [r("no match for ['‘]operator|invalid operands to binary"), 'Tego działania nie można wykonać na wartościach tych typów.', 'This operation does not work on values of these types.'],
   [r("no matching function for call|no matching (?:member )?function"), 'Funkcja została wywołana ze złą liczbą lub typem argumentów.', 'The function was called with the wrong number or type of arguments.'],
   [r("too (?:few|many) arguments"), 'Zła liczba argumentów w wywołaniu funkcji.', 'Wrong number of arguments in the function call.'],
-  [r("invalid conversion from|cannot initialize a variable of type|cannot convert|assigning to .* from incompatible type|no viable conversion"), 'Wartość ma inny typ niż zmienna, do której trafia. Pamiętaj: "tekst" w cudzysłowie, a pojedynczy \'z\'nak w apostrofach.', 'The value has a different type than the variable. Remember: "text" uses double quotes, a single \'c\'haracter uses single quotes.'],
+  [r("invalid conversion from|conversion from .* to non-scalar type|cannot initialize a variable of type|cannot convert|assigning to .* from incompatible type|no viable conversion"), 'Wartość ma inny typ niż zmienna, do której trafia. Pamiętaj: "tekst" w cudzysłowie, a pojedynczy \'z\'nak w apostrofach.', 'The value has a different type than the variable. Remember: "text" uses double quotes, a single \'c\'haracter uses single quotes.'],
   [r("missing terminating"), 'Brakuje zamykającego cudzysłowu lub apostrofu.', 'A closing quote is missing.'],
   [r("assignment of read-only|cannot assign to variable .* with const"), 'Tej wartości nie można zmienić, bo jest oznaczona jako const.', 'This value cannot be changed because it is marked const.'],
   [r("subscripted value is not|invalid types .* for array subscript"), 'Nawiasów [ ] można używać tylko z tablicą, wektorem lub napisem.', 'Square brackets [ ] work only with an array, vector or string.'],
@@ -49,7 +65,7 @@ const RULES: Rule[] = [
   [r("integer constant is too large|overflow in|implicit conversion .* changes value"), 'Liczba nie mieści się w tym typie. Dla dużych liczb użyj long long.', 'The number does not fit in this type. Use long long for large numbers.'],
   [r("expected (?:primary-)?expression"), 'W tym miejscu brakuje wartości lub wyrażenia. Sprawdź też poprzednią linię.', 'A value or expression is missing here. Check the previous line too.'],
   [r("expected initializer"), 'Ta deklaracja jest niedokończona. Zwykle brakuje średnika „;” albo nazwa ma spację w środku.', 'This declaration is unfinished. Usually a semicolon ";" is missing, or the name has a space in it.'],
-  [r("expected unqualified-id"), 'Kod jest poza funkcją albo wcześniej jest zbędny średnik lub klamra.', 'This code is outside any function, or there is an extra semicolon or brace before it.']
+  [r("expected unqualified-id"), 'Tu powinna być nazwa, a nie może się ona zaczynać od cyfry. Inne przyczyny: kod poza funkcją, zbędny średnik albo klamra wcześniej.', 'A name should be here, and it cannot start with a digit. Other causes: code outside any function, or an extra semicolon or brace before it.']
 ]
 
 export function explain(message: string, lang: Lang): string | null {

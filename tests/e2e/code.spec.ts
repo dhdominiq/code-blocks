@@ -11,6 +11,9 @@ test('suggestions, colours and hover come from the real compiler', async ({ ide 
   await ide.page.keyboard.press('End')
   await ide.page.keyboard.type('liczby.pus')
   await expect(ide.page.locator('.suggest-widget.visible')).toContainText('push_back', { timeout: 20000 })
+  // A half-typed name is not reported while it is being chosen from the list.
+  await ide.page.waitForTimeout(1800)
+  expect(await ide.state((s) => Object.values(s.liveDiags).flat().filter((d) => d.severity === 'error').length)).toBe(0)
   await ide.page.keyboard.press('Enter')
   await expect.poll(ide.text).toContain('liczby.push_back')
   // clangd's token types reach the screen: a function has another colour than a variable.

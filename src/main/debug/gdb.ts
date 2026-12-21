@@ -1,4 +1,5 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
+import { realpathSync } from 'node:fs'
 import path from 'node:path'
 import readline from 'node:readline'
 import type { Breakpoint, DebugAction, DebugStart, Frame, Variable } from '../../shared/types'
@@ -30,6 +31,8 @@ export class GdbDebugger implements Debugger {
   private marks: DebugStart['breakpoints'] = {}
   private setup = false
   private paths = new PlainPaths()
+  /** Folders reached through a link: the real place, and the way the user opened them. */
+  private links = new Map<string, string>()
 
   constructor(private host: DebugHost) {}
 
@@ -43,7 +46,21 @@ export class GdbDebugger implements Debugger {
   }
   private quiet = (cmd: string) => this.send(cmd).catch(() => null)
 
+  private learn(dir: string) {
+    try {
+      const real = realpathSync(dir)
+      if (key(real) !== key(dir)) this.links.set(real + path.sep, path.resolve(dir) + path.sep)
+    } catch { /* the folder is gone; nothing to translate */ }
+  }
+  /** GDB names the real folder, but the file is open under the path the user knows. */
+  private known(file: string): string {
+    for (const [real, dir] of this.links) if (file.startsWith(real)) return dir + file.slice(real.length)
+    return file
+  }
+
   async start(o: DebugStart) {
+    for (const f of Object.keys(o.breakpoints)) this.learn(path.dirname(f))
+    this.learn(o.cwd)
     const { file, env } = await this.paths.tool(this.host.tools.debugger!.path, this.host.env)
     const exe = await this.paths.file(o.exe)
     this.proc = spawn(file, ['--interpreter=mi2', '--quiet', '-nx', '--args', exe, ...o.args], {
@@ -139,7 +156,7 @@ export class GdbDebugger implements Debugger {
     const r = await this.quiet('-stack-list-frames 0 60')
     return ((r?.data.stack as Tuple[]) || []).map((f) => ({
       id: +f.level, name: String(f.func ?? '??'),
-      file: f.fullname && f.line ? path.normalize(String(f.fullname)) : null, line: +(f.line ?? 0)
+      file: f.fullname && f.line ? this.known(path.normalize(String(f.fullname))) : null, line: +(f.line ?? 0)
     }))
   }
 

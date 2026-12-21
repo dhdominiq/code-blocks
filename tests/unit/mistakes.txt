@@ -1,0 +1,68 @@
+no member named 'lenght' in 'std::string'
+no member named 'pus' in 'std::vector<int>'
+unknown type name 'Int'; did you mean 'int'?
+using the result of an assignment as a condition without parentheses
+invalid operands to binary expression ('ostream' (aka 'basic_ostream<char>') and 'int')
+expected '(' for function-style cast or type construction
+use of undeclared identifier 'i'
+redefinition of 'i'
+expected ';' in 'for' statement specifier
+no template named 'main'; did you mean 'min'?
+a type specifier is required for all declarations
+'main' must return 'int'
+cannot initialize a variable of type 'int' with an lvalue of type 'const char[2]'
+multi-character character constant
+no viable conversion from 'int' to 'string' (aka 'basic_string<char>')
+member reference base type 'int[3]' is not a structure or union
+redefinition of 'x'
+expected ';' after expression
+expected unqualified-id
+expected expression
+no matching function for call to 'f'
+use of undeclared identifier 'f'
+non-void function does not return a value
+expression result unused
+expected '}'
+missing terminating '"' character
+expected ')'
+called object type 'int' is not a function or function pointer
+'case' statement not in switch statement
+'break' statement not in loop or switch statement
+invalid operands to binary expression ('double' and 'int')
+extraneous closing brace ('}')
+expected ';' at end of declaration
+variable 'a' set but not used
+cannot jump from switch statement to this case label
+'std::string' {aka 'class std::__cxx11::basic_string<char>'} has no member named 'lenght'; did you mean 'length'?
+'class std::vector<int>' has no member named 'pus'
+'Int' does not name a type; did you mean 'int'?
+suggest parentheses around assignment used as truth value
+no match for 'operator>>' (operand types are 'std::ostream' {aka 'std::basic_ostream<char>'} and 'int')
+expected primary-expression before 'int'
+'i' was not declared in this scope
+expected ';' before '<' token
+expected primary-expression before '<' token
+ISO C++ forbids declaration of 'main' with no type
+'::main' must return 'int'
+invalid conversion from 'const char*' to 'int'
+unused variable 'x'
+conversion from 'int' to non-scalar type 'std::string' {aka 'std::__cxx11::basic_string<char>'} requested
+request for member 'size' in 't', which is of non-class type 'int [3]'
+redeclaration of 'int x'
+expected ';' before '}' token
+expected unqualified-id before numeric constant
+'else' without a previous 'if'
+too few arguments to function 'int f(int)'
+'f' was not declared in this scope
+no return statement in function returning non-void
+statement has no effect
+expected '}' at end of input
+missing terminating " character
+expected ')' before 'cout'
+'x' cannot be used as a function
+case label '1' not within a switch statement
+break statement not within loop or switch
+invalid operands of types 'double' and 'int' to binary 'operator%'
+expected declaration before '}' token
+expected initializer before 'ucznia'
+jump to case label

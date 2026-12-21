@@ -58,6 +58,8 @@ export function parseDiagnostics(text: string): Diagnostic[] {
   for (const raw of text.split(/\r?\n/)) {
     let m = POSITIONED.exec(raw)
     if (m) {
+      // GCC adds this from inside its library after a wrong << or >>; the real message comes before it.
+      if (/^no type named .* in ['‘](?:struct|class) std::/.test(m[5]) && out.some((d) => d.severity === 'error')) continue
       const sev = m[4] === 'fatal error' ? 'error' : (m[4] as Severity)
       const last = out.at(-1)
       if (sev === 'note' && OPENED.test(m[5]) && last?.severity === 'error' && /^expected ['‘]\}/i.test(last.message)) last.message += openedAt(+m[2])

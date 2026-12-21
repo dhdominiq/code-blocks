@@ -86,7 +86,9 @@ function diagnostics(p: { uri: string; diagnostics: any[] }) {
   const path = fromUri(p.uri)
   clearTimeout(held.get(path))
   const left = (edited.get(path) ?? 0) + PAUSE - Date.now()
-  if (left > 0 && p.diagnostics.length) held.set(path, window.setTimeout(() => show(path, p.diagnostics), left))
+  if (left > 0 && p.diagnostics.length) held.set(path, window.setTimeout(() => diagnostics(p), left))
+  // A name being chosen from the list of suggestions is not a mistake yet.
+  else if (p.diagnostics.length && path === get().active && document.querySelector('.suggest-widget.visible')) held.set(path, window.setTimeout(() => diagnostics(p), 300))
   else show(path, p.diagnostics)
 }
 function show(path: string, found: any[]) {

@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseDiagnostics, pinpoint, sameOutput, splitArgs } from '../../src/shared/diagnostics'
 import { decode, encode } from '../../src/shared/encoding'
@@ -62,6 +64,12 @@ describe('explanations', () => {
     ["undefined reference to `WinMain'", 'main'], ["undefined reference to `foo()'", 'treści'],
     ['windows.h: No such file or directory', 'Windows'], ["'conio.h' file not found", 'getch'], ["'x.h' file not found", 'x.h']
   ])('%s', (msg, want) => expect(explain(msg, 'pl')).toContain(want))
+  it('covers the usual mistakes of beginners, as reported by GCC and Clang', () => {
+    const all = fs.readFileSync(path.join(__dirname, 'mistakes.txt'), 'utf8').trim().split('\n')
+    expect(all.length).toBeGreaterThan(50)
+    expect(all.filter((m) => !explain(m, 'pl') || !explain(m, 'en'))).toEqual([])
+    expect(explain("'std::string' {aka 'class std::__cxx11::basic_string<char>'} has no member named 'lenght'; did you mean 'length'?", 'pl')).toContain('Czy chodziło o „length”?')
+  })
   it('explains crashes', () => {
     expect(explainExit(-1073741819, 0, 'win32', 'pl')).toContain('pamięci')
     expect(explainExit(0, 11, 'linux', 'en')).toContain('memory')
