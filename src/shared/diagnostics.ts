@@ -34,7 +34,9 @@ export function parseDiagnostics(text: string): Diagnostic[] {
       add('', 0, 0, 'error', m[1])
     }
   }
-  return out
+  // After an error the compiler may skip the code that uses a variable, and then wrongly calls it unused.
+  const broken = new Set(out.filter((d) => d.severity === 'error').map((d) => d.file))
+  return out.filter((d) => !(d.severity === 'warning' && /\[-Wunused[\w-]*\]$|^unused variable /.test(d.message) && broken.has(d.file)))
 }
 
 /** Splits a command-line style string, honouring quotes and backslash-escaped quotes. */

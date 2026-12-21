@@ -8,6 +8,13 @@ import { searchRegex } from '../../src/shared/search'
 import { parseDeps } from '../../src/main/build'
 
 describe('diagnostics', () => {
+  it('hides "unused" warnings only while the same file has errors', () => {
+    const w = "a.cpp:5:9: warning: unused variable 'x' [-Wunused-variable]\n"
+    const other = 'a.cpp:7:3: warning: no return statement [-Wreturn-type]\n'
+    expect(parseDiagnostics(w + other).length).toBe(2)
+    expect(parseDiagnostics(`a.cpp:6:5: error: expected ',' or ';' before 'cout'\n${w}${other}`).map((d) => d.line)).toEqual([6, 7])
+    expect(parseDiagnostics(`b.cpp:6:5: error: expected ';'\n${w}`).length).toBe(2)
+  })
   it('reads gcc, clang and Windows paths', () => {
     const d = parseDiagnostics("main.cpp: In function 'int main()':\nmain.cpp:5:17: error: expected ';' before 'return'\nC:\\Users\\Ala\\a b.cpp:3:1: warning: unused variable 'x' [-Wunused-variable]\n")
     expect(d).toEqual([
