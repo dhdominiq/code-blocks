@@ -1,5 +1,5 @@
-appId: org.blocks.ide
-productName: Blocks
+appId: org.ceplus.ide
+productName: CePlus
 copyright: GPL-3.0-or-later
 directories: { output: dist, buildResources: build }
 # Each system lists its files in full: a list with only exclusions would pack the whole folder, and
@@ -28,13 +28,13 @@ win:
   files: ['!**/node_modules/node-pty/prebuilds/{darwin-x64,darwin-arm64,win32-arm64}/**', out/**, package.json, LICENSE]
   extraResources: [{ from: vendor/win32-x64, to: . }]
   target: [{ target: nsis, arch: x64 }, { target: zip, arch: x64 }]
-  artifactName: Blocks-${version}-windows.${ext}
+  artifactName: CePlus-${version}-windows.${ext}
 nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
   installerLanguages: [pl_PL, en_US]
-  artifactName: Blocks-${version}-windows-setup.${ext}
+  artifactName: CePlus-${version}-windows-setup.${ext}
 mac:
   files: ['!**/node_modules/node-pty/prebuilds/{win32-x64,win32-arm64}/**', out/**, package.json, LICENSE]
   extraResources: [{ from: 'vendor/darwin-${arch}', to: . }]
@@ -43,14 +43,14 @@ mac:
   # Ad-hoc signature: enough to run, but macOS asks for confirmation on the first start.
   identity: '-'
   hardenedRuntime: false
-  artifactName: Blocks-${version}-mac-${arch}.${ext}
+  artifactName: CePlus-${version}-mac-${arch}.${ext}
 linux:
   files: ['!**/node_modules/node-pty/prebuilds/**', out/**, package.json, LICENSE]
   extraResources: [{ from: vendor/linux-x64, to: . }]
   category: Development
   target: [{ target: AppImage }, { target: deb }]
-  artifactName: Blocks-${version}-linux-${arch}.${ext}
-  maintainer: Blocks
+  artifactName: CePlus-${version}-linux-${arch}.${ext}
+  maintainer: CePlus
   synopsis: Friendly C and C++ IDE
 deb:
   depends: [g++, gdb, libgtk-3-0 | libgtk-3-0t64, libnss3, libasound2 | libasound2t64, libgbm1, libxss1, libxtst6, libatspi2.0-0 | libatspi2.0-0t64, libuuid1, libnotify4, xdg-utils]

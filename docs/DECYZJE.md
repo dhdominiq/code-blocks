@@ -1,4 +1,4 @@
-# Dlaczego Blocks wygląda tak, a nie inaczej
+# Dlaczego CePlus wygląda tak, a nie inaczej
 
 ## Skąd Code::Blocks w szkołach
 
@@ -11,7 +11,7 @@ CKE nie publikuje uzasadnienia swojego wyboru. Poniższe powody to **wniosek** z
 
 ## Co z tego wynika
 
-| Cecha ważna w szkole | W Blocks |
+| Cecha ważna w szkole | W CePlus |
 |---|---|
 | Kompilator w instalatorze | Windows: GCC i GDB w zestawie |
 | Praca bez internetu i konta | tak, program niczego nie wysyła |
@@ -23,7 +23,7 @@ CKE nie publikuje uzasadnienia swojego wyboru. Poniższe powody to **wniosek** z
 
 ## Napisane od nowa, a nie przerobione
 
-Code::Blocks to około 800 tysięcy wierszy C++ na bibliotece wxWidgets, która rysuje systemowe kontrolki. Nowoczesnego wyglądu nie da się tam uzyskać bez wymiany całego interfejsu. Dlatego Blocks jest nowym programem (Electron, Monaco, clangd, GDB/LLDB), który odtwarza **zachowanie** oryginału na podstawie źródeł wersji 25.03: format projektów, domyślny szablon, układ folderów `bin/` i `obj/` oraz skróty.
+Code::Blocks to około 800 tysięcy wierszy C++ na bibliotece wxWidgets, która rysuje systemowe kontrolki. Nowoczesnego wyglądu nie da się tam uzyskać bez wymiany całego interfejsu. Dlatego CePlus jest nowym programem (Electron, Monaco, clangd, GDB/LLDB), który odtwarza **zachowanie** oryginału na podstawie źródeł wersji 25.03: format projektów, domyślny szablon, układ folderów `bin/` i `obj/` oraz skróty.
 
 Ceną jest rozmiar: program zajmuje kilkaset megabajtów i potrzebuje więcej pamięci niż Code::Blocks.
 

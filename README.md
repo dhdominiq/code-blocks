@@ -1,4 +1,4 @@
-# Blocks
+# CePlus
 
 **Prosty, nowoczesny program do nauki C i C++.** Działa jak Code::Blocks i otwiera te same projekty, ale nie wygląda jak z 2005 roku.
 
@@ -24,7 +24,7 @@
 
 **Czego celowo nie ma:** edytora okienek wxSmith, wtyczek i skryptów, kreatorów dla mikrokontrolerów, Fortrana i D, dziesiątek zakładek z ustawieniami. Nie ma też żadnego AI.
 
-> **Matura:** CKE dopuszcza na egzaminie tylko programy z [oficjalnej listy](https://bip.cke.gov.pl/attachments/download/10421), między innymi Code::Blocks 20.03 lub nowszy. Blocks na niej **nie ma**, więc służy do nauki, a na samej maturze używa się programu z listy. Skróty i projekty są te same.
+> **Matura:** CKE dopuszcza na egzaminie tylko programy z [oficjalnej listy](https://bip.cke.gov.pl/attachments/download/10421), między innymi Code::Blocks 20.03 lub nowszy. CePlus na niej **nie ma**, więc służy do nauki, a na samej maturze używa się programu z listy. Skróty i projekty są te same.
 
 ## Instalacja
 

@@ -1,6 +1,6 @@
 # Third-party software
 
-Blocks is an independent program inspired by [Code::Blocks](https://www.codeblocks.org) (GPL-3.0).
+CePlus is an independent program inspired by [Code::Blocks](https://www.codeblocks.org) (GPL-3.0).
 Its behaviour, shortcuts, project format and default project template follow Code::Blocks 25.03.
 The test folder contains three unmodified project and workspace files from the Code::Blocks sources.
 

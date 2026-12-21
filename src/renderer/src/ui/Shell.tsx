@@ -112,8 +112,8 @@ export function editorMenu(e: React.MouseEvent) {
 export function TitleBar() {
   const active = useApp((s) => s.active)
   const project = useApp((s) => projectOf(s.active, s.projects)?.title)
-  const title = active ? `${basename(active)}${project ? ` · ${project}` : ''}` : 'Blocks'
-  useEffect(() => { document.title = active ? `${basename(active)} · Blocks` : 'Blocks' }, [active])
+  const title = active ? `${basename(active)}${project ? ` · ${project}` : ''}` : 'CePlus'
+  useEffect(() => { document.title = active ? `${basename(active)} · CePlus` : 'CePlus' }, [active])
   return (
     <header className={isMac ? 'titlebar mac' : 'titlebar'}>
       {!isMac && <><span className="logo"><Logo size={19} /></span><MenuBar /></>}

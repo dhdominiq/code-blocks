@@ -185,7 +185,7 @@ const keyOf = (u: Unitary) => createHash('sha1').update(JSON.stringify([u.cc, u.
 
 export function fileObject(source: string): string {
   const id = createHash('sha1').update(source).digest('hex').slice(0, 12)
-  return path.join(os.tmpdir(), 'blocks-ide', id, plainName(path.basename(source) + '.o'))
+  return path.join(os.tmpdir(), 'ceplus-ide', id, plainName(path.basename(source) + '.o'))
 }
 export const fileExe = (source: string) =>
   path.join(path.dirname(source), path.basename(source, path.extname(source)) + (win ? '.exe' : ''))

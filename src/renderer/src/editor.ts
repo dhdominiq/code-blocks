@@ -216,7 +216,7 @@ const common = (c: Record<string, string>): monaco.editor.ITokenThemeRule[] => [
   { token: 'property', foreground: c.prop }, { token: 'enumMember', foreground: c.number }, { token: 'parameter', foreground: c.param }, { token: 'variable', foreground: c.text }, { token: 'identifier', foreground: c.text },
   { token: 'delimiter', foreground: c.punct }, { token: '', foreground: c.text }
 ]
-monaco.editor.defineTheme('blocks-dark', {
+monaco.editor.defineTheme('ceplus-dark', {
   base: 'vs-dark', inherit: true,
   rules: common({ comment: '7a839c', keyword: '7fb0ff', macro: 'f0928e', string: '8fd6a5', escape: 'f5c869', number: 'f5c869', type: 'f5c869', func: 'a9d3ff', name: 'b9c2d8', prop: 'd5c4f7', param: 'e6d3b8', text: 'dfe4f0', punct: 'a5aec4' }),
   colors: {
@@ -227,7 +227,7 @@ monaco.editor.defineTheme('blocks-dark', {
     'editorError.foreground': '#ff7b76', 'editorWarning.foreground': '#f5b83d', 'scrollbarSlider.background': '#4a536b55', 'menu.background': '#222633', 'menu.foreground': '#dfe4f0', 'menu.selectionBackground': '#33508a'
   }
 })
-monaco.editor.defineTheme('blocks-light', {
+monaco.editor.defineTheme('ceplus-light', {
   base: 'vs', inherit: true,
   rules: common({ comment: '6b7387', keyword: '1f5fd0', macro: 'b83a34', string: '1b7a45', escape: '94630a', number: '94630a', type: '8a5a00', func: '0f4f9e', name: '4b5469', prop: '6741b5', param: '7a4b12', text: '1d2230', punct: '586178' }),
   colors: {
@@ -255,14 +255,14 @@ function options(): monaco.editor.IStandaloneEditorConstructionOptions {
   }
 }
 export function applySettings() {
-  monaco.editor.setTheme(isDark() ? 'blocks-dark' : 'blocks-light')
+  monaco.editor.setTheme(isDark() ? 'ceplus-dark' : 'ceplus-light')
   editor?.updateOptions(options())
   for (const m of models.values()) m.updateOptions({ tabSize: get().settings.tabSize })
 }
 
 export function createEditor(el: HTMLElement): () => void {
   editor = monaco.editor.create(el, {
-    ...options(), theme: isDark() ? 'blocks-dark' : 'blocks-light', model: null, automaticLayout: true, glyphMargin: true, fontFamily: "'JetBrains Mono', monospace", fontLigatures: false,
+    ...options(), theme: isDark() ? 'ceplus-dark' : 'ceplus-light', model: null, automaticLayout: true, glyphMargin: true, fontFamily: "'JetBrains Mono', monospace", fontLigatures: false,
     folding: true, scrollBeyondLastLine: false, padding: { top: 12, bottom: 12 }, smoothScrolling: true, cursorSmoothCaretAnimation: 'off', bracketPairColorization: { enabled: true },
     guides: { bracketPairs: false, indentation: true }, autoClosingBrackets: 'languageDefined', autoIndent: 'full', formatOnType: false, contextmenu: false, mouseWheelZoom: false, fixedOverflowWidgets: true,
     lineNumbersMinChars: 3, stickyScroll: { enabled: false }, occurrencesHighlight: 'singleFile', unicodeHighlight: { ambiguousCharacters: false }, 'semanticHighlighting.enabled': true,

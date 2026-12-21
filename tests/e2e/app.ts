@@ -5,7 +5,7 @@ import path from 'node:path'
 import type { App } from '../../src/renderer/src/store'
 
 declare global {
-  interface Window { __blocks: { state(): App; console(): string; text(): string; type(s: string): void } }
+  interface Window { __ceplus: { state(): App; console(): string; text(): string; type(s: string): void } }
 }
 
 export class Ide {
@@ -14,24 +14,24 @@ export class Ide {
   errors: string[] = []
   constructor(public home: string, public work: string) {}
 
-  async start(settings: object = {}, args: string[] = []) {
-    if (!fs.existsSync(path.join(this.home, 'settings.json')))
+  async start(settings: object | null = {}, args: string[] = [], env: Record<string, string> = {}) {
+    if (settings && !fs.existsSync(path.join(this.home, 'settings.json')))
       fs.writeFileSync(path.join(this.home, 'settings.json'), JSON.stringify({ lang: 'pl', theme: 'dark', workFolder: this.work, ...settings }))
-    const packaged = process.env.BLOCKS_APP
+    const packaged = process.env.CEPLUS_APP
     const sandbox = process.platform === 'linux' ? ['--no-sandbox'] : []
     this.app = await _electron.launch({
       ...(packaged ? { executablePath: packaged } : {}), args: [...sandbox, ...(packaged ? [] : ['.']), ...args],
-      env: { ...process.env, BLOCKS_USER_DATA: this.home } as Record<string, string>
+      env: { ...process.env, CEPLUS_USER_DATA: this.home, ...env } as Record<string, string>
     })
     this.page = await this.app.firstWindow()
     this.page.on('pageerror', (e) => this.errors.push(String(e.stack)))
     this.page.on('console', (m) => m.type() === 'error' && this.errors.push(m.text()))
-    await this.page.waitForFunction(() => window.__blocks?.state().ready && window.__blocks.state().tools)
+    await this.page.waitForFunction(() => window.__ceplus?.state().ready && window.__ceplus.state().tools)
   }
-  state = <T>(f: (s: App) => T): Promise<T> => this.page.evaluate(`(${f.toString()})(window.__blocks.state())`) as Promise<T>
-  console = () => this.page.evaluate(() => window.__blocks.console())
-  text = () => this.page.evaluate(() => window.__blocks.text())
-  type = (s: string) => this.page.evaluate((x) => window.__blocks.type(x), s)
+  state = <T>(f: (s: App) => T): Promise<T> => this.page.evaluate(`(${f.toString()})(window.__ceplus.state())`) as Promise<T>
+  console = () => this.page.evaluate(() => window.__ceplus.console())
+  text = () => this.page.evaluate(() => window.__ceplus.text())
+  type = (s: string) => this.page.evaluate((x) => window.__ceplus.type(x), s)
   write(name: string, text: string | Uint8Array) {
     const f = path.join(this.work, name)
     fs.mkdirSync(path.dirname(f), { recursive: true })
@@ -60,7 +60,7 @@ export class Ide {
 
 export const test = base.extend<{ ide: Ide }>({
   ide: async ({}, use) => {
-    const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'blocks-ud-')))
+    const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ceplus-ud-')))
     const work = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'Zażółć gęślą ')))
     const ide = new Ide(home, work)
     await use(ide)

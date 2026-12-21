@@ -4,7 +4,7 @@ type Remote = { [K in keyof Api]: (...a: Parameters<Api[K]>) => Promise<ReturnTy
 
 export const api = new Proxy({} as Remote, {
   get: (_t, name: string) => (...args: unknown[]) =>
-    window.blocks.call(name, args).catch((e: Error) => {
+    window.ceplus.call(name, args).catch((e: Error) => {
       // Electron wraps errors as: Error invoking remote method 'call': Error: text
       throw new Error(e.message.replace(/^Error invoking remote method '\w+': (\w*Error: )?/, ''))
     })
@@ -16,11 +16,11 @@ export function on<K extends keyof Events>(event: K, fn: (d: Events[K]) => void)
   list.push(fn)
   return () => void list.splice(list.indexOf(fn), 1)
 }
-window.blocks.onEvent((event, data) => {
+window.ceplus.onEvent((event, data) => {
   for (const fn of [...((handlers[event as keyof Events] ?? []) as ((d: unknown) => void)[])]) fn(data)
 })
 
-export const platform = window.blocks.platform
+export const platform = window.ceplus.platform
 export const isMac = platform === 'darwin'
 export const isWin = platform === 'win32'
 

@@ -37,7 +37,7 @@ jobs:
         run: |
           case "$RUNNER_OS" in
             Windows) node scripts/check-package.mjs win dist/win-unpacked/resources ;;
-            macOS) node scripts/check-package.mjs mac "$(ls -d dist/mac*/Blocks.app)/Contents/Resources" ;;
+            macOS) node scripts/check-package.mjs mac "$(ls -d dist/mac*/CePlus.app)/Contents/Resources" ;;
             *) node scripts/check-package.mjs linux dist/linux-unpacked/resources ;;
           esac
       # The finished program is tested from a folder with Polish letters, as on many school accounts.
@@ -46,21 +46,21 @@ jobs:
         shell: bash
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
-            mkdir -p "$RUNNER_TEMP/Użytkownik Żółć" && cp -r dist/win-unpacked "$RUNNER_TEMP/Użytkownik Żółć/Blocks"
-            export BLOCKS_APP="$(cygpath -w "$RUNNER_TEMP/Użytkownik Żółć/Blocks/Blocks.exe")"; npx playwright test
+            mkdir -p "$RUNNER_TEMP/Użytkownik Żółć" && cp -r dist/win-unpacked "$RUNNER_TEMP/Użytkownik Żółć/CePlus"
+            export CEPLUS_APP="$(cygpath -w "$RUNNER_TEMP/Użytkownik Żółć/CePlus/CePlus.exe")"; npx playwright test
           elif [ "$RUNNER_OS" = macOS ]; then
-            export BLOCKS_APP="$(ls -d "$PWD"/dist/mac*/Blocks.app/Contents/MacOS/Blocks)"; npx playwright test
+            export CEPLUS_APP="$(ls -d "$PWD"/dist/mac*/CePlus.app/Contents/MacOS/CePlus)"; npx playwright test
           else
-            export BLOCKS_APP="$PWD/dist/linux-unpacked/blocks-ide"; xvfb-run -a npx playwright test
+            export CEPLUS_APP="$PWD/dist/linux-unpacked/ceplus"; xvfb-run -a npx playwright test
           fi
       - if: ${{ failure() }}
         uses: actions/upload-artifact@v5
         with: { name: 'failures-${{ runner.os }}', path: test-results, if-no-files-found: ignore, retention-days: 3 }
       - uses: actions/upload-artifact@v5
         with:
-          name: Blocks-${{ runner.os }}
+          name: CePlus-${{ runner.os }}
           path: |
-            dist/Blocks-*.*
+            dist/CePlus-*.*
             !dist/*.blockmap
           if-no-files-found: error
   release:
@@ -71,5 +71,5 @@ jobs:
     steps:
       - uses: actions/download-artifact@v5
         with: { path: files, merge-multiple: true }
-      - run: gh release create "$GITHUB_REF_NAME" files/* --title "Blocks $GITHUB_REF_NAME" --generate-notes --repo "$GITHUB_REPOSITORY"
+      - run: gh release create "$GITHUB_REF_NAME" files/* --title "CePlus $GITHUB_REF_NAME" --generate-notes --repo "$GITHUB_REPOSITORY"
         env: { GH_TOKEN: '${{ github.token }}' }

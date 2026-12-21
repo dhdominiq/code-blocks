@@ -69,7 +69,7 @@ export class GdbDebugger implements Debugger {
     // Stepping into library code confuses beginners, so "step into" skips it.
     await this.quiet('-interpreter-exec console "skip -rfu ^std::"')
     await this.quiet('-interpreter-exec console "skip -rfu ^__gnu_cxx::"')
-    if (!process.env.BLOCKS_NO_GDB_PYTHON) {
+    if (!process.env.CEPLUS_NO_GDB_PYTHON) {
       this.printers = !!(await this.quiet('-interpreter-exec console "python import gdb"'))
       if (this.printers) await this.quiet('-enable-pretty-printing')
     }
@@ -81,7 +81,7 @@ export class GdbDebugger implements Debugger {
 
     for (const [file, list] of Object.entries(o.breakpoints)) await this.setBreakpoints(file, list)
     this.marks = o.breakpoints
-    this.setup = win || !!process.env.BLOCKS_GDB_SETUP
+    this.setup = win || !!process.env.CEPLUS_GDB_SETUP
     if (this.setup || ![...this.numbers.values()].some((n) => n.length)) await this.quiet('-break-insert -t main')
     await this.send('-exec-run')
   }

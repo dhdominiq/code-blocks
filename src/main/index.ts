@@ -13,13 +13,16 @@ import * as files from './files'
 import { sendServer, startServer, stopServer } from './lsp'
 import { shipped } from './paths'
 import * as runner from './run'
-import { getSession, getSettings, setSession, setSettings } from './store'
+import { getSession, getSettings, setSession, setSettings, takeOver } from './store'
 import { findToolchain, toolEnv } from './toolchain'
 
 const mac = process.platform === 'darwin'
 const win32 = process.platform === 'win32'
 
-if (process.env.BLOCKS_USER_DATA) app.setPath('userData', process.env.BLOCKS_USER_DATA)
+if (process.env.CEPLUS_USER_DATA) app.setPath('userData', process.env.CEPLUS_USER_DATA)
+try {
+  takeOver(app.getPath('userData'), process.env.CEPLUS_OLD_DATA ?? (process.env.CEPLUS_USER_DATA ? '' : path.join(app.getPath('appData'), 'Blocks')))
+} catch { /* starting with fresh settings is fine */ }
 
 let win: BrowserWindow | null = null
 let closing = false
@@ -276,7 +279,7 @@ function createWindow() {
   closing = false
   win = new BrowserWindow({
     width: 1360, height: 860, minWidth: 820, minHeight: 540, show: false,
-    title: 'Blocks',
+    title: 'CePlus',
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#15171e' : '#f3f4f8',
     titleBarStyle: 'hidden',
     ...(mac ? { trafficLightPosition: { x: 14, y: 13 } } : { titleBarOverlay: { color: '#15171e', symbolColor: '#c9cede', height: 40 } }),
@@ -316,7 +319,7 @@ function openPaths(list: string[]) {
   }
 }
 
-if (!process.env.BLOCKS_USER_DATA && !app.requestSingleInstanceLock()) app.quit()
+if (!process.env.CEPLUS_USER_DATA && !app.requestSingleInstanceLock()) app.quit()
 else {
   app.on('second-instance', (_e, argv, cwd) => openPaths(pathsFrom(argv, cwd)))
   app.on('open-file', (e, p) => {
@@ -330,7 +333,7 @@ else {
     if (!win) createWindow()
   })
   void app.whenReady().then(() => {
-    if (win32) app.setAppUserModelId('org.blocks.ide')
+    if (win32) app.setAppUserModelId('org.ceplus.ide')
     nativeTheme.themeSource = getSettings().theme
     if (!mac) Menu.setApplicationMenu(null)
     pendingPaths.push(...pathsFrom(process.argv, process.cwd()))

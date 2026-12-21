@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 
-contextBridge.exposeInMainWorld('blocks', {
+contextBridge.exposeInMainWorld('ceplus', {
   platform: process.platform,
   call: (name: string, args: unknown[]) => ipcRenderer.invoke('call', name, args),
   onEvent: (fn: (event: string, data: unknown) => void) => {

@@ -333,7 +333,7 @@ function About() {
   const t = useT()
   return (
     <Modal onClose={close} className="about" label={t('help.about')}>
-      <Logo size={64} /><h2>Blocks 1.0</h2><p>{t('aboutText')}</p>
+      <Logo size={64} /><h2>CePlus 1.0</h2><p>{t('aboutText')}</p>
       <div className="actions"><button className="btn" onClick={() => void api.openLink('https://www.codeblocks.org')}>codeblocks.org</button><button className="btn primary" onClick={close}>{t('close')}</button></div>
     </Modal>
   )

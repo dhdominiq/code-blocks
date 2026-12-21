@@ -149,3 +149,15 @@ test('settings, language and every dialog work', async ({ ide }) => {
   await expect.poll(() => ide.state((s) => s.settings.examMode)).toBe(true)
   await expect(ide.page.locator('.status .exam')).toBeVisible()
 })
+
+test('settings, files and course progress of the old "Blocks" version are taken over', async ({ ide }) => {
+  const old = path.join(ide.work, 'old profile')
+  const f = ide.write('stary.cpp', 'int main() {}\n')
+  ide.write('old profile/settings.json', JSON.stringify({ lang: 'pl', theme: 'light', workFolder: ide.work, lessonsDone: ['hello'] }))
+  ide.write('old profile/session.json', JSON.stringify({ files: [f], active: f }))
+  await ide.start(null, [], { CEPLUS_OLD_DATA: old })
+  expect(await ide.state((s) => [s.settings.theme, s.settings.workFolder, s.settings.lessonsDone.join()])).toEqual(['light', ide.work, 'hello'])
+  await expect.poll(() => ide.state((s) => s.active)).toBe(f)
+  await expect(ide.page).toHaveTitle('stary.cpp · CePlus')
+  expect(fs.existsSync(path.join(old, 'settings.json'))).toBe(true)
+})

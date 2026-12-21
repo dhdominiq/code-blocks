@@ -14,5 +14,5 @@ import './styles.css'
 installKeys()
 installMenu((f) => on('command', f))
 // Read-only window into the app for the end-to-end tests.
-Object.assign(window, { __blocks: { state: useApp.getState, console: con.text, text: () => ed.editor?.getValue() ?? '', type: (s: string) => ed.editor?.trigger('keyboard', 'type', { text: s }) } })
+Object.assign(window, { __ceplus: { state: useApp.getState, console: con.text, text: () => ed.editor?.getValue() ?? '', type: (s: string) => ed.editor?.trigger('keyboard', 'type', { text: s }) } })
 createRoot(document.getElementById('root')!).render(<App />)

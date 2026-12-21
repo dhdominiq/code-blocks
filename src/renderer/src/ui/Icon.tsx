@@ -66,6 +66,7 @@ export function Logo({ size = 24 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <rect x="2" y="2" width="9.3" height="9.3" rx="2.6" fill="#f5b83d" /><rect x="12.7" y="2" width="9.3" height="9.3" rx="2.6" fill="#f0625d" />
       <rect x="2" y="12.7" width="9.3" height="9.3" rx="2.6" fill="#3fbf7f" /><rect x="12.7" y="12.7" width="9.3" height="9.3" rx="2.6" fill="#4c8dff" />
+      <g fill="none" stroke="#171a22" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M8.3 5.1a2.25 2.25 0 1 0 0 3.1M17.35 4.7v3.9M15.4 6.65h3.9M6.65 15.4v3.9M4.7 17.35h3.9" /></g><path d="M16 15.2v4.3l3.5-2.15z" fill="#171a22" />
     </svg>
   )
 }

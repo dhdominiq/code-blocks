@@ -1,13 +1,13 @@
 import { expect, test } from './app'
 
-const shot = (n: string) => `${process.env.BLOCKS_SHOTS}/${n}.png`
+const shot = (n: string) => `${process.env.CEPLUS_SHOTS}/${n}.png`
 
 test('course: open a lesson, fail, solve, go on, start over', async ({ ide }) => {
   await ide.start()
   const { page } = ide
   await page.click('[data-start=learn]')
   await expect(page.locator('[data-lesson]')).toHaveCount(14)
-  if (process.env.BLOCKS_SHOTS) await page.screenshot({ path: shot('learn-list') })
+  if (process.env.CEPLUS_SHOTS) await page.screenshot({ path: shot('learn-list') })
   await page.click('[data-learn=next]')
   await expect.poll(() => ide.state((s) => s.active)).toMatch(/Kurs.01-start\.cpp$/)
   await page.click('[data-learn=run]')
@@ -16,7 +16,7 @@ test('course: open a lesson, fail, solve, go on, start over', async ({ ide }) =>
   await page.click('[data-learn=check]')
   await expect(page.locator('.learn-no')).toBeVisible({ timeout: 30000 })
   expect(await ide.state((s) => s.settings.lessonsDone)).toEqual([])
-  if (process.env.BLOCKS_SHOTS) await page.screenshot({ path: shot('learn-fail') })
+  if (process.env.CEPLUS_SHOTS) await page.screenshot({ path: shot('learn-fail') })
   // The task comment is on line 12; write the answer below it.
   await page.locator('.view-line').first().click()
   await ide.line(12)
@@ -58,5 +58,5 @@ test('course: lessons with a data file and with a project', async ({ ide }) => {
   await page.locator('summary').last().click()
   await page.click('[data-learn=check]')
   await expect(page.locator('.learn-ok')).toBeVisible({ timeout: 30000 })
-  if (process.env.BLOCKS_SHOTS) await page.screenshot({ path: shot('learn-project') })
+  if (process.env.CEPLUS_SHOTS) await page.screenshot({ path: shot('learn-project') })
 })

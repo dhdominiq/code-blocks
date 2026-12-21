@@ -65,7 +65,7 @@ export class DapDebugger implements Debugger {
     })
     const ready = new Promise<void>((r) => (this.configured = r))
     await this.request('initialize', {
-      clientID: 'blocks', adapterID: 'lldb-dap', pathFormat: 'path', linesStartAt1: true, columnsStartAt1: true,
+      clientID: 'ceplus', adapterID: 'lldb-dap', pathFormat: 'path', linesStartAt1: true, columnsStartAt1: true,
       supportsVariableType: true
     })
     this.terminal = openTerminal(this.host, o.cols, o.rows)

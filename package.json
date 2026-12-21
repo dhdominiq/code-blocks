@@ -1,6 +1,6 @@
 {
-  "name": "blocks-ide",
-  "productName": "Blocks",
+  "name": "ceplus",
+  "productName": "CePlus",
   "version": "1.0.0",
   "description": "A modern, friendly C and C++ IDE for learners, compatible with Code::Blocks projects",
   "license": "GPL-3.0-or-later",
@@ -42,6 +42,6 @@
     "vitest": "^5.1.2",
     "zustand": "^5.1.0"
   },
-  "author": "Blocks contributors",
+  "author": "CePlus contributors",
   "homepage": "https://github.com/dhdominiq/code-blocks"
 }

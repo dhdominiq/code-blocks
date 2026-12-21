@@ -13,7 +13,7 @@ import path from 'node:path'
 
 const win = process.platform === 'win32'
 /** The variable lets the same code be tested on the other systems. */
-const needed = () => win || !!process.env.BLOCKS_PLAIN_PATHS
+const needed = () => win || !!process.env.CEPLUS_PLAIN_PATHS
 const isPlain = (s: string) => /^[\x20-\x7e]*$/.test(s)
 const hash = (s: string) => createHash('sha1').update(s).digest('hex').slice(0, 10)
 
@@ -23,9 +23,9 @@ export const plainName = (rel: string) => (needed() ? rel.split('/').map((x) => 
 /** A folder with a plain name. Not the temp folder: cleaning programs could follow links from there. */
 async function base(): Promise<string> {
   const local = process.env.LOCALAPPDATA
-  const dir = !win ? path.join(os.tmpdir(), 'blocks-links')
-    : local && isPlain(local) ? path.join(local, 'Blocks-links')
-    : path.join(process.env.ProgramData ?? 'C:\\ProgramData', `Blocks-links-${hash(os.homedir())}`)
+  const dir = !win ? path.join(os.tmpdir(), 'ceplus-links')
+    : local && isPlain(local) ? path.join(local, 'CePlus-links')
+    : path.join(process.env.ProgramData ?? 'C:\\ProgramData', `CePlus-links-${hash(os.homedir())}`)
   await fs.mkdir(dir, { recursive: true })
   return dir
 }

@@ -120,7 +120,7 @@ test('right-click menu is readable in both themes and works', async ({ ide }) =>
     expect(look.solid).toBe(true)
     expect(look.contrast).toBeGreaterThan(7)
     seen.add(look.back)
-    if (process.env.BLOCKS_SHOTS) await ide.page.screenshot({ path: `${process.env.BLOCKS_SHOTS}/menu-${i}.png` })
+    if (process.env.CEPLUS_SHOTS) await ide.page.screenshot({ path: `${process.env.CEPLUS_SHOTS}/menu-${i}.png` })
     await ide.page.keyboard.press('Escape')
     await expect(menu).toHaveCount(0)
     await ide.menu('view.theme')

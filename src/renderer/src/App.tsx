@@ -53,7 +53,7 @@ export function App() {
   useEffect(() => { void a.start() }, [])
   return (
     <div className="app" onDragOver={(e) => e.dataTransfer.types.includes('Files') && e.preventDefault()}
-      onDrop={(e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); void (async (l) => { for (const f of l) await a.openPath(window.blocks.pathOf(f)) })([...e.dataTransfer.files]) }}
+      onDrop={(e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); void (async (l) => { for (const f of l) await a.openPath(window.ceplus.pathOf(f)) })([...e.dataTransfer.files]) }}
       onContextMenu={(e) => { if (!(e.target as HTMLElement).closest('.monaco-editor')) set({ context: null }) }}>
       <TitleBar />
       <Toolbar />

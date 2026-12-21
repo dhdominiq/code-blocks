@@ -1,5 +1,5 @@
 import { app } from 'electron'
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { DEFAULT_SETTINGS, type Session, type Settings } from '../shared/types'
 
@@ -28,12 +28,22 @@ function save(name: string, data: object) {
   renameSync(file + '.tmp', file)
 }
 
+/** The program was first called Blocks. Its settings, session and course progress are taken over once. */
+export function takeOver(now: string, old: string) {
+  if (!old || existsSync(path.join(now, 'settings.json')) || existsSync(path.join(now, 'session.json'))) return
+  for (const f of ['settings.json', 'session.json']) {
+    if (!existsSync(path.join(old, f))) continue
+    mkdirSync(now, { recursive: true })
+    copyFileSync(path.join(old, f), path.join(now, f))
+  }
+}
+
 let settings: Settings | null = null
 export function getSettings(): Settings {
   settings ??= load('settings.json', {
     ...DEFAULT_SETTINGS,
     lang: app.getLocale().toLowerCase().startsWith('pl') ? 'pl' : 'en',
-    workFolder: path.join(app.getPath('documents'), 'Blocks')
+    workFolder: path.join(app.getPath('documents'), 'CePlus')
   })
   return settings
 }
