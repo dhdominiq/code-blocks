@@ -19,10 +19,12 @@ test('suggestions, colours and hover come from the real compiler', async ({ ide 
     return el && getComputedStyle(el).color
   }, w)
   await expect.poll(async () => (await colour('kwadrat')) !== (await colour('liczby'))).toBe(true)
-  // New results for the text just typed close an open tooltip, so point at the word once they are in.
-  await ide.page.waitForTimeout(1500)
-  await ide.page.locator('.view-line span span', { hasText: /^kwadrat$/ }).first().hover()
-  await expect(ide.page.locator('.monaco-hover:visible').first()).toContainText('kwadrat')
+  // New results for the text just typed close an open tooltip; a person points at the word again.
+  await expect(async () => {
+    await ide.page.mouse.move(0, 0)
+    await ide.page.locator('.view-line span span', { hasText: /^kwadrat$/ }).first().hover()
+    await expect(ide.page.locator('.monaco-hover:visible').first()).toContainText('kwadrat', { timeout: 2500 })
+  }).toPass({ timeout: 20000 })
 })
 
 test('live errors appear while typing and vanish in exam mode', async ({ ide }) => {
