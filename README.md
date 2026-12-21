@@ -1,0 +1,56 @@
+# Blocks
+
+**Prosty, nowoczesny program do nauki C i C++.** Działa jak Code::Blocks i otwiera te same projekty, ale nie wygląda jak z 2005 roku.
+
+*A simple, modern C and C++ IDE for learners. It works like Code::Blocks and opens the same projects. The interface is available in Polish and English.*
+
+## Co umie
+
+**To, co znasz z Code::Blocks**
+- Projekty `.cbp` i `.workspace`: otwiera je i zapisuje tak, że nadal działają w Code::Blocks 25.03
+- Te same skróty: `F9` zbuduj i uruchom, `Ctrl+F9` zbuduj, `F8` debuguj, `F7` następna linia, `F5` punkt przerwania, `F4` do kursora
+- Wersje Debug i Release, konsola z kodem wyjścia i czasem działania, zakładki, zwijanie kodu, skróty słowne (`for` + Tab), przełączanie `.h` / `.cpp` pod `F11`
+- Na Windows kompilator GCC i debugger GDB są w instalatorze. Nic nie trzeba ustawiać
+
+**To, czego tam brakuje**
+- Objaśnienia błędów po polsku, z przejściem do właściwej linii
+- Błędy i podpowiedzi widoczne już podczas pisania, idź do definicji, zmiana nazwy w całym projekcie
+- Program działa w konsoli wewnątrz okna, z przyciskiem Zatrzymaj na nieskończone pętle (podczas debugowania na Windows konsola otwiera się osobno)
+- Debugger od razu pokazuje zmienne i zawartość `vector` oraz `string`, a przy awarii wskazuje linię
+- Testy: wpisujesz dane i oczekiwany wynik, program sprawdza się sam
+- Tryb egzaminu: jednym kliknięciem wyłącza podpowiedzi i objaśnienia
+- Ciemny i jasny motyw, automatyczny zapis, przykłady na start, poprawna obsługa polskich znaków
+
+**Czego celowo nie ma:** edytora okienek wxSmith, wtyczek i skryptów, kreatorów dla mikrokontrolerów, Fortrana i D, dziesiątek zakładek z ustawieniami. Nie ma też żadnego AI.
+
+> **Matura:** CKE dopuszcza na egzaminie tylko programy z [oficjalnej listy](https://bip.cke.gov.pl/attachments/download/10421), między innymi Code::Blocks 20.03 lub nowszy. Blocks na niej **nie ma**, więc służy do nauki, a na samej maturze używa się programu z listy. Skróty i projekty są te same.
+
+## Instalacja
+
+| System | Plik | Kompilator |
+|---|---|---|
+| Windows 10/11 (64-bit) | `…-windows-setup.exe` albo `…-windows.zip` bez instalacji | w zestawie |
+| Linux (64-bit) | `.deb` albo `.AppImage` | `sudo apt install g++ gdb` (pakiet `.deb` doda je sam) |
+| macOS (Apple Silicon) | `.dmg` | narzędzia Apple, program pomoże je zainstalować |
+
+Pliki nie mają płatnego podpisu cyfrowego. Windows pokaże „System Windows ochronił ten komputer": kliknij **Więcej informacji → Uruchom mimo to**. Na macOS: **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**.
+
+## Dla programistów
+
+```bash
+npm ci
+npm run fetch-tools   # clangd, a na Windows także GCC i GDB (sumy kontrolne są sprawdzane)
+npm run dev           # uruchomienie
+npm test              # testy z prawdziwym kompilatorem i debuggerem
+npm run build && npm run test:e2e
+npm run dist          # instalatory w folderze dist/
+```
+
+| Folder | Zawartość |
+|---|---|
+| `src/shared` | typy, objaśnienia błędów, szablony |
+| `src/main` | pliki, format `.cbp`, budowanie, uruchamianie, debuggery (GDB i LLDB), clangd |
+| `src/renderer` | interfejs |
+| `tests/unit`, `tests/e2e` | testy |
+
+Uzasadnienie decyzji: [docs/DECYZJE.md](docs/DECYZJE.md). Licencja: GPL-3.0, tak jak Code::Blocks. Projekt niezależny, niezwiązany z zespołem Code::Blocks. Użyte składniki: [THIRD-PARTY.md](THIRD-PARTY.md).

@@ -323,9 +323,8 @@ else {
     openPaths([p])
     if (app.isReady() && !win) createWindow()
   })
-  app.on('window-all-closed', () => {
-    if (!mac) app.quit()
-  })
+  // One window is the whole app, so closing it ends the app on macOS too.
+  app.on('window-all-closed', () => app.quit())
   app.on('activate', () => {
     if (!win) createWindow()
   })

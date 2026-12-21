@@ -22,6 +22,8 @@
     "node-pty": "^1.1.0"
   },
   "devDependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -32,7 +34,6 @@
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
-    "lucide-react": "^1.94.0",
     "monaco-editor": "^0.58.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -40,5 +41,7 @@
     "vite": "^8.4.4",
     "vitest": "^5.1.2",
     "zustand": "^5.1.0"
-  }
+  },
+  "author": "Blocks contributors",
+  "homepage": "https://github.com/dhdominiq/code-blocks"
 }

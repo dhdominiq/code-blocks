@@ -1,3 +1,5 @@
+import { decode } from '../../shared/encoding'
+
 export type MiValue = string | MiValue[] | { [k: string]: MiValue }
 export interface MiRecord {
   token: number | null
@@ -8,7 +10,11 @@ export interface MiRecord {
   text: string
 }
 
-/** Parses one line of the GDB machine interface. Returns null for lines that are not MI. */
+/**
+ * Parses one line of the GDB machine interface. Returns null for lines that are not MI.
+ * The line must be read as latin1, one character per byte: GDB escapes some bytes of a UTF-8
+ * letter and sends others raw, so text can be decoded only after both are put back together.
+ */
 export function parseMi(line: string): MiRecord | null {
   let i = 0
   const cstring = (): string => {
@@ -23,17 +29,16 @@ export function parseMi(line: string): MiRecord | null {
           i += 3
         } else {
           const map: Record<string, string> = { n: '\n', t: '\t', r: '\r', e: '\x1b', a: '\x07', b: '\b', f: '\f', v: '\v' }
-          bytes.push(...Buffer.from(map[line[i]] ?? line[i]))
+          bytes.push((map[line[i]] ?? line[i]).charCodeAt(0))
           i++
         }
       } else {
-        const ch = String.fromCodePoint(line.codePointAt(i)!)
-        bytes.push(...Buffer.from(ch))
-        i += ch.length
+        bytes.push(line.charCodeAt(i))
+        i++
       }
     }
     i++
-    return Buffer.from(bytes).toString('utf8')
+    return decode(Uint8Array.from(bytes)).text
   }
   const value = (): MiValue => {
     if (line[i] === '"') return cstring()

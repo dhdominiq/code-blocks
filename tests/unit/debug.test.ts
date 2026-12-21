@@ -46,7 +46,7 @@ describe('debugging', () => {
     await d.start({ exe: b.exe!, args: [], cwd: dir, breakpoints: { [f]: [{ line: 15, condition: 'i == 1' }] }, cols: 80, rows: 24 })
     let s = await until('stopped')
     expect(s.frames[0]).toMatchObject({ line: 15, name: 'main' })
-    expect(path.basename(s.frames[0].file!)).toBe('dbg.cpp')
+    expect(path.relative(f, s.frames[0].file!)).toBe('')
     const vars = await d.variables(s.frames[0].id)
     const by = Object.fromEntries(vars.map((v) => [v.name, v]))
     expect(by.i.value).toBe('1')

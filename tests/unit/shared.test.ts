@@ -4,7 +4,7 @@ import { decode, encode } from '../../src/shared/encoding'
 import { explain, explainExit } from '../../src/shared/explain'
 import { parseMi, miQuote } from '../../src/main/debug/mi'
 import { tidyType, tidyValue } from '../../src/main/debug/gdb'
-import { searchRegex } from '../../src/main/files'
+import { searchRegex } from '../../src/shared/search'
 import { parseDeps } from '../../src/main/build'
 
 describe('diagnostics', () => {
@@ -36,6 +36,7 @@ describe('diagnostics', () => {
 describe('explanations', () => {
   it.each([
     ["expected ';' before 'return'", 'średnik'], ["expected ';' after expression", 'średnik'],
+    ["expected ',' or ';' before 'cout'", 'średnik'],
     ["'cout' was not declared in this scope", 'std::cout'], ["use of undeclared identifier 'cout'", 'std::cout'],
     ["'liczba' was not declared in this scope; did you mean 'liczby'?", 'liczba'],
     ["undefined reference to `WinMain'", 'main'], ["undefined reference to `foo()'", 'treści'],
@@ -72,6 +73,9 @@ describe('gdb interface', () => {
     expect(s.token).toBe(12)
     expect((s.data.stack as Record<string, string>[]).map((f) => f.func)).toEqual(['f', 'main'])
     expect(parseMi('^done,value="\\"za\\305\\274\\303\\263\\305\\202\\304\\207\\""')!.data.value).toBe('"zażółć"')
+    // Exactly what GDB sends for a folder with Polish letters: raw and escaped bytes mixed.
+    const raw = Buffer.concat([Buffer.from('^done,value="/tmp/Za'), Buffer.from([0xc5, 0xbc, 0xc3, 0xb3, 0xc5]), Buffer.from('\\202'), Buffer.from([0xc4]), Buffer.from('\\207"')])
+    expect(parseMi(raw.toString('latin1'))!.data.value).toBe('/tmp/Zażółć')
     expect(parseMi('(gdb) ')).toBeNull()
     expect(parseMi('^done,variables=[]')!.data.variables).toEqual([])
   })

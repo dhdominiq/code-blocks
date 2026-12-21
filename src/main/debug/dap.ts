@@ -153,7 +153,9 @@ export class DapDebugger implements Debugger {
 
   private map = (v: any): Variable => ({
     name: v.name,
-    value: String(v.value ?? v.result ?? '').replace(/^std::\S.* size=(\d+)$/, 'size=$1').replace(/^(\S.*) @ 0x[0-9a-f]+$/, '{…}'),
+    value: String(v.value ?? v.result ?? '').replace(/^std::\S.* size=(\d+)$/, 'size=$1').replace(/^(\S.*) @ 0x[0-9a-f]+$/, '{…}')
+      // LLDB shows references to objects as a bare address, which tells a beginner nothing.
+      .replace(/^0x[0-9a-f]+$/, (a) => (/&$/.test(String(v.type)) ? '{…}' : a)),
     type: String(v.type ?? '').replace(/std::(__1::)?/g, ''),
     ref: /(^|\s|::)string( &)?$/.test(String(v.type ?? '')) ? 0 : v.variablesReference || 0
   })

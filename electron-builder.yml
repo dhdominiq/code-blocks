@@ -1,0 +1,51 @@
+appId: org.blocks.ide
+productName: Blocks
+copyright: GPL-3.0-or-later
+directories: { output: dist, buildResources: build }
+files:
+  - out/**
+  - package.json
+  - LICENSE
+  - '!**/node_modules/node-pty/{src,deps,third_party,scripts}/**'
+  - '!**/node_modules/node-pty/build/{Makefile,config.gypi,*.mk,*.vcxproj*}'
+  - '!**/node_modules/node-pty/build/Release/obj.target/**'
+asarUnpack: ['**/node_modules/node-pty/**']
+# node-pty ships ready binaries for Windows and macOS and is compiled by npm on Linux.
+npmRebuild: false
+electronLanguages: [en-US, en, pl]
+extraResources:
+  - { from: 'vendor/${platform}-${arch}', to: . }
+  - { from: resources/compat, to: compat }
+  - { from: resources/icon.png, to: icon.png }
+  - { from: THIRD-PARTY.md, to: THIRD-PARTY.md }
+fileAssociations:
+  - { ext: cbp, name: Code::Blocks project, role: Editor }
+  - { ext: cpp, name: C++ source, role: Editor }
+  - { ext: c, name: C source, role: Editor }
+win:
+  target: [{ target: nsis, arch: x64 }, { target: zip, arch: x64 }]
+  artifactName: Blocks-${version}-windows.${ext}
+  files: ['!**/node_modules/node-pty/prebuilds/{darwin,win32-arm64}*/**']
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  installerLanguages: [pl_PL, en_US]
+  artifactName: Blocks-${version}-windows-setup.${ext}
+mac:
+  category: public.app-category.developer-tools
+  target: [{ target: dmg }]
+  # Ad-hoc signature: enough to run, but macOS asks for confirmation on the first start.
+  identity: '-'
+  hardenedRuntime: false
+  artifactName: Blocks-${version}-mac-${arch}.${ext}
+  files: ['!**/node_modules/node-pty/prebuilds/win32*/**']
+linux:
+  category: Development
+  target: [{ target: AppImage }, { target: deb }]
+  artifactName: Blocks-${version}-linux-${arch}.${ext}
+  maintainer: Blocks
+  synopsis: Friendly C and C++ IDE
+  files: ['!**/node_modules/node-pty/prebuilds/**']
+deb:
+  depends: [g++, gdb, libgtk-3-0, libnss3, libasound2 | libasound2t64]

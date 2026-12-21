@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { decode, encode } from '../shared/encoding'
+import { searchRegex } from '../shared/search'
 import { isCode, type DirEntry, type Encoding, type OpenedFile, type SearchHit, type SearchQuery } from '../shared/types'
 
 const MAX_OPEN = 20 * 1024 * 1024
@@ -40,14 +41,6 @@ export async function listDir(dir: string): Promise<DirEntry[]> {
     .filter((d) => !HIDDEN.test(d.name))
     .map((d) => ({ name: d.name, path: path.join(dir, d.name), dir: d.isDirectory() }))
     .sort((a, b) => Number(b.dir) - Number(a.dir) || a.name.localeCompare(b.name, undefined, { numeric: true }))
-}
-
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-export function searchRegex(q: SearchQuery): RegExp {
-  let src = q.regex ? q.text : escapeRe(q.text)
-  if (q.wholeWord) src = `(?<![\\p{L}\\p{N}_])(?:${src})(?![\\p{L}\\p{N}_])`
-  return new RegExp(src, q.matchCase ? 'gu' : 'giu')
 }
 
 async function walk(dir: string, out: Set<string>, depth = 0) {

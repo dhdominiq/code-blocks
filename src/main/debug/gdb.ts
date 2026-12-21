@@ -50,6 +50,7 @@ export class GdbDebugger implements Debugger {
     this.proc.on('close', () => this.finish(null))
     this.proc.stdin.on('error', () => { /* reported through close */ })
     this.proc.stderr.resume()
+    this.proc.stdout.setEncoding('latin1')
     readline.createInterface({ input: this.proc.stdout }).on('line', (l) => this.line(l))
 
     await this.quiet('-gdb-set mi-async on')
