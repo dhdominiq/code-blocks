@@ -1,0 +1,68 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      mac: { description: Also build for macOS, type: boolean, default: true }
+permissions: { contents: read }
+concurrency: { group: 'build-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS minutes cost ten times more on private repositories, so it runs for releases or on request.
+        os: ${{ fromJSON((startsWith(github.ref, 'refs/tags/') || inputs.mac) && '["windows-latest","ubuntu-22.04","macos-latest"]' || '["windows-latest","ubuntu-22.04"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq g++ gdb xvfb unzip
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm run fetch-tools
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run dist
+      - name: Check the package contents
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Windows) node scripts/check-package.mjs win dist/win-unpacked/resources ;;
+            macOS) node scripts/check-package.mjs mac "$(ls -d dist/mac*/Blocks.app)/Contents/Resources" ;;
+            *) node scripts/check-package.mjs linux dist/linux-unpacked/resources ;;
+          esac
+      # The finished program is tested from a folder with Polish letters, as on many school accounts.
+      - name: Test the packaged app
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            mkdir -p "$RUNNER_TEMP/Użytkownik Żółć" && cp -r dist/win-unpacked "$RUNNER_TEMP/Użytkownik Żółć/Blocks"
+            export BLOCKS_APP="$(cygpath -w "$RUNNER_TEMP/Użytkownik Żółć/Blocks/Blocks.exe")"; npx playwright test
+          elif [ "$RUNNER_OS" = macOS ]; then
+            export BLOCKS_APP="$(ls -d "$PWD"/dist/mac*/Blocks.app/Contents/MacOS/Blocks)"; npx playwright test
+          else
+            export BLOCKS_APP="$PWD/dist/linux-unpacked/blocks-ide"; xvfb-run -a npx playwright test
+          fi
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Blocks-${{ runner.os }}
+          path: |
+            dist/Blocks-*.*
+            !dist/*.blockmap
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v5
+        with: { path: files, merge-multiple: true }
+      - run: gh release create "$GITHUB_REF_NAME" files/* --title "Blocks $GITHUB_REF_NAME" --generate-notes --repo "$GITHUB_REPOSITORY"
+        env: { GH_TOKEN: '${{ github.token }}' }
