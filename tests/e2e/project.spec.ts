@@ -73,7 +73,7 @@ test('rename and go to definition work across files', async ({ ide }) => {
   await ide.openAndWait(path.join(ide.work, 'R', 'main.cpp'))
   await ide.line(4)
   for (let i = 0; i < 13; i++) await ide.page.keyboard.press('ArrowRight')
-  await ide.page.waitForTimeout(1500)
+  await expect.poll(() => ide.state((s) => s.cursor.col)).toBe(14)
   await ide.page.keyboard.press('F12')
   await expect.poll(() => ide.state((s) => s.active), { timeout: 20000 }).toMatch(/licz\.(cpp|h)$/)
   await ide.openAndWait(path.join(ide.work, 'R', 'main.cpp'))

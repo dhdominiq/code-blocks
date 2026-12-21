@@ -50,6 +50,8 @@ export class Ide {
     await this.page.keyboard.type(String(n))
     await this.page.keyboard.press('Enter')
     await expect.poll(() => this.state((s) => s.cursor.line)).toBe(n)
+    // Keys typed before the editor has the focus back would be lost.
+    await expect(this.page.locator('.monaco-editor.focused')).toHaveCount(1)
   }
   menu = (id: string) => this.app.evaluate(({ BrowserWindow }, c) => BrowserWindow.getAllWindows()[0].webContents.send('event', 'command', c), id)
   finished = () => expect.poll(this.console, { timeout: 30000 }).toMatch(/Program zakończył się z kodem/)

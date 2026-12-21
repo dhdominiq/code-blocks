@@ -2,6 +2,8 @@ appId: org.blocks.ide
 productName: Blocks
 copyright: GPL-3.0-or-later
 directories: { output: dist, buildResources: build }
+# Each system lists its files in full: a list with only exclusions would pack the whole folder, and
+# the platform placeholder means the building machine, not the target.
 files:
   - out/**
   - package.json
@@ -9,12 +11,12 @@ files:
   - '!**/node_modules/node-pty/{src,deps,third_party,scripts}/**'
   - '!**/node_modules/node-pty/build/{Makefile,config.gypi,*.mk,*.vcxproj*}'
   - '!**/node_modules/node-pty/build/Release/obj.target/**'
+  - '!**/node_modules/node-pty/**/*.{pdb,map,test.js}'
 asarUnpack: ['**/node_modules/node-pty/**']
 # node-pty ships ready binaries for Windows and macOS and is compiled by npm on Linux.
 npmRebuild: false
 electronLanguages: [en-US, en, pl]
 extraResources:
-  - { from: 'vendor/${platform}-${arch}', to: . }
   - { from: resources/compat, to: compat }
   - { from: resources/icon.png, to: icon.png }
   - { from: THIRD-PARTY.md, to: THIRD-PARTY.md }
@@ -23,9 +25,10 @@ fileAssociations:
   - { ext: cpp, name: C++ source, role: Editor }
   - { ext: c, name: C source, role: Editor }
 win:
+  files: ['!**/node_modules/node-pty/prebuilds/{darwin-x64,darwin-arm64,win32-arm64}/**', out/**, package.json, LICENSE]
+  extraResources: [{ from: vendor/win32-x64, to: . }]
   target: [{ target: nsis, arch: x64 }, { target: zip, arch: x64 }]
   artifactName: Blocks-${version}-windows.${ext}
-  files: ['!**/node_modules/node-pty/prebuilds/{darwin,win32-arm64}*/**']
 nsis:
   oneClick: false
   perMachine: false
@@ -33,19 +36,21 @@ nsis:
   installerLanguages: [pl_PL, en_US]
   artifactName: Blocks-${version}-windows-setup.${ext}
 mac:
+  files: ['!**/node_modules/node-pty/prebuilds/{win32-x64,win32-arm64}/**', out/**, package.json, LICENSE]
+  extraResources: [{ from: 'vendor/darwin-${arch}', to: . }]
   category: public.app-category.developer-tools
   target: [{ target: dmg }]
   # Ad-hoc signature: enough to run, but macOS asks for confirmation on the first start.
   identity: '-'
   hardenedRuntime: false
   artifactName: Blocks-${version}-mac-${arch}.${ext}
-  files: ['!**/node_modules/node-pty/prebuilds/win32*/**']
 linux:
+  files: ['!**/node_modules/node-pty/prebuilds/**', out/**, package.json, LICENSE]
+  extraResources: [{ from: vendor/linux-x64, to: . }]
   category: Development
   target: [{ target: AppImage }, { target: deb }]
   artifactName: Blocks-${version}-linux-${arch}.${ext}
   maintainer: Blocks
   synopsis: Friendly C and C++ IDE
-  files: ['!**/node_modules/node-pty/prebuilds/**']
 deb:
   depends: [g++, gdb, libgtk-3-0, libnss3, libasound2 | libasound2t64]

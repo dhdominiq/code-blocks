@@ -32,8 +32,15 @@ const toRange = (r: LspRange) => new monaco.Range(r.start.line + 1, r.start.char
 function notify(method: string, params: unknown) {
   void api.lspSend({ jsonrpc: '2.0', method, params })
 }
-function request(method: string, params: unknown, token?: monaco.CancellationToken): Promise<any> {
-  if (!alive && method !== 'initialize') return Promise.resolve(null)
+async function request(method: string, params: any, token?: monaco.CancellationToken): Promise<any> {
+  if (!alive && method !== 'initialize') return null
+  // clangd refuses questions about a file it has not been told about yet, and announcing a file
+  // waits for its compiler settings.
+  const path = params.textDocument && fromUri(params.textDocument.uri)
+  if (path && !versions.has(path)) {
+    await announce(path)
+    if (!alive || token?.isCancellationRequested) return null
+  }
   flush()
   const id = ++seq
   return new Promise((ok, fail) => {
@@ -109,8 +116,14 @@ function flush() {
   }
   dirty.clear()
 }
+const announcing = new Map<string, Promise<void>>()
+function announce(path: string): Promise<void> {
+  const run = announcing.get(path) ?? sendCommands().then(() => didOpen(path)).finally(() => announcing.delete(path))
+  announcing.set(path, run)
+  return run
+}
 onModelOpen((p) => {
-  if (alive && isCode(p)) void sendCommands().then(() => didOpen(p))
+  if (alive && isCode(p)) void announce(p)
 })
 onModelChange((p) => {
   if (!versions.has(p)) return

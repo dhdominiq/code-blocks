@@ -26,6 +26,8 @@ export class GdbDebugger implements Debugger {
   private ended = false
   private terminal: { path: string; close(): void } | null = null
   private userPause = false
+  private marks: DebugStart['breakpoints'] = {}
+  private setup = false
 
   constructor(private host: DebugHost) {}
 
@@ -74,7 +76,9 @@ export class GdbDebugger implements Debugger {
     }
 
     for (const [file, list] of Object.entries(o.breakpoints)) await this.setBreakpoints(file, list)
-    if (![...this.numbers.values()].some((n) => n.length)) await this.quiet('-break-insert -t main')
+    this.marks = o.breakpoints
+    this.setup = win || !!process.env.BLOCKS_GDB_SETUP
+    if (this.setup || ![...this.numbers.values()].some((n) => n.length)) await this.quiet('-break-insert -t main')
     await this.send('-exec-run')
   }
 
@@ -102,6 +106,18 @@ export class GdbDebugger implements Debugger {
         this.proc.stdin.write('-gdb-exit\n')
       }, 80)
       return
+    }
+    if (this.setup) {
+      this.setup = false
+      // The new console window starts in an old code page: switch it to UTF-8 for Polish letters.
+      for (const f of ['SetConsoleOutputCP', 'SetConsoleCP']) await this.quiet(`-data-evaluate-expression ${miQuote(`((int (*)(unsigned int))${f})(65001)`)}`)
+      const at = d.frame as Tuple | undefined
+      const own = Object.entries(this.marks).flatMap(([f, l]) => l.map((b) => ({ f, b })))
+      const here = own.some(({ f, b }) => !b.condition && b.line === +(at?.line ?? 0) && path.basename(f) === path.basename(String(at?.fullname ?? '')))
+      if (reason === 'breakpoint-hit' && own.length && !here) {
+        await this.quiet('-exec-continue')
+        return
+      }
     }
     await this.clearVars()
     const signal = reason === 'signal-received' && !this.userPause ? String(d['signal-name'] ?? '') : undefined

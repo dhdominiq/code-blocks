@@ -25,6 +25,43 @@ const FILES = {
   }
 }
 
+const KEEP = /^((x86_64-w64-mingw32-)?(g\+\+|gcc|c\+\+|cc|cpp|gcc-[\d.]+|gcc-(ar|nm|ranlib)|as|ld|ld\.bfd|ar|nm|ranlib|strip|objdump|objcopy|windres|dlltool|addr2line|c\+\+filt|size|strings|readelf|gcov|gprof)|gdb|make|mingw32-make|debugbreak)\.exe$/i
+
+/** Removes what a C/C++ student never uses: Fortran, CMake, Vim, 32-bit libraries, Unix commands. */
+function trim(root) {
+  const drop = (...p) => fs.rmSync(path.join(root, ...p), { recursive: true, force: true })
+  for (const f of fs.readdirSync(path.join(root, 'bin'))) if (/\.exe$/i.test(f) && !KEEP.test(f)) drop('bin', f)
+  drop('lib32')
+  drop('w64devkit.exe')
+  drop('w64devkit.ini')
+  for (const d of fs.readdirSync(path.join(root, 'share'))) if (/^(vim|nsis|man|cmake.*|info|doc)$/i.test(d)) drop('share', d)
+  const exec = path.join(root, 'libexec', 'gcc', 'x86_64-w64-mingw32')
+  for (const v of fs.readdirSync(exec)) fs.rmSync(path.join(exec, v, 'f951.exe'), { force: true })
+}
+
+const MANIFEST = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <application><windowsSettings>
+    <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+  </windowsSettings></application>
+</assembly>
+`
+/**
+ * GCC itself declares UTF-8 support, but its assembler, linker and GDB do not, so they fail in
+ * folders with letters outside the system code page. A manifest file next to a program declares it
+ * without touching the program, whose digital signature stays valid.
+ */
+function utf8(root) {
+  const done = []
+  for (const rel of fs.readdirSync(root, { recursive: true })) {
+    if (!/\.exe$/i.test(rel) || fs.readFileSync(path.join(root, rel)).includes('<assembly')) continue
+    fs.writeFileSync(path.join(root, `${rel}.manifest`), MANIFEST)
+    done.push(path.basename(rel))
+  }
+  console.log('UTF-8 declared for', done.length, 'programs')
+  if (!done.includes('ld.exe') || !done.includes('gdb.exe')) throw new Error('unexpected toolkit layout')
+}
+
 const id = `${platform}-${arch}`
 const out = path.resolve('vendor', id)
 const tmp = path.resolve('vendor', '.tmp')
@@ -77,10 +114,15 @@ if (gcc) {
   const file = await download(gcc)
   const dir = path.join(tmp, 'devkit')
   fs.rmSync(dir, { recursive: true, force: true })
-  // The self-extracting archive only runs on Windows; elsewhere 7-Zip can open it.
+  // The self-extracting archive only runs on Windows. The tar on macOS can open it too; Linux needs 7-Zip.
   if (process.platform === 'win32') execFileSync(file, ['-y', `-o${dir}`])
-  else execFileSync('7z', ['x', '-y', `-o${dir}`, file], { stdio: 'ignore' })
+  else if (process.platform === 'darwin') {
+    fs.mkdirSync(dir)
+    execFileSync('tar', ['-xf', file, '-C', dir])
+  } else execFileSync('7z', ['x', '-y', `-o${dir}`, file], { stdio: 'ignore' })
   fs.rmSync(path.join(out, 'mingw'), { recursive: true, force: true })
   fs.renameSync(path.join(dir, 'w64devkit'), path.join(out, 'mingw'))
+  trim(path.join(out, 'mingw'))
+  utf8(path.join(out, 'mingw'))
 }
 console.log('ready:', out, fs.readdirSync(out).join(', '))

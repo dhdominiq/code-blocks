@@ -13,7 +13,8 @@ export function startServer(root: string, s: Settings, tools: Toolchain, onMessa
     '--limit-results=60', '--pch-storage=memory', '-j=3', '--log=error',
     `--fallback-style=${s.braceStyle === 'newline' ? 'Microsoft' : 'WebKit'}`
   ]
-  if (tools.ok) args.push(`--query-driver=${[tools.cxx, tools.cc].map((p) => p.replace(/\\/g, '/')).join(',')}`)
+  // Both slash styles: on Windows it is not documented which one clangd compares against.
+  if (tools.ok) args.push(`--query-driver=${[...new Set([tools.cxx, tools.cc].flatMap((p) => [p, p.replace(/\\/g, '/')]))].join(',')}`)
   const p = spawn(clangd, args, { cwd: root, env: toolEnv(tools), windowsHide: true })
   proc = p
   let buf = Buffer.alloc(0)
