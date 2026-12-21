@@ -33,6 +33,30 @@ test('errors are explained in plain language and lead to the line', async ({ ide
   await expect(ide.page.locator('.bottom')).toContainText('Brak błędów i ostrzeżeń')
 })
 
+test('one mistake is listed once, without a false warning about #include', async ({ ide }) => {
+  await ide.start()
+  await ide.openAndWait(ide.write('raz.cpp', '#include <iostream>\nusing namespace std;\nint main()\n{\n    int x = 5\n    cout << x << endl;\n    return 0;\n}\n'))
+  await ide.hints()
+  await expect.poll(() => ide.state((s) => Object.values(s.liveDiags).flat().length), { timeout: 20000 }).toBeGreaterThan(0)
+  await ide.page.keyboard.press('F9')
+  await expect.poll(() => ide.state((s) => s.buildDiags.length), { timeout: 30000 }).toBeGreaterThan(0)
+  await expect(ide.page.locator('.problem.error')).toHaveCount(1)
+  await expect(ide.page.locator('.problem.warning')).toHaveCount(0)
+  expect(await ide.state((s) => Object.values(s.liveDiags).flat().filter((d) => d.message.includes('not used directly')).length)).toBe(0)
+  // Editing hands over to live messages: a new mistake shows without another build, and fixing it clears the list.
+  await ide.line(5)
+  await ide.page.keyboard.press('End')
+  await ide.type(' + nieznana;')
+  await expect(ide.page.locator('.problem.error')).toHaveCount(1)
+  await expect(ide.page.locator('.problem.error')).toContainText('nieznana', { timeout: 20000 })
+  await ide.page.keyboard.press('ControlOrMeta+s')
+  await expect.poll(() => ide.state((s) => s.docs[0].dirty)).toBe(false)
+  await expect(ide.page.locator('.problem.error')).toContainText('nieznana')
+  for (let i = 0; i < ' + nieznana;'.length; i++) await ide.page.keyboard.press('Backspace')
+  await ide.type(';')
+  await expect(ide.page.locator('.problem')).toHaveCount(0, { timeout: 20000 })
+})
+
 test('an endless program can be stopped, a crash is explained', async ({ ide }) => {
   await ide.start()
   await ide.openAndWait(ide.write('petla.cpp', '#include <iostream>\nint main(){ while(true) std::cout << "x\\n"; }\n'))

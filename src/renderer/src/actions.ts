@@ -515,10 +515,9 @@ export function jumpProblem(step: 1 | -1) {
 }
 /** Build messages, plus live ones for files the last build said nothing about. */
 export function problems(s = get()) {
-  const seen = new Set(s.buildDiags.map((d) => `${d.file}|${d.line}|${d.severity}`))
-  const live = Object.values(s.liveDiags).flat().filter((d) => docOf(d.file) && !seen.has(`${d.file}|${d.line}|${d.severity}`))
-  const stale = (f: string) => ed.modelOf(f) && s.liveDiags[f] && docOf(f)?.dirty
-  return [...s.buildDiags.filter((d) => d.severity !== 'note' && !stale(d.file)), ...live]
+  const seen = new Set(s.buildDiags.map((d) => d.file))
+  const live = Object.values(s.liveDiags).flat().filter((d) => docOf(d.file) && !seen.has(d.file))
+  return [...s.buildDiags.filter((d) => d.severity !== 'note'), ...live]
 }
 
 /* ---- debugging ---- */

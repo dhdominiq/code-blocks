@@ -77,6 +77,8 @@ on('lspExit', () => {
 let restarts = 0
 
 function diagnostics(p: { uri: string; diagnostics: any[] }) {
+  // After a syntax error clangd often calls a needed #include unused, which only misleads a beginner.
+  p = { ...p, diagnostics: p.diagnostics.filter((d) => d.code !== 'unused-includes') }
   const path = fromUri(p.uri)
   const m = modelOf(path)
   const s = get().settings

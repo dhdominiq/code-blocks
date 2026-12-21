@@ -48,6 +48,9 @@ export function openModel(path: string, text: string) {
     if (docOf(path) && docOf(path)!.dirty !== dirty) set((s) => ({ docs: s.docs.map((d) => (d.path === path ? { ...d, dirty } : d)) }))
     readMarks(path)
     monaco.editor.setModelMarkers(m, 'build', [])
+    // The last build's messages no longer fit the edited text; live ones take over.
+    const s = get()
+    if (s.lsp === 'on' && s.settings.liveErrors && !s.settings.examMode && s.buildDiags.some((d) => d.file === path)) set({ buildDiags: s.buildDiags.filter((d) => d.file !== path) })
     for (const f of changed) f(path)
   })
   drawMarks(path)
