@@ -29,6 +29,8 @@ export async function openPath(path: string, quiet = false): Promise<boolean> {
     const f = await api.readFile(path)
     // The file may have been opened while it was being read.
     if (docOf(path)) return true
+    // Text loaded earlier for navigation, without a tab, may be out of date.
+    if (ed.modelOf(path) && ed.modelOf(path)!.getValue().replace(/\r\n/g, '\n') !== f.text.replace(/\r\n/g, '\n')) ed.closeModel(path)
     const m = ed.openModel(path, f.text)
     const readOnly = LIBRARY.test(path)
     set((s) => ({ docs: [...s.docs, { path, encoding: f.encoding, eol: f.eol, mtime: f.mtime, dirty: false, readOnly }] }))

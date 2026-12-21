@@ -1,8 +1,8 @@
 import { explain } from '../../shared/explain'
 import { isCode, type Diagnostic } from '../../shared/types'
 import { api, on } from './api'
-import { allModels, applySettings, modelOf, monaco, onModelChange, onModelClose, onModelOpen, openModel, pathOf } from './editor'
-import { get, set, type Sym } from './store'
+import { allModels, applySettings, closeModel, modelOf, monaco, onModelChange, onModelClose, onModelOpen, openModel, pathOf } from './editor'
+import { docOf, get, projectOf, set, type Sym } from './store'
 
 /* A small language-server client for clangd. Types follow the LSP specification. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -220,6 +220,23 @@ async function ensure(path: string) {
   const f = await api.readFile(path).catch(() => null)
   if (f) openModel(path, f.text)
 }
+/**
+ * clangd learns a project in the background, so just after opening it a rename would silently miss
+ * files. This makes it read every file of the project first. Larger projects rely on its index.
+ */
+async function withProject<T>(m: monaco.editor.ITextModel, run: () => Promise<T>, used: (r: T) => Set<string>): Promise<T> {
+  const project = projectOf(pathOf(m) ?? null)
+  const files = (project?.units ?? []).map((u) => u.path).filter(isCode)
+  if (!alive || files.length > 80) return run()
+  const extra = files.filter((f) => !docOf(f))
+  for (const f of extra) closeModel(f)
+  await Promise.all(extra.map(ensure))
+  await Promise.all(files.filter((f) => modelOf(f)).map((f) => request('textDocument/documentSymbol', { textDocument: { uri: uri(f) } }).catch(() => null)))
+  const r = await run()
+  const keep = used(r)
+  for (const f of extra) if (!keep.has(f) && !docOf(f)) closeModel(f)
+  return r
+}
 async function locations(r: any): Promise<monaco.languages.Location[]> {
   const list = (Array.isArray(r) ? r : r ? [r] : []) as any[]
   await Promise.all([...new Set(list.map((l) => fromUri(l.uri)))].slice(0, 30).map(ensure))
@@ -286,7 +303,10 @@ function registerProviders() {
       }
     })
     L.registerDefinitionProvider(lang, { provideDefinition: async (m, p, token) => locations(await request('textDocument/definition', at(m, p), token).catch(() => null)) })
-    L.registerReferenceProvider(lang, { provideReferences: async (m, p, c, token) => locations(await request('textDocument/references', { ...at(m, p), context: c }, token).catch(() => null)) })
+    L.registerReferenceProvider(lang, { provideReferences: (m, p, c, token) => withProject(
+      m, async () => locations(await request('textDocument/references', { ...at(m, p), context: c }, token).catch(() => null)),
+      (r) => new Set(r.map((l) => fromUri(l.uri.toString())))
+    ) })
     L.registerDocumentHighlightProvider(lang, {
       provideDocumentHighlights: async (m, p, token) => ((await request('textDocument/documentHighlight', at(m, p), token).catch(() => null)) ?? []).map((h: any) => ({ range: toRange(h.range), kind: (h.kind ?? 1) - 1 }))
     })
@@ -294,7 +314,7 @@ function registerProviders() {
       async provideRenameEdits(m, p, newName, token) {
         let r: any
         try {
-          r = await request('textDocument/rename', { ...at(m, p), newName }, token)
+          r = await withProject(m, () => request('textDocument/rename', { ...at(m, p), newName }, token), (x) => new Set(Object.keys(x?.changes ?? {}).map(fromUri)))
         } catch (e) {
           return { edits: [], rejectReason: (e as Error).message }
         }

@@ -87,6 +87,25 @@ test('rename and go to definition work across files', async ({ ide }) => {
   await expect.poll(() => ide.read('R/licz.h')).toContain('int policz(int x);')
 })
 
+test('rename right after opening a project misses no file', async ({ ide }) => {
+  await ide.start()
+  const names = Array.from({ length: 8 }, (_, i) => `u${i}.cpp`)
+  ide.write('N/licz.h', 'int licz(int x);\n')
+  ide.write('N/licz.cpp', '#include "licz.h"\nint licz(int x)\n{\n    return x + 1;\n}\n')
+  names.forEach((n, i) => ide.write(`N/${n}`, `#include <iostream>\n#include <algorithm>\n#include "licz.h"\nint u${i}() { return licz(${i}); }\n`))
+  ide.write('N/main.cpp', '#include "licz.h"\nint main()\n{\n    return licz(1);\n}\n')
+  const units = ['licz.cpp', 'licz.h', 'main.cpp', ...names].map((u) => `\t\t<Unit filename="${u}" />\n`).join('')
+  await ide.hints()
+  await ide.open(ide.write('N/N.cbp', `<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>\n<CodeBlocks_project_file>\n\t<FileVersion major="1" minor="6" />\n\t<Project>\n\t\t<Option title="N" />\n${units}\t</Project>\n</CodeBlocks_project_file>\n`))
+  await expect.poll(() => ide.state((s) => s.active)).toBe(path.join(ide.work, 'N', 'main.cpp'))
+  await ide.line(4)
+  for (let i = 0; i < 13; i++) await ide.page.keyboard.press('ArrowRight')
+  await ide.menu('edit.rename')
+  await ide.page.locator('.rename-input').fill('policz')
+  await ide.page.keyboard.press('Enter')
+  for (const f of ['main.cpp', 'licz.cpp', 'licz.h', ...names]) await expect.poll(() => ide.read(`N/${f}`), { timeout: 20000 }).toContain('policz(')
+})
+
 test('file is renamed on disk, in the tab and in the project', async ({ ide }) => {
   await ide.start()
   await ide.page.click('[data-start=project]')
