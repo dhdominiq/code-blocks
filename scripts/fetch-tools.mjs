@@ -39,37 +39,6 @@ function trim(root) {
   for (const v of fs.readdirSync(exec)) fs.rmSync(path.join(exec, v, 'f951.exe'), { force: true })
 }
 
-const MANIFEST = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <application><windowsSettings>
-    <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
-  </windowsSettings></application>
-</assembly>
-`
-/**
- * GCC itself declares UTF-8 support, but its assembler, linker and GDB do not, so they fail in
- * folders with letters outside the system code page. Windows reads this declaration only from
- * inside a program, so it is added there; the changed files lose their author's signature.
- */
-async function utf8(root) {
-  const { NtExecutable, NtExecutableResource } = await import('resedit')
-  const done = []
-  for (const rel of fs.readdirSync(root, { recursive: true })) {
-    if (!/\.exe$/i.test(rel)) continue
-    const file = path.join(root, rel)
-    const data = fs.readFileSync(file)
-    if (data.includes('<assembly')) continue
-    const exe = NtExecutable.from(data, { ignoreCert: true })
-    const res = NtExecutableResource.from(exe)
-    res.entries.push({ type: 24, id: 1, lang: 1033, codepage: 0, bin: new TextEncoder().encode(MANIFEST).buffer })
-    res.outputResource(exe)
-    fs.writeFileSync(file, Buffer.from(exe.generate()))
-    done.push(path.basename(rel))
-  }
-  console.log('UTF-8 declared in', done.length, 'programs')
-  for (const f of ['as.exe', 'ld.exe', 'gdb.exe']) if (!done.includes(f)) throw new Error(`unexpected toolkit layout: ${f}`)
-}
-
 const id = `${platform}-${arch}`
 const out = path.resolve('vendor', id)
 const tmp = path.resolve('vendor', '.tmp')
@@ -131,6 +100,5 @@ if (gcc) {
   fs.rmSync(path.join(out, 'mingw'), { recursive: true, force: true })
   fs.renameSync(path.join(dir, 'w64devkit'), path.join(out, 'mingw'))
   trim(path.join(out, 'mingw'))
-  await utf8(path.join(out, 'mingw'))
 }
 console.log('ready:', out, fs.readdirSync(out).join(', '))

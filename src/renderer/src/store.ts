@@ -28,7 +28,7 @@ export interface Sym {
   children: Sym[]
 }
 export type BottomTab = 'console' | 'problems' | 'log' | 'tests'
-export type SideTab = 'files' | 'symbols' | 'search'
+export type SideTab = 'files' | 'symbols' | 'search' | 'learn'
 export type Dialog =
   | { kind: 'new'; tab?: 'program' | 'project' | 'file' | 'class'; template?: string }
   | { kind: 'settings' } | { kind: 'options'; file: string } | { kind: 'palette' } | { kind: 'about' } | { kind: 'shortcuts' }
@@ -79,6 +79,8 @@ export interface App {
   tests: TestCase[]
   results: (TestResult | null)[]
   testing: boolean
+  /** Lesson shown in the side panel; null shows the list. */
+  lesson: string | null
 }
 export interface ContextItem {
   label?: string
@@ -95,7 +97,7 @@ export const useApp = create<App>(() => ({
   recent: [], closed: [], side: 'files', sideOpen: true, bottom: 'console', bottomOpen: true, dialog: null, ask: null, toast: null, context: null,
   building: false, running: false, log: [], buildDiags: [], liveDiags: {}, lastBuild: null, cursor: { line: 1, col: 1 }, symbols: [], lsp: 'off',
   debug: 'off', frames: [], frame: 0, stops: 0, crash: null, watches: [], breakpoints: {}, bookmarks: {},
-  testsOwner: null, tests: [], results: [], testing: false
+  testsOwner: null, tests: [], results: [], testing: false, lesson: null
 }))
 export const get = useApp.getState
 export const set = useApp.setState

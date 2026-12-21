@@ -99,6 +99,7 @@ export const COMMANDS: Command[] = [
   { id: 'debug.breakpoint', keys: ['F5'], run: () => { const s = get(); if (s.active) ed.toggleBreakpoint(s.active, s.cursor.line) }, on: hasFile },
   { id: 'debug.clear', run: () => { for (const f of Object.keys(get().breakpoints)) ed.setBreakpoints(f, []) }, on: (s) => Object.keys(s.breakpoints).length > 0 },
 
+  { id: 'help.learn', run: () => set({ side: 'learn', sideOpen: true, lesson: null }) },
   { id: 'help.shortcuts', run: () => set({ dialog: { kind: 'shortcuts' } }) },
   { id: 'help.reference', run: () => api.openLink('https://en.cppreference.com/w/'), on: (s) => !s.settings.examMode },
   { id: 'help.about', run: () => set({ dialog: { kind: 'about' } }) }
@@ -120,7 +121,7 @@ const MENUS: [Key, Row[]][] = [
   ['project', ['project.addNew', 'project.addExisting', '-', 'project.options', 'project.close']],
   ['buildMenu', ['run.buildRun', 'run.build', 'run.run', '-', 'run.compile', 'run.rebuild', 'run.clean', '-', 'run.tests', 'run.stop', '-', 'run.nextError', 'run.prevError']],
   ['debugMenu', ['debug.start', 'debug.pause', 'debug.stop', '-', 'debug.next', 'debug.stepIn', 'debug.stepOut', 'debug.runTo', '-', 'debug.breakpoint', 'debug.clear']],
-  ['help', ['help.shortcuts', 'help.reference', 'help.about']]
+  ['help', ['help.learn', '-', 'help.shortcuts', 'help.reference', 'help.about']]
 ]
 export function buildMenus(s: App): MenuDef[] {
   return MENUS.map(([label, rows]) => ({

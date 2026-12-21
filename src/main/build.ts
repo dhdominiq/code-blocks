@@ -11,6 +11,7 @@ import {
 } from '../shared/types'
 import { isCppStd, isStd, isWarn } from './cbp'
 import { shipped } from './paths'
+import { PlainPaths, plainName } from './plain'
 import { toolEnv } from './toolchain'
 
 export interface Context {
@@ -171,7 +172,7 @@ const keyOf = (u: Unitary) => createHash('sha1').update(JSON.stringify([u.cc, u.
 
 export function fileObject(source: string): string {
   const id = createHash('sha1').update(source).digest('hex').slice(0, 12)
-  return path.join(os.tmpdir(), 'blocks-ide', id, path.basename(source) + '.o')
+  return path.join(os.tmpdir(), 'blocks-ide', id, plainName(path.basename(source) + '.o'))
 }
 export const fileExe = (source: string) =>
   path.join(path.dirname(source), path.basename(source, path.extname(source)) + (win ? '.exe' : ''))
@@ -181,13 +182,22 @@ function projectObject(p: Project, t: Target, u: Unit): string {
   // The extension stays when two sources share a name (a.c and a.cpp).
   const stem = rel.replace(/\.[^./]+$/, '')
   const clash = p.units.some((o) => o !== u && o.compile && o.name.replace(/\.[^./]+$/, '') === u.name.replace(/\.[^./]+$/, ''))
-  return path.resolve(p.dir, expand(t.objDir, p, t), (clash ? rel : stem) + '.o')
+  return path.resolve(p.dir, expand(t.objDir, p, t), plainName((clash ? rel : stem) + '.o'))
 }
 
 export const unitsOf = (p: Project, t: Target) =>
   p.units.filter((u) => u.compile && isSource(u.name) && (!u.targets.length || u.targets.includes(t.name)))
 
 export async function build(req: BuildRequest, project: Project | null, ctx: Context): Promise<BuildResult> {
+  const plain = new PlainPaths()
+  try {
+    return await buildWith(plain, req, project, ctx)
+  } finally {
+    await plain.close()
+  }
+}
+
+async function buildWith(plain: PlainPaths, req: BuildRequest, project: Project | null, ctx: Context): Promise<BuildResult> {
   cancelled = false
   active = new Set()
   const started = Date.now()
@@ -291,7 +301,10 @@ export async function build(req: BuildRequest, project: Project | null, ctx: Con
         if (req.mode !== 'compile' && (await fresh(u, cwdOf))) continue
         await fs.mkdir(path.dirname(u.object), { recursive: true })
         const args = [...u.args, '-c', u.source, '-o', u.object]
-        const r = await run(u.cc, [...args, '-MMD', '-MF', u.object + '.d'], cwdOf, env)
+        const cc = await plain.tool(u.cc, env)
+        const object = await plain.output(u.object)
+        const r = await run(cc.file, [...cc.extra, ...u.args, '-c', u.source, '-o', object.path, '-MMD', '-MF', object.path + '.d'], cwdOf, cc.env)
+        r.text = plain.restore(r.text)
         if (cancelled) return
         compiled++
         say('cmd', showCommand(u.cc, args))
@@ -313,7 +326,19 @@ export async function build(req: BuildRequest, project: Project | null, ctx: Con
     if (compiled || !same || !existsSync(exe)) {
       await fs.mkdir(path.dirname(exe), { recursive: true })
       if (type === 2) await fs.rm(exe, { force: true })
-      const r = await run(link.file, link.args, cwdOf, env)
+      const ld = await plain.tool(link.file, env)
+      const out = await plain.output(exe)
+      const args = await plain.args(link.args.filter((a) => a !== exe))
+      args.splice(link.args.indexOf(exe), 0, out.path)
+      const r = await run(ld.file, [...(type === 2 ? [] : ld.extra), ...args], cwdOf, ld.env)
+      r.text = plain.restore(r.text)
+      if (!r.code) {
+        await out.finish().catch(() => {
+          // The old program is still running.
+          r.code = 1
+          r.text += `ld: cannot open output file ${exe}: Permission denied\n`
+        })
+      }
       say('cmd', showCommand(link.file, link.args))
       if (r.text.trim()) say('out', r.text.trimEnd())
       text += r.text

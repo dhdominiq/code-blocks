@@ -36,6 +36,7 @@ const ICONS = {
   tests: <><rect x="3.5" y="3.5" width="17" height="17" rx="4" className="ic-block" /><path d="M8 12.3l2.8 2.8L16.2 9.5" className="ic-on" /></>,
   project: <>{B(3.5, 3.5, 7.6, 7.6)}<rect x="12.9" y="3.5" width="7.6" height="7.6" rx="1.6" /><rect x="3.5" y="12.9" width="7.6" height="7.6" rx="1.6" />{B(12.9, 12.9, 7.6, 7.6)}</>,
   folder: <path d="M3.5 17.5v-11a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" className="ic-block" />,
+  learn: <>{S('M12 6.5C10 5 7 4.5 3.5 4.8v13.4c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500z')}<path d="M12 6.500v13.400c2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500z" className="ic-block" /></>,
   close: S('M6.5 6.5l11 11M17.5 6.5l-11 11'),
   chevron: S('M9 6l6 6-6 6'),
   down: S('M6 9l6 6 6-6'),

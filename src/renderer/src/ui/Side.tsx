@@ -5,9 +5,10 @@ import * as ed from '../editor'
 import { useT } from '../i18n'
 import { ask, set, useApp, type ContextItem, type SideTab, type Sym } from '../store'
 import { isCode, isHeader, isSource, type DirEntry, type Project, type SearchHit, type SearchQuery } from '../../../shared/types'
+import { Learn } from './Learn'
 import { FileIcon, Icon, type IconName } from './Icon'
 
-const TABS: [SideTab, IconName][] = [['files', 'files'], ['symbols', 'symbols'], ['search', 'search']]
+const TABS: [SideTab, IconName][] = [['files', 'files'], ['symbols', 'symbols'], ['search', 'search'], ['learn', 'learn']]
 
 export function Side() {
   const t = useT()
@@ -16,10 +17,10 @@ export function Side() {
     <aside className="side">
       <div className="side-tabs" role="tablist">
         {TABS.map(([id, icon]) => (
-          <button key={id} role="tab" aria-selected={side === id} onClick={() => set({ side: id })} data-side={id}><Icon name={icon} tone="blue" size={18} /><span>{t(id)}</span></button>
+          <button key={id} role="tab" aria-selected={side === id} onClick={() => set({ side: id })} data-side={id} title={t(id)} aria-label={t(id)}><Icon name={icon} tone="blue" size={18} /><span>{t(id)}</span></button>
         ))}
       </div>
-      <div className="side-body">{side === 'files' ? <Files /> : side === 'symbols' ? <Symbols /> : <Search />}</div>
+      <div className="side-body">{side === 'files' ? <Files /> : side === 'symbols' ? <Symbols /> : side === 'search' ? <Search /> : <Learn />}</div>
     </aside>
   )
 }

@@ -1,3 +1,4 @@
+import { LESSONS } from '../../../shared/lessons'
 import { TEMPLATES } from '../../../shared/templates'
 import * as a from '../actions'
 import { basename, dirname } from '../api'
@@ -10,6 +11,7 @@ import { FileIcon, Icon } from './Icon'
 export function Start() {
   const t = useT()
   const recent = useApp((s) => s.recent)
+  const done = useApp((s) => LESSONS.filter((l) => s.settings.lessonsDone.includes(l.id)).length)
   const pl = useApp((s) => (s.settings.lang === 'pl' ? 0 : 1))
   return (
     <main className="start">
@@ -20,6 +22,7 @@ export function Start() {
           <button className="big-new" onClick={() => run('file.quick')} data-start="program"><Icon name="play" tone="green" size={30} /><span><strong>{t('newProgram')}</strong><small>{t('programNote')}</small></span><kbd>{keyLabel('file.quick')}</kbd></button>
           <button onClick={() => set({ dialog: { kind: 'new', tab: 'project' } })} data-start="project"><Icon name="project" tone="blue" size={30} /><span><strong>{t('newProject')}</strong><small>{t('projectNote')}</small></span></button>
           <button onClick={() => run('file.open')} data-start="open"><Icon name="open" tone="amber" size={30} /><span><strong>{t('openFile')}</strong><small>.cpp  .c  .h  .cbp  .workspace</small></span><kbd>{keyLabel('file.open')}</kbd></button>
+          <button onClick={() => run('help.learn')} data-start="learn"><Icon name="learn" tone="blue" size={30} /><span><strong>{t('help.learn')}</strong><small>{t('learnNote')}</small></span>{done > 0 && <kbd>{done}/{LESSONS.length}</kbd>}</button>
         </div>
         <div className="cols">
           <section><h2>{t('recent')}</h2>

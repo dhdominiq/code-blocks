@@ -20,6 +20,8 @@ export interface Settings {
   sanitize: boolean
   compilerPath: string
   workFolder: string
+  /** Finished lessons of the course. */
+  lessonsDone: string[]
 }
 
 export interface Unit {
@@ -321,7 +323,8 @@ export const DEFAULT_SETTINGS: Settings = {
   warnings: 'normal',
   sanitize: false,
   compilerPath: '',
-  workFolder: ''
+  workFolder: '',
+  lessonsDone: []
 }
 
 export const isCpp = (p: string) => /\.(cpp|cc|cxx|c\+\+|C)$/.test(p) || /\.CPP$/.test(p)

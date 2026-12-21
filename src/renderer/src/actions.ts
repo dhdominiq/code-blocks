@@ -1,3 +1,4 @@
+import { COURSE, LESSONS, lessonText, type Lesson } from '../../shared/lessons'
 import { explainExit } from '../../shared/explain'
 import { searchRegex } from '../../shared/search'
 import { TEMPLATES } from '../../shared/templates'
@@ -641,6 +642,64 @@ export async function runTests() {
     set((s) => ({ results: s.results.map((o, n) => (n === i ? x : o)) }))
   }
   set({ testing: false })
+}
+
+/* ---- lessons ---- */
+
+const lessonOf = (id: string) => LESSONS.find((l) => l.id === id)!
+/** Where the student's copy of a lesson lives. Each language has its own folder. */
+function lessonPaths(l: Lesson) {
+  const { lang, workFolder } = get().settings
+  const text = lessonText(l, lang)
+  const dir = joinPath(workFolder, COURSE[lang === 'pl' ? 0 : 1])
+  const root = text.project ? joinPath(dir, l.name) : dir
+  const main = joinPath(root, text.files[0].name)
+  return { text, dir, root, main, owner: text.project ? joinPath(root, `${l.name}.cbp`) : main }
+}
+export async function openLesson(id: string): Promise<boolean> {
+  const l = lessonOf(id)
+  const x = lessonPaths(l)
+  try {
+    for (const f of l.data ?? []) if ((await api.mtime(joinPath(x.root, f.name))) === null) await api.createFile(joinPath(x.root, f.name), f.text)
+    if ((await api.mtime(x.owner)) === null) {
+      if (x.text.project) await api.createProject({ dir: x.dir, name: l.name, lang: 'cpp', files: x.text.files })
+      else await api.createFile(x.main, x.text.files[0].text)
+      set((s) => ({ folderTick: s.folderTick + 1 }))
+    }
+  } catch (e) {
+    fail(e)
+    return false
+  }
+  if (x.text.project && !get().projects.some((p) => samePath(p.file, x.owner)) && !(await openProject(x.owner, true))) return false
+  if (!(await openPath(x.main, true))) return false
+  set({ lesson: id, side: 'learn', sideOpen: true })
+  return true
+}
+/** Runs the lesson's own tests and remembers a finished lesson. */
+export async function checkLesson(id: string) {
+  if (get().testing || get().building || !(await openLesson(id))) return
+  const x = lessonPaths(lessonOf(id))
+  await api.saveTests(x.owner, x.text.tests)
+  set({ testsOwner: null })
+  await runTests()
+  const s = get()
+  if (s.testsOwner !== x.owner || !s.results.length || !s.results.every((r) => r?.status === 'pass') || s.settings.lessonsDone.includes(id)) return
+  set({ settings: await api.setSettings({ lessonsDone: [...s.settings.lessonsDone, id] }) })
+}
+export async function resetLesson(id: string) {
+  const r = await ask({ title: t('lessonResetQ'), note: t('lessonResetNote'), buttons: [{ id: 'cancel', label: t('cancel') }, { id: 'yes', label: t('lessonReset'), kind: 'danger' }] })
+  if (r.id !== 'yes' || !(await openLesson(id))) return
+  const l = lessonOf(id)
+  const x = lessonPaths(l)
+  for (const f of [...x.text.files, ...(l.data ?? [])]) {
+    const path = joinPath(x.root, f.name)
+    if (docOf(path)) {
+      // Through the editor, so Undo can still bring the old text back.
+      ed.replaceText(path, f.text)
+      await save(path, true)
+    } else await api.writeFile(path, f.text, 'utf-8', '\n').catch(fail)
+  }
+  set({ results: get().tests.map(() => null) })
 }
 
 /* ---- search ---- */

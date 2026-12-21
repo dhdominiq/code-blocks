@@ -38,6 +38,7 @@ export class Ide {
     fs.writeFileSync(f, text)
     return f
   }
+  readHome = (name: string) => fs.readFileSync(path.join(this.home, name), 'utf8')
   read = (name: string) => fs.readFileSync(path.join(this.work, name), 'utf8')
   open = (f: string) => this.app.evaluate(({ BrowserWindow }, p) => BrowserWindow.getAllWindows()[0].webContents.send('event', 'openPath', p), f)
   async openAndWait(f: string) {

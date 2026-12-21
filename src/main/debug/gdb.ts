@@ -2,6 +2,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import path from 'node:path'
 import readline from 'node:readline'
 import type { Breakpoint, DebugAction, DebugStart, Frame, Variable } from '../../shared/types'
+import { PlainPaths } from '../plain'
 import { miQuote, parseMi, type MiRecord, type MiValue } from './mi'
 import { openTerminal } from './terminal'
 import type { DebugHost, Debugger } from './types'
@@ -28,6 +29,7 @@ export class GdbDebugger implements Debugger {
   private userPause = false
   private marks: DebugStart['breakpoints'] = {}
   private setup = false
+  private paths = new PlainPaths()
 
   constructor(private host: DebugHost) {}
 
@@ -42,8 +44,10 @@ export class GdbDebugger implements Debugger {
   private quiet = (cmd: string) => this.send(cmd).catch(() => null)
 
   async start(o: DebugStart) {
-    this.proc = spawn(this.host.tools.debugger!.path, ['--interpreter=mi2', '--quiet', '-nx', '--args', o.exe, ...o.args], {
-      cwd: o.cwd, env: { ...this.host.env, LC_ALL: 'C.UTF-8' }, windowsHide: true
+    const { file, env } = await this.paths.tool(this.host.tools.debugger!.path, this.host.env)
+    const exe = await this.paths.file(o.exe)
+    this.proc = spawn(file, ['--interpreter=mi2', '--quiet', '-nx', '--args', exe, ...o.args], {
+      cwd: o.cwd, env: { ...env, LC_ALL: 'C.UTF-8' }, windowsHide: true
     })
     this.proc.on('error', (e) => {
       this.host.emit({ type: 'message', text: e.message })
@@ -285,6 +289,7 @@ export class GdbDebugger implements Debugger {
     for (const w of this.waiting.values()) w({ token: 0, kind: '^', cls: 'error', data: { msg: 'ended' }, text: '' })
     this.waiting.clear()
     this.terminal?.close()
+    void this.paths.close()
     this.host.emit({ type: 'ended', code })
   }
 
