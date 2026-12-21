@@ -4,6 +4,8 @@
 
 *A simple, modern C and C++ IDE for learners. It works like Code::Blocks and opens the same projects. The interface is available in Polish and English.*
 
+**Film (niecałe 2 minuty):** [po polsku](docs/video/CePlus-demo-pl.mp4) · [in English](docs/video/CePlus-demo-en.mp4)
+
 ## Co umie
 
 **To, co znasz z Code::Blocks**
