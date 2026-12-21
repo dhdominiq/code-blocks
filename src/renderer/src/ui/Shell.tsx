@@ -70,7 +70,7 @@ function MenuBar() {
 }
 function editRole(role: string) {
   if (role === 'paste') {
-    void navigator.clipboard.readText().then((text) => {
+    void api.clipboardText().then((text) => {
       if (ed.editor?.hasTextFocus()) ed.editor.trigger('menu', 'paste', { text })
       else document.execCommand('insertText', false, text)
     })

@@ -26,7 +26,17 @@ beforeAll(async () => {
   expect(tools.ok).toBe(true)
   ctx = { settings: { ...DEFAULT_SETTINGS }, tools, log: (l) => (log += l.map((x) => x.text).join('\n') + '\n') }
 })
-afterAll(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }))
+afterAll(async () => {
+  // Fails when a program or a debugger is left running: Windows does not let go of its folder then.
+  for (let i = 0; ; i++) {
+    try {
+      return fs.rmSync(dir, { recursive: true, force: true })
+    } catch (e) {
+      if (i > 40) throw e
+      await new Promise((r) => setTimeout(r, 250))
+    }
+  }
+})
 
 export function execute(exe: string, input = '', args: string[] = []): Promise<{ out: string; exit: ProgramExit }> {
   return new Promise((done) => {

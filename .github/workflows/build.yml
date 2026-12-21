@@ -53,6 +53,9 @@ jobs:
           else
             export BLOCKS_APP="$PWD/dist/linux-unpacked/blocks-ide"; xvfb-run -a npx playwright test
           fi
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@v5
+        with: { name: 'failures-${{ runner.os }}', path: test-results, if-no-files-found: ignore, retention-days: 3 }
       - uses: actions/upload-artifact@v5
         with:
           name: Blocks-${{ runner.os }}

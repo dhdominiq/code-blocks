@@ -89,7 +89,10 @@ export class PlainPaths {
   /** A compiler and its environment. GCC would otherwise look up the real folder behind the link. */
   async tool(file: string, env: NodeJS.ProcessEnv): Promise<{ file: string; extra: string[]; env: NodeJS.ProcessEnv }> {
     if (!needed()) return { file, extra: [], env }
-    const plain = await this.file(file)
+    // The tools find their other parts next to `bin`, so the link must lead to the folder above it.
+    const bin = path.dirname(file)
+    const plain = isPlain(file) || path.basename(bin).toLowerCase() !== 'bin' ? await this.file(file)
+      : path.join(await this.dir(path.dirname(bin)), path.basename(bin), path.basename(file))
     const temp = os.tmpdir()
     if (isPlain(temp)) return { file: plain, extra: plain === file ? [] : ['-no-canonical-prefixes'], env }
     const t = await this.dir(temp)

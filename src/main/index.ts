@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, shell, type MenuItemConstructorOptions } from 'electron'
+import { app, clipboard, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, shell, type MenuItemConstructorOptions } from 'electron'
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
@@ -125,6 +125,7 @@ const api: Async<Api> = {
     })
     return r.canceled || !r.filePath ? null : r.filePath
   },
+  clipboardText: async () => clipboard.readText(),
   openLink(url) {
     if (/^https:\/\//.test(url)) void shell.openExternal(url)
   },

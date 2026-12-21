@@ -297,7 +297,7 @@ export class GdbDebugger implements Debugger {
     if (this.ended) return
     const p = this.proc
     p.stdin.write('-interpreter-exec console "kill"\n-gdb-exit\n')
-    setTimeout(() => p.exitCode === null && p.kill('SIGKILL'), 1500)
+    setTimeout(() => p.exitCode === null && p.kill('SIGKILL'), 600)
     this.finish(null)
   }
 }

@@ -138,6 +138,19 @@ function run(file: string, args: string[], cwd: string, env: NodeJS.ProcessEnv):
   })
 }
 
+/** Windows keeps a program locked for a moment after it was stopped. */
+async function released(exe: string) {
+  for (let i = 0; win && i < 20; i++) {
+    try {
+      await (await fs.open(exe, 'r+')).close()
+      return
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === 'ENOENT') return
+      await new Promise((r) => setTimeout(r, 100))
+    }
+  }
+}
+
 const mtime = async (f: string) => {
   try {
     return (await fs.stat(f)).mtimeMs
@@ -328,6 +341,7 @@ async function buildWith(plain: PlainPaths, req: BuildRequest, project: Project 
       if (type === 2) await fs.rm(exe, { force: true })
       const ld = await plain.tool(link.file, env)
       const out = await plain.output(exe)
+      await released(exe)
       const args = await plain.args(link.args.filter((a) => a !== exe))
       args.splice(link.args.indexOf(exe), 0, out.path)
       const r = await run(ld.file, [...(type === 2 ? [] : ld.extra), ...args], cwdOf, ld.env)

@@ -139,5 +139,5 @@ test('right-click menu is readable in both themes and works', async ({ ide }) =>
   await ide.page.keyboard.press('ControlOrMeta+End')
   await ide.page.locator('.view-line').last().click({ button: 'right' })
   await menu.getByRole('menuitem', { name: 'Wklej' }).click()
-  await expect.poll(async () => (await ide.text()).trimEnd().endsWith('kwadrat')).toBe(true)
+  await expect.poll(ide.text).toMatch(/kwadrat\s*$/)
 })

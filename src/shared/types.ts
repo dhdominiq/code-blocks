@@ -226,6 +226,7 @@ export interface Api {
   openDialog(kind: 'open' | 'folder' | 'compiler' | 'addFiles', dir?: string): string[]
   saveDialog(suggested: string): string | null
   openLink(url: string): void
+  clipboardText(): string
 
   createProject(opts: { dir: string; name: string; lang: 'c' | 'cpp'; files: { name: string; text: string }[] }): Project
   loadProject(file: string): Project
