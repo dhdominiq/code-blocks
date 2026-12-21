@@ -136,8 +136,8 @@ test('right-click menu is readable in both themes and works', async ({ ide }) =>
   await word.dblclick()
   await word.click({ button: 'right' })
   await menu.getByRole('menuitem', { name: 'Kopiuj' }).click()
-  await ide.page.keyboard.press('ControlOrMeta+End')
-  await ide.page.locator('.view-line').last().click({ button: 'right' })
+  // A click past the end of a line puts the cursor at its end.
+  await ide.page.locator('.view-line', { hasText: 'main()' }).click({ button: 'right' })
   await menu.getByRole('menuitem', { name: 'Wklej' }).click()
-  await expect.poll(ide.text).toMatch(/kwadrat\s*$/)
+  await expect.poll(ide.text).toContain('int main()kwadrat\n')
 })
