@@ -87,7 +87,10 @@ test('work is saved, restored and follows outside changes', async ({ ide }) => {
   fs.utimesSync(f, new Date(), new Date(Date.now() + 5000))
   await ide.page.evaluate(() => window.dispatchEvent(new Event('focus')))
   await expect.poll(ide.text).toContain('return 3;')
-  await expect.poll(() => fs.readFileSync(path.join(ide.home, 'session.json'), 'utf8')).toContain('sesja.cpp')
+  await expect.poll(() => {
+    const file = path.join(ide.home, 'session.json')
+    return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : ''
+  }).toContain('sesja.cpp')
   await ide.page.waitForTimeout(700)
   await ide.app.close()
   await ide.start()

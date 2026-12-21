@@ -709,10 +709,7 @@ export async function start() {
   if (session.activeProject && get().projects.some((p) => p.file === session.activeProject)) set({ activeProject: session.activeProject })
   if (session.active && docOf(session.active)) activate(session.active)
   set({ ready: true })
-  for (const f of await api.startupFiles()) await openPath(f)
-  await tools
-  await startLsp()
-
+  // From the first moment: the tools below may take seconds to start.
   let timer = 0
   let last = JSON.stringify(sessionOf(get()))
   useApp.subscribe((s) => {
@@ -723,6 +720,9 @@ export async function start() {
       last = now
     }, 500)
   })
+  for (const f of await api.startupFiles()) await openPath(f)
+  await tools
+  await startLsp()
 }
 on('openPath', (p) => void openPath(p))
 on('closeRequested', () => void quit())

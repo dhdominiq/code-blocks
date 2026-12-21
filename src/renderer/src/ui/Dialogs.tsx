@@ -5,7 +5,7 @@ import * as a from '../actions'
 import { api, dirname, joinPath, validName } from '../api'
 import { COMMANDS, currentProject, keyLabel, run } from '../commands'
 import { useT, type Key } from '../i18n'
-import { set, targetOf, toast, useApp } from '../store'
+import { get, set, targetOf, toast, useApp } from '../store'
 import { Icon, Logo, type IconName } from './Icon'
 
 const close = () => set({ dialog: null })
@@ -41,9 +41,12 @@ function Modal({ children, onClose, className = '', label }: { children: ReactNo
 export function Dialogs() {
   const d = useApp((s) => s.dialog)
   const q = useApp((s) => s.ask)
+  // Every opening starts with a fresh form.
+  const opened = useRef({ d, n: 0 })
+  if (opened.current.d !== d) opened.current = { d, n: opened.current.n + 1 }
   return (
     <>
-      {d?.kind === 'new' && <NewDialog tab={d.tab} template={d.template} />}
+      {d?.kind === 'new' && <NewDialog key={opened.current.n} tab={d.tab} template={d.template} />}
       {d?.kind === 'settings' && <SettingsDialog />}
       {d?.kind === 'options' && <Options file={d.file} />}
       {d?.kind === 'palette' && <Palette />}
@@ -104,6 +107,7 @@ function NewDialog({ tab: first = 'program', template = 'hello' }: { tab?: NewTa
   const submit = async () => {
     if (!okName || busy) return
     setBusy(true)
+    const mine = get().dialog
     let done = false
     if (tab === 'project') done = await a.createProject(dir, name.trim(), x.lang, x.code(lang))
     else if (tab === 'program') {
@@ -118,7 +122,8 @@ function NewDialog({ tab: first = 'program', template = 'hello' }: { tab?: NewTa
       done = await a.createFiles(dir, [{ name: `${name}.h`, text: c.header }, { name: `${name}.cpp`, text: c.source }], project)
     }
     setBusy(false)
-    if (done) close()
+    // Creating can take a while; another dialog may have been opened since.
+    if (done && get().dialog === mine) close()
   }
   return (
     <Modal onClose={close} className="new" label={t('newTitle')}>
