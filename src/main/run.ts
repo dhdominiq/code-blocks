@@ -40,7 +40,7 @@ export class Feed {
   }
 }
 
-let current: { term: pty.IPty; feed: Feed; id: number } | null = null
+let current: { term: pty.IPty; feed: Feed; id: number; stopped?: boolean } | null = null
 let counter = 0
 
 function cleanEnv(tools: Toolchain): Record<string, string> {
@@ -81,6 +81,7 @@ export function startProgram(
 export const runInput = (s: string) => current?.term.write(s)
 export const runAck = (n: number) => current?.feed.ack(n)
 export function runResize(cols: number, rows: number) {
+  if (current?.stopped) return
   try {
     current?.term.resize(cols, rows)
   } catch { /* the program has just ended */ }
@@ -88,8 +89,13 @@ export function runResize(cols: number, rows: number) {
 export function stopProgram() {
   if (!current) return
   try {
-    if (win) current.term.kill()
-    else {
+    if (win) {
+      // On Windows a second kill(), or a resize after it, uses freed memory in node-pty and ends the
+      // whole app (microsoft/node-pty#983), so an impatient second "Stop" must not get there.
+      if (current.stopped) return
+      current.stopped = true
+      current.term.kill()
+    } else {
       current.term.resume()
       process.kill(current.term.pid, 'SIGKILL')
     }

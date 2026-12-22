@@ -51,5 +51,7 @@ export function sendServer(message: unknown) {
 export function stopServer() {
   const p = proc
   proc = null
-  p?.kill()
+  // Asked politely, clangd first finishes its background work, and with its folder gone it never does.
+  p?.kill('SIGKILL')
 }
+process.on('exit', stopServer)

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { api, basename, dirname, isMac, isWin, joinPath, validName } from '../api'
 import { currentProject } from '../commands'
 import { modelOf } from '../editor'
@@ -37,8 +37,9 @@ export function SaveDialog({ from, why, done }: { from: string; why?: 'run' | 'c
     let n = 1
     while (taken.some((x) => split(same(x))[0] === `program${n}`)) n++
     setName(`program${n}`)
-    requestAnimationFrame(() => input.current?.value === `program${n}` && input.current.select())
   }, [taken, typed])
+  // Selected together with its arrival: a letter typed at that very moment replaces the suggestion.
+  useLayoutEffect(() => { if (!typed && name && document.activeElement === input.current) input.current?.select() }, [name, typed])
   // However the window is closed, whoever asked gets an answer.
   useEffect(() => () => done(answer.current), [])
   const [base, own] = split(name)

@@ -73,6 +73,18 @@ test('an endless program can be stopped, a crash is explained', async ({ ide }) 
   await expect.poll(ide.console, { timeout: 30000 }).toContain('Program sięgnął do pamięci')
 })
 
+test('pressing Stop many times is harmless', async ({ ide }) => {
+  await ide.start()
+  await ide.openAndWait(ide.write('petla.cpp', '#include <iostream>\nint main(){ while(true) std::cout << "x\\n"; }\n'))
+  for (let i = 0; i < 6; i++) {
+    await ide.page.keyboard.press('F9')
+    await expect.poll(() => ide.state((s) => s.running), { timeout: 30000 }).toBe(true)
+    await expect.poll(ide.console, { timeout: 30000 }).toContain('x')
+    for (let k = 0; k < 5; k++) await ide.menu('run.stop')
+    await expect.poll(() => ide.state((s) => s.running)).toBe(false)
+  }
+})
+
 test('data files are read from the program folder', async ({ ide }) => {
   await ide.start()
   ide.write('dane.txt', '1 2 3 4\n')

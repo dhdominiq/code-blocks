@@ -1,4 +1,5 @@
 import { _electron, expect, test as base, type ElectronApplication, type Page } from '@playwright/test'
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -94,6 +95,13 @@ export class Ide {
   finished = () => expect.poll(this.console, { timeout: 30000 }).toMatch(/Program zakończył się z kodem/)
 }
 
+/** The code helper started by this app (looked up by its parent, so not on Windows). */
+const helpers = (pid?: number) => {
+  if (!pid || process.platform === 'win32') return []
+  try { return execFileSync('pgrep', ['-P', String(pid), 'clangd'], { encoding: 'utf8' }).trim().split('\n').map(Number) } catch { return [] }
+}
+const alive = (pid: number) => { try { return process.kill(pid, 0) } catch { return false } }
+
 export const test = base.extend<{ ide: Ide }>({
   ide: async ({}, use) => {
     const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ceplus-ud-')))
@@ -102,8 +110,10 @@ export const test = base.extend<{ ide: Ide }>({
     await use(ide)
     // Not close(): that would ask about unsaved files.
     const gone = ide.app?.process().exitCode !== null ? null : ide.app.waitForEvent('close').catch(() => null)
+    const left = helpers(gone ? ide.app.process().pid : undefined)
     await ide.app?.evaluate(({ app }) => app.exit(0)).catch(() => null)
     await gone
+    await expect.poll(() => left.filter(alive), 'the code helper ends with the app').toEqual([])
     for (const d of [home, work]) fs.rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
     expect(ide.errors).toEqual([])
   }
