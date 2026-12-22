@@ -2,10 +2,11 @@ import { _electron, expect, test as base, type ElectronApplication, type Page } 
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import type { MenuDef } from '../../src/shared/types'
 import type { App } from '../../src/renderer/src/store'
 
 declare global {
-  interface Window { __ceplus: { state(): App; console(): string; text(): string; type(s: string): void } }
+  interface Window { __ceplus: { state(): App; console(): string; text(): string; type(s: string): void; menus(): MenuDef[] } }
 }
 
 export class Ide {
@@ -16,7 +17,7 @@ export class Ide {
 
   async start(settings: object | null = {}, args: string[] = [], env: Record<string, string> = {}) {
     if (settings && !fs.existsSync(path.join(this.home, 'settings.json')))
-      fs.writeFileSync(path.join(this.home, 'settings.json'), JSON.stringify({ lang: 'pl', theme: 'dark', workFolder: this.work, tourDone: true, ...settings }))
+      fs.writeFileSync(path.join(this.home, 'settings.json'), JSON.stringify({ lang: 'pl', theme: 'dark', workFolder: this.work, tourDone: true, startScreen: 'last', ...settings }))
     const packaged = process.env.CEPLUS_APP
     const sandbox = process.platform === 'linux' ? ['--no-sandbox'] : []
     this.app = await _electron.launch({
@@ -65,6 +66,31 @@ export class Ide {
     }, { intervals: [20] }).toBe(n)
   }
   menu = (id: string) => this.app.evaluate(({ BrowserWindow }, c) => BrowserWindow.getAllWindows()[0].webContents.send('event', 'command', c), id)
+  /** A new file, opened and ready for typing. */
+  async fresh() {
+    const n = await this.state((s) => s.docs.length)
+    await this.page.keyboard.press('ControlOrMeta+n')
+    await expect.poll(() => this.state((s) => s.docs.length)).toBe(n + 1)
+    await expect(this.page.locator('.monaco-editor.focused')).toHaveCount(1)
+  }
+  /** The app's own save window: gives the file a name and saves it. */
+  async saveAs(name?: string) {
+    await this.page.waitForSelector('[data-save=ok]:not([disabled])')
+    if (name) await this.page.fill('[data-save=name]', name)
+    await this.page.click('[data-save=ok]')
+    await expect(this.page.locator('.save')).toHaveCount(0)
+  }
+  /** What the system's open and save windows would answer; links and folders are not really opened. */
+  answer = (paths: string[]) => this.app.evaluate(({ dialog, shell }, list) => {
+    const g = globalThis as unknown as { calls: string[] }
+    g.calls ??= []
+    dialog.showOpenDialog = (async () => (g.calls.push('open'), { canceled: !list.length, filePaths: list })) as never
+    dialog.showSaveDialog = (async () => (g.calls.push('save'), { canceled: !list.length, filePath: list[0] })) as never
+    shell.openExternal = async (u: string) => void g.calls.push(u)
+    shell.showItemInFolder = (p: string) => void g.calls.push(p)
+    shell.openPath = async (p: string) => (g.calls.push(p), '')
+  }, paths)
+  calls = () => this.app.evaluate(() => (globalThis as unknown as { calls: string[] }).calls ?? [])
   finished = () => expect.poll(this.console, { timeout: 30000 }).toMatch(/Program zakończył się z kodem/)
 }
 
@@ -74,7 +100,10 @@ export const test = base.extend<{ ide: Ide }>({
     const work = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'Zażółć gęślą ')))
     const ide = new Ide(home, work)
     await use(ide)
-    await ide.app?.close().catch(() => null)
+    // Not close(): that would ask about unsaved files.
+    const gone = ide.app?.process().exitCode !== null ? null : ide.app.waitForEvent('close').catch(() => null)
+    await ide.app?.evaluate(({ app }) => app.exit(0)).catch(() => null)
+    await gone
     for (const d of [home, work]) fs.rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
     expect(ide.errors).toEqual([])
   }

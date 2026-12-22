@@ -2,13 +2,13 @@ import fs from 'node:fs'
 import { expect, test } from './app'
 
 test('first start: a ready program and a tour that can be followed, repeated and skipped', async ({ ide }) => {
-  await ide.start({ tourDone: false })
+  await ide.start({ tourDone: false, startScreen: 'last' })
   const { page } = ide
   await expect.poll(ide.text).toContain('Witaj, świecie!')
   const box = page.locator('.tour-box')
   const titles: string[] = []
-  for (let i = 1; i <= 8; i++) {
-    await expect(box.locator('small')).toHaveText(`${i} / 8`)
+  for (let i = 1; i <= 9; i++) {
+    await expect(box.locator('small')).toHaveText(`${i} / 9`)
     titles.push((await box.locator('h2').textContent())!)
     // The box is inside the window and does not cover the thing it explains.
     const [b, h] = [(await box.boundingBox())!, (await page.locator('.tour-hole').boundingBox())!]
@@ -18,15 +18,16 @@ test('first start: a ready program and a tour that can be followed, repeated and
     if (process.env.CEPLUS_SHOTS) await page.screenshot({ path: `${process.env.CEPLUS_SHOTS}/tour-${i}.png` })
     await page.click('[data-tour=next]')
   }
-  expect(new Set(titles).size).toBe(8)
+  expect(new Set(titles).size).toBe(9)
   await expect(box).toHaveCount(0)
   expect(JSON.parse(ide.readHome('settings.json')).tourDone).toBe(true)
   await page.keyboard.press('F9')
+  await ide.saveAs()
   await ide.finished()
   expect(await ide.console()).toContain('Witaj, świecie!')
   await ide.menu('help.tour')
   await page.keyboard.press('ArrowRight')
-  await expect(box.locator('small')).toHaveText('2 / 8')
+  await expect(box.locator('small')).toHaveText('2 / 9')
   await page.click('[data-tour=skip]')
   await expect(box).toHaveCount(0)
   expect(fs.readdirSync(ide.work).filter((f) => f.endsWith('.cpp'))).toEqual(['program1.cpp'])
@@ -84,6 +85,6 @@ test('work from the first version of the course is carried over', async ({ ide }
   expect(ide.read('Kurs/05-for.cpp')).toContain('moje rozwiazanie')
   await ide.menu('help.about')
   await expect(ide.page.getByRole('dialog')).toContainText('© 2026 Dominik Pala')
-  await expect(ide.page.getByRole('dialog')).toContainText('CePlus 1.1.0')
+  await expect(ide.page.getByRole('dialog')).toContainText('CePlus 1.2.0')
   if (process.env.CEPLUS_SHOTS) await ide.page.screenshot({ path: `${process.env.CEPLUS_SHOTS}/about.png` })
 })

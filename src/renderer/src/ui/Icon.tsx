@@ -1,20 +1,20 @@
 import { ICONS } from './icons'
 
 export type IconName = keyof typeof ICONS
-export type Tone = 'blue' | 'amber' | 'green' | 'coral' | 'plain'
 
-/** Icons take the text colour. Only running, stopping and problems have a colour of their own. */
-export function Icon({ name, tone = 'plain', size = 20 }: { name: IconName; tone?: Tone; size?: number }) {
-  return <svg className={`ic ic-${tone}`} width={size} height={size} viewBox="0 0 20 20" aria-hidden="true"><path d={ICONS[name]} /></svg>
+/** Drawn at its own size (16 or 20 pixels) unless asked otherwise, so that its lines stay sharp. Both themes are in the page; CSS shows one. */
+export function Icon({ name, size }: { name: IconName; size?: number }) {
+  const [box, light, dark] = ICONS[name]
+  const px = size ?? (name === 'sun' || name === 'moon' || name === 'console' ? 18 : box)
+  return <svg className="ic" width={px} height={px} viewBox={`0 0 ${box} ${box}`} fill="none" aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<g class="on-light">${light}</g><g class="on-dark">${dark}</g>` }} />
 }
 
-/** File badge: the language in its usual colour, readable at 16px. */
-export function FileIcon({ path }: { path: string }) {
+export function fileIcon(path: string): IconName {
   const ext = /\.([^./\\]+)$/.exec(path)?.[1]?.toLowerCase() ?? ''
-  if (ext === 'cbp' || ext === 'workspace') return <span className="file-ic file-prj" aria-hidden="true"><Icon name="project" size={16} /></span>
-  const kind = /^(cpp|cc|cxx)$/.test(ext) ? ['cpp', 'C++'] : ext === 'c' ? ['c', 'C'] : /^(h|hpp|hh|hxx)$/.test(ext) ? ['h', 'H'] : ['txt', 'TXT']
-  return <span className={`file-ic file-${kind[0]}`} aria-hidden="true">{kind[1]}</span>
+  if (ext === 'cbp' || ext === 'workspace') return 'project'
+  return /^(cpp|cc|cxx)$/.test(ext) ? 'cpp' : ext === 'c' ? 'c' : /^(h|hpp|hh|hxx|inl)$/.test(ext) ? 'h' : 'text'
 }
+export const FileIcon = ({ path }: { path: string }) => <Icon name={fileIcon(path)} />
 
 export function Logo({ size = 24 }: { size?: number }) {
   return (

@@ -48,7 +48,8 @@ export function App() {
   const sideOpen = useApp((s) => s.sideOpen)
   const bottomOpen = useApp((s) => s.bottomOpen)
   const debug = useApp((s) => s.debug !== 'off')
-  const [side, grabSide] = useSize('side', 260, 180, () => innerWidth * 0.4)
+  const launcher = useApp((s) => s.dialog?.kind === 'start')
+  const [side, grabSide] = useSize('side', 280, 220, () => innerWidth * 0.4)
   const [bottom, grabBottom] = useSize('bottom', 240, 110, () => innerHeight * 0.65)
   const [right, grabRight] = useSize('right', 320, 220, () => innerWidth * 0.45)
   useEffect(() => { void a.start() }, [])
@@ -63,7 +64,7 @@ export function App() {
         <div className="middle">
           <div className="stage">
             <Tabs />
-            <div className="editor-wrap"><EditorPane />{ready && !any && <Start />}</div>
+            <div className="editor-wrap"><EditorPane />{ready && !any && !launcher && <Start />}</div>
           </div>
           {bottomOpen && any && <><div className="grip y" {...grabBottom('y', -1)} /><div style={{ height: bottom }} className="pane"><Bottom /></div></>}
         </div>

@@ -32,14 +32,14 @@ function Lessons() {
         return (
           <section key={i} className="chapter">
             <button className="chapter-head" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)} data-chapter={i}>
-              <span className="chapter-n">{i + 1}</span><strong>{c[pl]}</strong><small>{ready}/{list.length}</small><Icon name={open === i ? 'down' : 'chevron'} size={16} />
+              <span className="chapter-n">{i + 1}</span><strong>{c[pl]}</strong><small>{ready}/{list.length}</small><Icon name={open === i ? 'down' : 'chevron'} />
             </button>
             {open === i && <div className="path">
               {list.map((l) => {
                 const ok = done.includes(l.id)
                 return (
                   <button key={l.id} className={`step${ok ? ' done' : ''}${l === next ? ' now' : ''}`} onClick={() => void a.openLesson(l.id)} data-lesson={l.id}>
-                    <span className={`lesson-mark${ok ? ' done' : ''}`}>{ok && <Icon name="check" size={13} />}</span><span>{l.title[pl]}</span>
+                    <span className={`lesson-mark${ok ? ' done' : ''}`}>{ok && <Icon name="success" size={20} />}</span><span>{l.title[pl]}</span>
                   </button>
                 )
               })}
@@ -71,17 +71,17 @@ function LessonView({ id }: { id: string }) {
   }
   return (
     <div className="learn">
-      <button className="learn-back" onClick={() => set({ lesson: null })}><Icon name="chevron" size={15} />{t('learnAll')}</button>
+      <button className="learn-back" onClick={() => set({ lesson: null })}><Icon name="back" />{t('learnAll')}</button>
       <small>{CHAPTERS[l.chapter][pl]} · {t('lessonN', n + 1, LESSONS.length)}</small>
       <h2 ref={top}>{l.title[pl]}</h2>
       <p>{l.intro[pl]}</p>
-      <button className="btn" onClick={() => void a.openLesson(id).then((ok) => ok && run('run.buildRun'))} disabled={busy} data-learn="run"><Icon name="play" size={16} />{t('run.buildRun')}<kbd>{keyLabel('run.buildRun')}</kbd></button>
+      <button className="btn" onClick={() => void a.openLesson(id).then((ok) => ok && run('run.buildRun'))} disabled={busy} data-learn="run"><Icon name="play" />{t('run.buildRun')}<kbd>{keyLabel('run.buildRun')}</kbd></button>
       <div className="learn-task">
         <h3>{t('lessonTask')}</h3>
         <p>{l.task[pl]}</p>
-        <button className="btn primary" onClick={() => void check()} disabled={busy} data-learn="check"><Icon name="check" size={16} />{t('lessonCheck')}</button>
+        <button className="btn primary" onClick={() => void check()} disabled={busy} data-learn="check">{t('lessonCheck')}</button>
         <div role="status">
-          {done ? <p className="learn-ok"><Icon name="check" size={16} />{t('lessonDone')}{all && ` ${t('lessonAllDone')}`}</p> : checked && failed && <p className="learn-no">{t('lessonNot')}</p>}
+          {done ? <p className="learn-ok"><Icon name="check" />{t('lessonDone')}{all && ` ${t('lessonAllDone')}`}</p> : checked && failed && <p className="learn-no">{t('lessonNot')}</p>}
         </div>
         {done && next && <button className="btn primary" onClick={() => void a.openLesson(next.id)} data-learn="next">{t('lessonNext')}</button>}
       </div>

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { IconName } from './ui/Icon'
 import {
   DEFAULT_SETTINGS,
   type Breakpoint, type BuildResult, type Diagnostic, type Encoding, type Frame, type LogLine, type Project, type Session, type Settings,
@@ -12,6 +13,13 @@ export interface Doc {
   mtime: number
   dirty: boolean
   readOnly: boolean
+  /** Has no name chosen by the user yet. */
+  draft?: boolean
+}
+/** Where a file goes: a path, and the project it joins. */
+export interface SaveTarget {
+  path: string
+  project: string | null
 }
 export interface Ask {
   title: string
@@ -28,10 +36,23 @@ export interface Sym {
   children: Sym[]
 }
 export type BottomTab = 'console' | 'problems' | 'log' | 'tests'
-export type SideTab = 'files' | 'symbols' | 'search' | 'learn'
+export type SideTab = 'files' | 'symbols' | 'search' | 'learn' | 'exam'
 export type Dialog =
   | { kind: 'new'; tab?: 'program' | 'project' | 'file' | 'class'; template?: string }
-  | { kind: 'settings'; tab?: 'look' | 'editor' | 'compiler' | 'run' } | { kind: 'options'; file: string } | { kind: 'palette' } | { kind: 'about' } | { kind: 'shortcuts' }
+  | { kind: 'settings'; tab?: 'look' | 'editor' | 'compiler' | 'run' } | { kind: 'options'; file: string } | { kind: 'palette'; mode?: 'files' | 'symbols' } | { kind: 'start' } | { kind: 'save'; from: string; why?: 'run' | 'copy'; done: (r: SaveTarget | null) => void } | { kind: 'exam' } | { kind: 'examResult'; result: ExamResult } | { kind: 'about' } | { kind: 'shortcuts' }
+
+/** Points for the parts of one exam task; a note says why there may be none. */
+export interface TaskScore {
+  id: string
+  points: number[]
+  got: string[]
+  problem: 'build' | 'crash' | 'timeout' | 'nofile' | null
+}
+export interface ExamResult {
+  tasks: TaskScore[]
+  minutes: number
+  timeUp: boolean
+}
 
 export interface App {
   ready: boolean
@@ -83,6 +104,16 @@ export interface App {
   lesson: string | null
   /** Step of the introduction, or null when it is not shown. */
   tour: number | null
+  /** What was open last time, until something is opened now. */
+  previous: Session | null
+  /** Name of the file that has just been saved, shown for a moment. */
+  saved: string | null
+  /** Position in the list of visited places, and its length. */
+  trail: [number, number]
+  /** Task shown in the exam panel; null shows the list. */
+  examTask: string | null
+  examScore: TaskScore | null
+  checking: boolean
 }
 export interface ContextItem {
   label?: string
@@ -91,6 +122,8 @@ export interface ContextItem {
   key?: string
   disabled?: boolean
   danger?: boolean
+  checked?: boolean
+  icon?: IconName
   separator?: boolean
 }
 
@@ -99,7 +132,7 @@ export const useApp = create<App>(() => ({
   recent: [], closed: [], side: 'files', sideOpen: true, bottom: 'console', bottomOpen: true, dialog: null, ask: null, toast: null, context: null,
   building: false, running: false, log: [], buildDiags: [], liveDiags: {}, lastBuild: null, cursor: { line: 1, col: 1 }, symbols: [], lsp: 'off',
   debug: 'off', frames: [], frame: 0, stops: 0, crash: null, watches: [], breakpoints: {}, bookmarks: {},
-  testsOwner: null, tests: [], results: [], testing: false, lesson: null, tour: null
+  testsOwner: null, tests: [], results: [], testing: false, lesson: null, tour: null, previous: null, saved: null, trail: [-1, 0], examTask: null, examScore: null, checking: false
 }))
 export const get = useApp.getState
 export const set = useApp.setState
@@ -126,8 +159,11 @@ export const targetOf = (p: Project, target = get().target) => {
 }
 
 export function sessionOf(s: App): Session {
+  // Looking at the start window and closing the program must not forget yesterday's files.
+  const open = s.previous && !s.docs.length && !s.projects.length ? s.previous
+    : { files: s.docs.map((d) => d.path), active: s.active, projects: s.projects.map((p) => p.file), activeProject: s.activeProject }
   return {
-    files: s.docs.map((d) => d.path), active: s.active, projects: s.projects.map((p) => p.file), activeProject: s.activeProject,
+    files: open.files, active: open.active, projects: open.projects, activeProject: open.activeProject,
     target: s.target, recent: s.recent, breakpoints: s.breakpoints, bookmarks: s.bookmarks, watches: s.watches
   }
 }

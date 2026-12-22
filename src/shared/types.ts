@@ -14,6 +14,12 @@ export interface Settings {
   suggestions: boolean
   liveErrors: boolean
   examMode: boolean
+  /** What the program shows when it starts: the start window, or the files from last time. */
+  startScreen: 'ask' | 'last'
+  /** A mock exam in progress. It goes on when the program is closed, like a real clock. */
+  exam: ExamRun | null
+  /** Best result in each exam task: points for its parts. */
+  examBest: Record<string, number[]>
   cppStandard: string
   cStandard: string
   warnings: 'off' | 'normal' | 'strict'
@@ -36,6 +42,15 @@ export interface Settings {
   workFolder: string
   /** Finished lessons of the course. */
   lessonsDone: string[]
+}
+
+export interface ExamRun {
+  tasks: string[]
+  /** Date.now() at the start. */
+  start: number
+  minutes: number
+  /** Whether hints were already off before the exam. */
+  hintsOff: boolean
 }
 
 export interface Unit {
@@ -232,13 +247,20 @@ export interface Api {
   writeFile(path: string, text: string, encoding: Encoding, eol: string): number
   mtime(path: string): number | null
   createFile(path: string, text: string): void
-  newProgram(lang: 'c' | 'cpp', text: string): string
+  /** A new file without a name yet. It is kept in the program's own folder until it is saved, so nothing is lost in a crash. */
+  newDraft(name: string, ext: string, text: string): string
+  dropDraft(path: string): void
+  /** Drafts left behind by a crash. */
+  drafts(): string[]
   rename(from: string, to: string): void
   trash(path: string): void
   listDir(path: string): DirEntry[]
   reveal(path: string): void
   openDialog(kind: 'open' | 'folder' | 'compiler' | 'addFiles', dir?: string): string[]
   saveDialog(suggested: string): string | null
+  saveWorkspace(file: string, title: string, projects: string[], active: string | null): void
+  print(title: string, text: string): void
+  fullScreen(): void
   openLink(url: string): void
   clipboardText(): string
 
@@ -299,6 +321,8 @@ export interface MenuItem {
   label?: string
   key?: string
   role?: string
+  /** A submenu. */
+  items?: MenuItem[]
   enabled?: boolean
   checked?: boolean
   separator?: boolean
@@ -333,6 +357,9 @@ export const DEFAULT_SETTINGS: Settings = {
   suggestions: true,
   liveErrors: true,
   examMode: false,
+  startScreen: 'ask',
+  exam: null,
+  examBest: {},
   optimize: false,
   defines: '',
   extraFlags: '',

@@ -7,6 +7,7 @@ test('new program runs and reads the keyboard', async ({ ide }) => {
   await ide.page.click('[data-example=input]')
   await expect.poll(ide.text).toContain('Podaj wiek')
   await ide.page.click('[data-cmd="run.buildRun"]')
+  await ide.saveAs()
   await expect.poll(ide.console, { timeout: 30000 }).toContain('Podaj imię:')
   await ide.page.keyboard.type('Żaneta\r')
   await expect.poll(ide.console).toContain('Podaj wiek:')
@@ -78,6 +79,7 @@ test('data files are read from the program folder', async ({ ide }) => {
   await ide.page.click('[data-example=file]')
   await expect.poll(ide.text).toContain('dane.txt')
   await ide.page.keyboard.press('F9')
+  await ide.saveAs()
   await ide.finished()
   expect(ide.read('wyniki.txt').replace(/\r/g, '')).toBe('Liczb: 4\nParzystych: 2\n')
   // With the data file in front, Run still runs the program next to it.
@@ -172,7 +174,7 @@ test('settings, language and every dialog work', async ({ ide }) => {
     await expect(ide.page.getByRole('dialog')).toHaveCount(0)
   }
   await ide.page.keyboard.press('F1')
-  await ide.page.keyboard.type('exam')
+  await ide.page.keyboard.type('no hints')
   await ide.page.keyboard.press('Enter')
   await expect.poll(() => ide.state((s) => s.settings.examMode)).toBe(true)
   await expect(ide.page.locator('.status .exam')).toBeVisible()
@@ -185,6 +187,7 @@ test('settings, files and course progress of the old "Blocks" version are taken 
   ide.write('old profile/session.json', JSON.stringify({ files: [f], active: f }))
   await ide.start(null, [], { CEPLUS_OLD_DATA: old })
   expect(await ide.state((s) => [s.settings.theme, s.settings.workFolder, s.settings.lessonsDone.join()])).toEqual(['light', ide.work, 'hello'])
+  await ide.page.click('[data-start=continue]')
   await expect.poll(() => ide.state((s) => s.active)).toBe(f)
   await expect(ide.page).toHaveTitle('stary.cpp · CePlus')
   expect(fs.existsSync(path.join(old, 'settings.json'))).toBe(true)

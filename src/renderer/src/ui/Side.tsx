@@ -5,22 +5,24 @@ import * as ed from '../editor'
 import { useT } from '../i18n'
 import { ask, set, useApp, type ContextItem, type SideTab, type Sym } from '../store'
 import { isCode, isHeader, isSource, type DirEntry, type Project, type SearchHit, type SearchQuery } from '../../../shared/types'
+import { Exam } from './Exam'
 import { Learn } from './Learn'
 import { FileIcon, Icon, type IconName } from './Icon'
 
-const TABS: [SideTab, IconName][] = [['files', 'files'], ['symbols', 'symbols'], ['search', 'search'], ['learn', 'learn']]
+const TABS: [SideTab, IconName][] = [['files', 'files'], ['symbols', 'symbols'], ['search', 'find'], ['learn', 'learn'], ['exam', 'exam']]
 
 export function Side() {
   const t = useT()
   const side = useApp((s) => s.side)
+  const inExam = useApp((s) => !!s.settings.exam)
   return (
     <aside className="side">
       <div className="side-tabs" role="tablist">
         {TABS.map(([id, icon]) => (
-          <button key={id} role="tab" aria-selected={side === id} onClick={() => set({ side: id })} data-side={id} title={t(id)} aria-label={t(id)}><Icon name={icon} size={18} /><span>{t(id)}</span></button>
+          <button key={id} role="tab" aria-selected={side === id} disabled={id === 'learn' && inExam} onClick={() => set({ side: id })} data-side={id} title={t(id)} aria-label={t(id)}><Icon name={icon} /><span>{t(id)}</span></button>
         ))}
       </div>
-      <div className="side-body">{side === 'files' ? <Files /> : side === 'symbols' ? <Symbols /> : side === 'search' ? <Search /> : <Learn />}</div>
+      <div className="side-body">{side === 'files' ? <Files /> : side === 'symbols' ? <Symbols /> : side === 'search' ? <Search /> : side === 'learn' && !inExam ? <Learn /> : <Exam />}</div>
     </aside>
   )
 }
@@ -62,8 +64,8 @@ function ProjectNode({ p }: { p: Project }) {
   return (
     <div className="project">
       <div className={`row head${current ? ' current' : ''}`} onContextMenu={(e) => menu(e, items)}>
-        <button className="grow" aria-expanded={open} onClick={() => setOpen(!open)}><span className={`twist${open ? ' open' : ''}`}><Icon name="chevron" size={14} /></span><Icon name="project" size={17} /><span>{p.title}</span></button>
-        <button className="mini" aria-label={t('more')} title={t('more')} onClick={(e) => menu(e, items)}><Icon name="more" size={16} /></button>
+        <button className="grow" aria-expanded={open} onClick={() => setOpen(!open)}><span className={`twist${open ? ' open' : ''}`}><Icon name="chevron" /></span><Icon name="project" /><span>{p.title}</span></button>
+        <button className="mini" aria-label={t('more')} title={t('more')} onClick={(e) => menu(e, items)}><Icon name="more" /></button>
       </div>
       {open && groups.map(([label, units]) => units.length > 0 && (
         <div key={label} role="group" aria-label={label}>
@@ -100,7 +102,7 @@ function Folder({ path, depth }: { path: string; depth: number }) {
         <div key={e.path}>
           <button className="row file" style={{ paddingLeft: 14 + depth * 14 }} aria-expanded={open.has(e.path)}
             onClick={() => setOpen((o) => { const n = new Set(o); if (!n.delete(e.path)) n.add(e.path); return n })}>
-            <span className={`twist${open.has(e.path) ? ' open' : ''}`}><Icon name="chevron" size={13} /></span><Icon name="folder" size={16} /><span>{e.name}</span>
+            <span className={`twist${open.has(e.path) ? ' open' : ''}`}><Icon name="chevron" /></span><Icon name="folder" /><span>{e.name}</span>
           </button>
           {open.has(e.path) && <Folder path={e.path} depth={depth + 1} />}
         </div>
@@ -115,7 +117,7 @@ function Folder({ path, depth }: { path: string; depth: number }) {
   )
 }
 
-const SYM: Record<number, [string, string]> = { 5: ['type', 'K'], 23: ['type', 'S'], 10: ['type', 'E'], 11: ['type', 'I'], 6: ['func', 'ƒ'], 9: ['func', 'ƒ'], 12: ['func', 'ƒ'], 8: ['var', 'p'], 13: ['var', 'x'], 14: ['var', 'c'], 22: ['var', 'e'], 3: ['ns', 'N'] }
+const SYM: Record<number, IconName> = { 5: 'class', 23: 'type', 10: 'enum', 11: 'interface', 6: 'method', 9: 'method', 12: 'function', 8: 'field', 13: 'variable', 14: 'constant', 22: 'constant', 3: 'namespace' }
 function Symbols() {
   const t = useT()
   const list = useApp((s) => s.symbols)
@@ -132,8 +134,7 @@ function Symbols() {
   return (
     <div className="symbols">
       {flat.map((x, i) => {
-        const [cls, ch] = SYM[x.s.kind] ?? ['var', '·']
-        return <button key={i} className={`row file${x === here ? ' active' : ''}`} style={{ paddingLeft: 12 + x.d * 14 }} onClick={() => ed.goTo(x.s.line)}><span className={`sym sym-${cls}`}>{ch}</span><span>{x.s.name}</span><small>{x.s.detail}</small></button>
+        return <button key={i} className={`row file${x === here ? ' active' : ''}`} style={{ paddingLeft: 12 + x.d * 14 }} onClick={() => ed.goTo(x.s.line)}><Icon name={SYM[x.s.kind] ?? 'variable'} /><span>{x.s.name}</span><small>{x.s.detail}</small></button>
       })}
     </div>
   )

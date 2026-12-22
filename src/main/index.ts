@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { type Api, type Breakpoint, type Events, type Project, type TestCase } from '../shared/types'
+import { type Api, type Breakpoint, type Events, type MenuItem, type Project, type TestCase } from '../shared/types'
 import { build, cancelBuild, compileCommand, type Context } from './build'
 import * as cbp from './cbp'
 import { DapDebugger } from './debug/dap'
@@ -60,6 +60,9 @@ const relative = (file: string, p: string) => {
   return rel.replace(/\\/g, '/')
 }
 
+const draftDir = () => path.join(app.getPath('userData'), 'drafts')
+const isDraft = (p: string) => path.dirname(path.resolve(p)) === draftDir()
+
 type Async<T> = { [K in keyof T]: T[K] extends (...a: infer A) => infer R ? (...a: A) => R | Promise<R> : never }
 
 const api: Async<Api> = {
@@ -92,15 +95,22 @@ const api: Async<Api> = {
     // "wx" refuses to overwrite a file that already exists.
     await fs.writeFile(p, text, { flag: 'wx' })
   },
-  async newProgram(lang, text) {
-    const dir = getSettings().workFolder
-    await fs.mkdir(dir, { recursive: true })
-    const taken = new Set((await fs.readdir(dir)).map((n) => n.replace(/\.[^.]*$/, '').toLowerCase()))
+  async newDraft(name, ext, text) {
+    await fs.mkdir(draftDir(), { recursive: true })
+    const taken = new Set((await fs.readdir(draftDir())).map((n) => n.replace(/\.[^.]*$/, '')))
     let n = 1
-    while (taken.has(`program${n}`)) n++
-    const file = path.join(dir, `program${n}.${lang}`)
+    while (taken.has(`${name} ${n}`)) n++
+    const file = path.join(draftDir(), `${name} ${n}.${ext}`)
     await fs.writeFile(file, text, { flag: 'wx' })
     return file
+  },
+  async dropDraft(p) {
+    if (!isDraft(p)) return
+    await fs.rm(p, { force: true })
+    await fs.rm(runner.testsFile(p), { force: true })
+  },
+  async drafts() {
+    return (await fs.readdir(draftDir()).catch(() => [] as string[])).filter((n) => OPENABLE.test(n)).sort().map((n) => path.join(draftDir(), n))
   },
   async rename(from, to) {
     // On Windows and macOS a change of letter case refers to the same file and must be allowed.
@@ -128,6 +138,23 @@ const api: Async<Api> = {
     })
     return r.canceled || !r.filePath ? null : r.filePath
   },
+  async saveWorkspace(file, title, projects, active) {
+    await files.writeFile(file, cbp.newWorkspaceXml(title, file, projects, active), 'utf-8', '\n')
+  },
+  async print(title, text) {
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    const html = `<!doctype html><meta charset="utf-8"><title>${esc(title)}</title><style>@page{margin:14mm}h1{font:600 12pt sans-serif;margin:0 0 4mm}ol{margin:0;padding-left:12mm;font:9.5pt/1.45 Menlo,Consolas,'DejaVu Sans Mono',monospace}li{white-space:pre-wrap;overflow-wrap:anywhere}li::marker{color:#888}</style><h1>${esc(title)}</h1><ol>${text.split(/\r?\n/).map((l) => `<li>${esc(l)}</li>`).join('')}</ol>`
+    const w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, javascript: false } })
+    try {
+      await w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html))
+      // The tests look at the page itself instead of a printer.
+      if (process.env.CEPLUS_PRINT_TO) return void (await fs.writeFile(process.env.CEPLUS_PRINT_TO, await w.webContents.printToPDF({})))
+      await new Promise<void>((done, fail) => w.webContents.print({}, (ok, why) => (ok || /cancel/i.test(why) ? done() : fail(new Error(why)))))
+    } finally {
+      w.destroy()
+    }
+  },
+  fullScreen: () => win?.setFullScreen(!win.isFullScreen()),
   clipboardText: async () => clipboard.readText(),
   openLink(url) {
     if (/^https:\/\//.test(url)) void shell.openExternal(url)
@@ -243,21 +270,16 @@ const api: Async<Api> = {
 
   setMenu(menu) {
     if (!mac) return
-    const template: MenuItemConstructorOptions[] = [
-      { role: 'appMenu' },
-      ...menu.map((m) => ({
-        label: m.label,
-        submenu: m.items.map((i): MenuItemConstructorOptions =>
-          i.separator ? { type: 'separator' }
-          : i.role ? { role: i.role as MenuItemConstructorOptions['role'], label: i.label }
-          : {
-              label: i.label, enabled: i.enabled !== false, accelerator: i.key, registerAccelerator: false,
-              ...(i.checked !== undefined ? { type: 'checkbox' as const, checked: i.checked } : {}),
-              click: () => emit('command', i.id!)
-            }
-        )
-      }))
-    ]
+    const menuItem = (i: MenuItem): MenuItemConstructorOptions =>
+      i.separator ? { type: 'separator' }
+      : i.role ? { role: i.role as MenuItemConstructorOptions['role'], label: i.label }
+      : i.items ? { label: i.label, enabled: i.items.length > 0, submenu: i.items.map(menuItem) }
+      : {
+          label: i.label, enabled: i.enabled !== false, accelerator: i.key, registerAccelerator: false,
+          ...(i.checked !== undefined ? { type: 'checkbox' as const, checked: i.checked } : {}),
+          click: () => emit('command', i.id!)
+        }
+    const template: MenuItemConstructorOptions[] = [{ role: 'appMenu' }, ...menu.map((m) => ({ label: m.label, submenu: m.items.map(menuItem) }))]
     Menu.setApplicationMenu(Menu.buildFromTemplate(template))
   },
   setTitleBar(bg, fg) {

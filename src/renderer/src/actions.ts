@@ -1,20 +1,24 @@
 import { COURSE, LESSONS, lessonText, type Lesson } from '../../shared/lessons'
+import { EXAM, EXAM_DIR, examText, readAnswers, score, type ExamTask } from '../../shared/exam'
 import { explainExit } from '../../shared/explain'
 import { searchRegex } from '../../shared/search'
 import { TEMPLATES } from '../../shared/templates'
-import { isCode, isHeader, isSource, type BuildMode, type BuildRequest, type BuildResult, type Project, type SearchHit, type SearchQuery, type Settings } from '../../shared/types'
+import { isCode, isHeader, isSource, type Encoding, type BuildMode, type BuildRequest, type BuildResult, type Project, type SearchHit, type SearchQuery, type Session, type Settings } from '../../shared/types'
 import { api, basename, dirname, isWin, joinPath, on, samePath, validName } from './api'
 import * as con from './console'
 import * as ed from './editor'
 import { t } from './i18n'
 import { formatDocument, fromUri, refreshSymbols, sendCommands, startLsp } from './lsp'
-import { ask, docOf, get, projectOf, sessionOf, set, targetOf, toast, useApp, type BottomTab } from './store'
+import { ask, docOf, get, projectOf, sessionOf, set, targetOf, toast, useApp, type BottomTab, type SaveTarget, type TaskScore } from './store'
 
 const fail = (e: unknown) => toast(e instanceof Error ? e.message : String(e), 'error')
 
 /* ---- opening and saving ---- */
 
 const remember = (p: string) => set((s) => ({ recent: [p, ...s.recent.filter((x) => !samePath(x, p))].slice(0, 20) }))
+
+/** Files that have no name yet. They live in the program's own folder. */
+const drafts = new Set<string>()
 
 const LIBRARY = /[\\/](include[\\/]c\+\+|MacOSX[^\\/]*\.sdk|lib[\\/]gcc|mingw(32|64)?[\\/]include|usr[\\/]include)[\\/]/i
 
@@ -29,15 +33,15 @@ export async function openPath(path: string, quiet = false): Promise<boolean> {
   try {
     const f = await api.readFile(path)
     // The file may have been opened while it was being read.
-    if (docOf(path)) return true
+    if (docOf(path)) { activate(path); return true }
     // Text loaded earlier for navigation, without a tab, may be out of date.
     if (ed.modelOf(path) && ed.modelOf(path)!.getValue().replace(/\r\n/g, '\n') !== f.text.replace(/\r\n/g, '\n')) ed.closeModel(path)
     const m = ed.openModel(path, f.text)
     const readOnly = LIBRARY.test(path)
-    set((s) => ({ docs: [...s.docs, { path, encoding: f.encoding, eol: f.eol, mtime: f.mtime, dirty: false, readOnly }] }))
+    set((s) => ({ docs: [...s.docs, { path, encoding: f.encoding, eol: f.eol, mtime: f.mtime, dirty: false, readOnly, draft: drafts.has(path) }] }))
     ed.markSaved(path, m.getAlternativeVersionId())
     activate(path)
-    if (!quiet && !readOnly) remember(path)
+    if (!quiet && !readOnly && !drafts.has(path)) remember(path)
     if (f.encoding === 'windows-1250') toast(t('converted'), 'info', { label: t('convert'), run: () => void convertToUtf8(path) })
     return true
   } catch (e) {
@@ -58,7 +62,7 @@ export function activate(path: string | null) {
   ed.showModel(path)
   const p = projectOf(path)
   if (p && p.file !== get().activeProject) set({ activeProject: p.file })
-  if (path && !p && isCode(path) && !LIBRARY.test(path)) set({ folder: dirname(path) })
+  if (path && !p && isCode(path) && !LIBRARY.test(path) && !drafts.has(path)) set({ folder: dirname(path) })
   void refreshSymbols()
   void loadTests()
 }
@@ -81,10 +85,19 @@ ed.monaco.editor.registerEditorOpener({
 const saving = new Map<string, Promise<boolean>>()
 export function save(path = get().active, auto = false): Promise<boolean> {
   if (!path) return Promise.resolve(true)
+  if (!auto && docOf(path)?.draft) return nameDraft(path).then((p) => p !== null)
   // Saves of one file run one after another, so an older text can never overwrite a newer one.
   const run = (saving.get(path) ?? Promise.resolve(true)).then(() => write(path, auto))
   saving.set(path, run)
+  if (!auto) void run.then((ok) => ok && justSaved(path))
   return run
+}
+let savedTimer = 0
+/** With automatic saving Ctrl+S has nothing left to do, but it should still answer. */
+function justSaved(path: string) {
+  set({ saved: basename(path) })
+  clearTimeout(savedTimer)
+  savedTimer = window.setTimeout(() => set({ saved: null }), 2500)
 }
 async function write(path: string, auto: boolean): Promise<boolean> {
   const d = docOf(path)
@@ -96,7 +109,8 @@ async function write(path: string, auto: boolean): Promise<boolean> {
   try {
     const mtime = await api.writeFile(path, m.getValue(), d.encoding, d.eol)
     set((s) => ({ docs: s.docs.map((x) => (x.path === path ? { ...x, mtime } : x)) }))
-    ed.markSaved(path, version)
+    // A file without a name stays marked as unsaved, although its text is safe.
+    if (!d.draft) ed.markSaved(path, version)
     return true
   } catch (e) {
     toast(t('saveFailed', basename(path), (e as Error).message), 'error')
@@ -104,23 +118,94 @@ async function write(path: string, auto: boolean): Promise<boolean> {
   }
 }
 export async function saveAll(auto = false): Promise<boolean> {
-  const r = await Promise.all(get().docs.filter((d) => d.dirty).map((d) => save(d.path, auto)))
+  const dirty = get().docs.filter((d) => d.dirty)
+  const r = await Promise.all(dirty.filter((d) => auto || !d.draft).map((d) => save(d.path, auto)))
+  // Names are asked for one at a time.
+  if (!auto) for (const d of dirty.filter((x) => x.draft)) if (!(await save(d.path))) return false
   return r.every(Boolean)
 }
 export async function saveAs() {
   const from = get().active
   if (!from) return
-  const to = await api.saveDialog(from)
+  if (docOf(from)?.draft) return void nameDraft(from)
+  const to = (await askWhere(from, 'copy'))?.path
   if (!to) return
   if (samePath(to, from)) return void save(from)
   const d = docOf(from)!
   try {
+    await newFile(to)
     await api.writeFile(to, ed.modelOf(from)!.getValue(), d.encoding, d.eol)
   } catch (e) {
     return void toast(t('saveFailed', basename(to), (e as Error).message), 'error')
   }
-  if (docOf(to)) drop(to)
+  const open = get().docs.find((x) => samePath(x.path, to))
+  if (open) drop(open.path)
   await openPath(to)
+  justSaved(to)
+  set((s) => ({ folderTick: s.folderTick + 1 }))
+}
+
+const askWhere = (from: string, why?: 'run' | 'copy') => new Promise<SaveTarget | null>((done) => set({ dialog: { kind: 'save', from, why, done } }))
+/** Creates the file and its folder when they are not there yet. */
+const newFile = async (p: string) => { if ((await api.mtime(p)) === null) await api.createFile(p, '') }
+
+/** Moves breakpoints and bookmarks to a new path. */
+function moveMarks(from: string, to: string) {
+  set((s) => {
+    const breakpoints = { ...s.breakpoints }
+    const bookmarks = { ...s.bookmarks }
+    if (breakpoints[from]) breakpoints[to] = breakpoints[from]
+    if (bookmarks[from]) bookmarks[to] = bookmarks[from]
+    delete breakpoints[from]
+    delete bookmarks[from]
+    return { breakpoints, bookmarks }
+  })
+}
+
+/** Asks for a name and a folder, then turns the draft into an ordinary file in the same tab. */
+async function nameDraft(from: string, why?: 'run'): Promise<string | null> {
+  const r = await askWhere(from, why)
+  const d = docOf(from)
+  const m = ed.modelOf(from)
+  if (!r || !d || !m) return null
+  const to = r.path
+  let mtime = 0
+  try {
+    await newFile(to)
+    mtime = await api.writeFile(to, m.getValue(), d.encoding, d.eol)
+  } catch (e) {
+    toast(t('saveFailed', basename(to), (e as Error).message), 'error')
+    return null
+  }
+  const open = get().docs.find((x) => samePath(x.path, to))
+  if (open) drop(open.path)
+  const { cursor, active, testsOwner, tests } = get()
+  moveMarks(from, to)
+  const next = ed.openModel(to, m.getValue())
+  set((s) => ({ docs: s.docs.map((x) => (x.path === from ? { ...x, path: to, mtime, dirty: false, draft: false } : x)), folderTick: s.folderTick + 1 }))
+  ed.markSaved(to, next.getAlternativeVersionId())
+  if (testsOwner === from && tests.length) await api.saveTests(to, tests).catch(fail)
+  if (r.project) putProject(await api.addUnits(r.project, [to]))
+  if (active === from) {
+    activate(to)
+    ed.goTo(cursor.line, cursor.col)
+  }
+  ed.closeModel(from)
+  drafts.delete(from)
+  void api.dropDraft(from)
+  remember(to)
+  justSaved(to)
+  return to
+}
+/** The program about to be built needs a real file: its data files lie next to it. */
+async function named(): Promise<boolean> {
+  const sub = subjectOf()
+  return !sub || !docOf(sub.path)?.draft || (await nameDraft(sub.path, 'run')) !== null
+}
+/** Another encoding or line ending, from the status bar. */
+export async function changeFormat(path: string, patch: { encoding?: Encoding; eol?: string }) {
+  set((s) => ({ docs: s.docs.map((d) => (d.path === path ? { ...d, ...patch } : d)) }))
+  await save(path, true)
 }
 
 const autoTimers = new Map<string, number>()
@@ -143,13 +228,33 @@ function drop(path: string) {
   const i = s.docs.findIndex((d) => d.path === path)
   if (i < 0) return
   const docs = s.docs.filter((d) => d.path !== path)
-  set({ docs, closed: [path, ...s.closed.filter((x) => x !== path)].slice(0, 20) })
+  set({ docs, ...(drafts.has(path) ? {} : { closed: [path, ...s.closed.filter((x) => x !== path)].slice(0, 20) }) })
   if (s.active === path) activate(docs[Math.min(i, docs.length - 1)]?.path ?? null)
   ed.closeModel(path)
 }
 
-/** Asks about unsaved work. Returns false when the user cancels. */
-async function settle(paths: string[]): Promise<boolean> {
+/** Asks about unsaved work. Returns the paths, some perhaps newly named, or null when the user cancels. */
+async function settle(paths: string[]): Promise<string[] | null> {
+  if (!(await settleFiles(paths.filter((p) => !docOf(p)?.draft)))) return null
+  const out: string[] = []
+  for (const p of paths) {
+    const d = docOf(p)
+    if (!d?.draft || !d.dirty) {
+      out.push(p)
+      continue
+    }
+    if (get().active !== p) activate(p)
+    const r = await ask({
+      title: t('saveQ', basename(p)), note: t('saveNote'),
+      buttons: [{ id: 'cancel', label: t('cancel') }, { id: 'no', label: t('dontSave'), kind: 'danger' }, { id: 'yes', label: t('save'), kind: 'primary' }]
+    })
+    const now = r.id === 'yes' ? await nameDraft(p) : r.id === 'no' ? p : null
+    if (!now) return null
+    out.push(now)
+  }
+  return out
+}
+async function settleFiles(paths: string[]): Promise<boolean> {
   const dirty = paths.filter((p) => docOf(p)?.dirty)
   if (!dirty.length) return true
   if (get().settings.autoSave) return (await Promise.all(dirty.map((p) => save(p, true)))).every(Boolean)
@@ -161,7 +266,12 @@ async function settle(paths: string[]): Promise<boolean> {
   return r.id === 'no'
 }
 export async function closeDocs(paths: string[]) {
-  if (await settle(paths)) for (const p of paths) drop(p)
+  for (const p of (await settle(paths)) ?? []) forget(p)
+}
+/** Closes a tab; a draft nobody wanted to keep is gone with it. */
+function forget(path: string) {
+  drop(path)
+  if (drafts.delete(path)) void api.dropDraft(path)
 }
 
 let checking = false
@@ -199,13 +309,13 @@ export async function checkDisk() {
 export async function quickProgram(template = 'hello', lang?: 'c' | 'cpp') {
   const x = TEMPLATES.find((a) => a.id === template) ?? TEMPLATES[0]
   try {
-    const f = await api.newProgram(lang ?? x.lang, x.code(get().settings.lang))
+    const f = await api.newDraft(t('untitled'), lang ?? x.lang, x.code(get().settings.lang))
+    drafts.add(f)
     await openPath(f)
     const m = ed.modelOf(f)!
     // Put the cursor inside main, where the user will want to type.
     const line = m.getLinesContent().findIndex((l) => /^\{/.test(l)) + 2
     ed.goTo(Math.min(line || 1, m.getLineCount()), 5)
-    set((s) => ({ folderTick: s.folderTick + 1 }))
   } catch (e) {
     fail(e)
   }
@@ -305,6 +415,7 @@ export function setTarget(file: string, target: string) {
 }
 
 export async function renamePath(path: string) {
+  if (docOf(path)?.draft) return void nameDraft(path)
   const old = basename(path)
   const r = await ask({
     title: t('rename'), input: { value: old, check: (v) => (validName(v) ? null : t('badName')) },
@@ -324,15 +435,8 @@ export async function renamePath(path: string) {
     const u = p.units.find((x) => x.path === path)
     if (u) putProject(await api.renameUnit(p.file, u.name, u.name.replace(/[^/]*$/, name)))
   }
-  set((s) => {
-    const breakpoints = { ...s.breakpoints }
-    const bookmarks = { ...s.bookmarks }
-    if (breakpoints[path]) breakpoints[to] = breakpoints[path]
-    if (bookmarks[path]) bookmarks[to] = bookmarks[path]
-    delete breakpoints[path]
-    delete bookmarks[path]
-    return { breakpoints, bookmarks, recent: s.recent.filter((x) => x !== path), folderTick: s.folderTick + 1 }
-  })
+  moveMarks(path, to)
+  set((s) => ({ recent: s.recent.filter((x) => x !== path), folderTick: s.folderTick + 1 }))
   if (wasOpen) {
     drop(path)
     await openPath(to)
@@ -393,6 +497,8 @@ export function show(tab: BottomTab) {
 }
 
 export async function buildNow(mode: BuildMode = 'build', target?: string): Promise<BuildResult | null> {
+  if (get().building) return null
+  if (get().tools?.ok && get().debug === 'off' && !(await named())) return null
   const s = get()
   if (s.building) return null
   if (!s.tools?.ok) {
@@ -532,8 +638,10 @@ export async function debugStartOrContinue() {
   if (s.debug !== 'off' || s.building) return
   await startDebug()
 }
-async function startDebug(extra?: { file: string; line: number }) {
+async function startDebug(toCursor = false) {
+  if (get().tools?.ok && !(await named())) return
   const s = get()
+  const extra = toCursor && s.active ? { file: s.active, line: s.cursor.line } : null
   if (s.tools?.ok && !s.tools.debugger) return void toast(t('noDebugger'), 'error', s.tools.installHint ? undefined : { label: t('settings'), run: () => set({ dialog: { kind: 'settings' } }) })
   const sub = subjectOf(s)
   const p = s.projects.find((x) => x.file === sub?.path)
@@ -578,7 +686,7 @@ export async function debugDo(a: 'continue' | 'next' | 'stepIn' | 'stepOut' | 'p
 export async function runToCursor() {
   const s = get()
   if (!s.active) return
-  if (s.debug === 'off') return startDebug({ file: s.active, line: s.cursor.line })
+  if (s.debug === 'off') return startDebug(true)
   if (s.debug !== 'paused') return
   set({ debug: 'running', crash: null })
   await api.debugRunTo(s.active, s.cursor.line).catch(fail)
@@ -633,6 +741,8 @@ export function setTests(tests: ReturnType<typeof get>['tests'], results: Return
 }
 export async function runTests() {
   show('tests')
+  await loadTests()
+  if (get().tests.length && !(await named())) return
   await loadTests()
   if (!get().tests.length || get().testing) return
   const r = await buildNow()
@@ -769,8 +879,22 @@ export function applyTheme() {
   con.theme(dark)
 }
 
+async function restore(x: Session) {
+  for (const p of x.projects) await openProject(p, true)
+  for (const f of x.files) await openPath(f, true)
+  if (x.activeProject && get().projects.some((p) => p.file === x.activeProject)) set({ activeProject: x.activeProject })
+  if (x.active && docOf(x.active)) activate(x.active)
+}
+/** "Continue" in the start window. */
+export async function goOn() {
+  const x = get().previous
+  set({ dialog: null, previous: null })
+  if (x) await restore(x)
+}
+
 export async function start() {
-  const [settings, session] = await Promise.all([api.getSettings(), api.getSession()])
+  const [settings, session, left, given] = await Promise.all([api.getSettings(), api.getSession(), api.drafts(), api.startupFiles()])
+  for (const p of left) drafts.add(p)
   set({
     settings, recent: session.recent, target: session.target, breakpoints: session.breakpoints, bookmarks: session.bookmarks, watches: session.watches,
     folder: settings.workFolder
@@ -779,13 +903,14 @@ export async function start() {
   ed.applySettings()
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(); ed.applySettings() })
   const tools = api.getToolchain().then((x) => set({ tools: x }))
-  for (const p of session.projects) await openProject(p, true)
-  for (const f of session.files) await openPath(f, true)
-  if (session.activeProject && get().projects.some((p) => p.file === session.activeProject)) set({ activeProject: session.activeProject })
-  if (session.active && docOf(session.active)) activate(session.active)
-  set({ ready: true })
-  const first = !settings.tourDone && !session.files.length && !session.recent.length && !session.projects.length
-  // From the first moment: the tools below may take seconds to start.
+  const known = session.files.length + session.recent.length + session.projects.length > 0
+  // An exam in progress goes straight back to its files.
+  const askFirst = settings.startScreen === 'ask' && !settings.exam && !given.length
+  if (!askFirst) await restore(session)
+  // Text that was never given a name survives a crash.
+  for (const p of left) if (await openPath(p, true)) ed.markSaved(p, -1)
+  if (askFirst && session.files.length + session.projects.length > 0 && !left.length) set({ previous: session })
+  // Only now may the first change of the state be written over the old session.
   let timer = 0
   let last = JSON.stringify(sessionOf(get()))
   useApp.subscribe((s) => {
@@ -796,21 +921,43 @@ export async function start() {
       last = now
     }, 500)
   })
-  for (const f of await api.startupFiles()) await openPath(f)
-  // The very first start shows a ready program, not an empty window.
-  if (first && !get().docs.length) await quickProgram()
-  if (!settings.tourDone && get().docs.length) set({ tour: 0 })
+  for (const f of given) await openPath(f)
+  if (left.length) toast(t('recovered'))
+  const empty = !get().docs.length && !get().projects.length
+  if (askFirst && empty) set({ dialog: { kind: 'start' } })
+  // Without the start window, the very first start shows a ready program.
+  else if (!known && !settings.tourDone && empty) await quickProgram()
+  set({ ready: true })
+  if (!settings.tourDone) tourWhenFree()
+  if (settings.exam) set({ side: 'exam', sideOpen: true })
+  watchClock()
   await tools
   await startLsp()
 }
-on('openPath', (p) => void openPath(p))
+/** The introduction waits until the start window and the dialogs opened from it are closed. */
+function tourWhenFree() {
+  const free = () => !get().dialog && !get().ask
+  const go = () => { if (free() && get().tour === null) void startTour() }
+  if (free()) return go()
+  let wait = 0
+  const off = useApp.subscribe(() => {
+    clearTimeout(wait)
+    if (free()) wait = window.setTimeout(() => { if (free()) { off(); go() } }, 350)
+  })
+}
+on('openPath', (p) => {
+  if (get().dialog?.kind === 'start') set({ dialog: null })
+  void openPath(p)
+})
 on('closeRequested', () => void quit())
 let quitting = false
-async function quit() {
+export async function quit() {
   if (quitting) return
   quitting = true
   try {
-    if (!(await settle(get().docs.map((d) => d.path)))) return
+    const kept = await settle(get().docs.map((d) => d.path))
+    if (!kept) return
+    for (const p of kept) if (docOf(p)?.draft) forget(p)
     await api.setSession(sessionOf(get())).catch(() => null)
     await api.closeNow()
   } finally {
@@ -819,3 +966,196 @@ async function quit() {
 }
 window.addEventListener('focus', () => get().ready && void checkDisk())
 window.addEventListener('blur', () => get().settings.autoSave && void saveAll(true))
+
+/* ---- going back to earlier places, as with the browse tracker of Code::Blocks ---- */
+
+let trail: { path: string; line: number }[] = []
+let here = -1
+let spotTimer = 0
+let jumping = false
+const showTrail = () => set({ trail: [here, trail.length] })
+useApp.subscribe((s, p) => {
+  if (s.cursor === p.cursor && s.active === p.active) return
+  // Another file counts at once, a move inside one when it settles.
+  if (s.active !== p.active) return void queueMicrotask(spot)
+  clearTimeout(spotTimer)
+  spotTimer = window.setTimeout(spot, 150)
+})
+function spot() {
+  clearTimeout(spotTimer)
+  const { active, cursor } = get()
+  if (!active || jumping) return
+  const last = trail[here]
+  // Moving about in one place is not a visit to a new one.
+  if (last?.path === active && Math.abs(last.line - cursor.line) < 10) return void (last.line = cursor.line)
+  trail = [...trail.slice(0, here + 1), { path: active, line: cursor.line }].slice(-50)
+  here = trail.length - 1
+  showTrail()
+}
+export async function visit(step: 1 | -1) {
+  spot()
+  const x = trail[here + step]
+  if (!x) return
+  jumping = true
+  here += step
+  if (docOf(x.path) || (await openPath(x.path, true))) {
+    activate(x.path)
+    ed.goTo(x.line)
+  } else {
+    trail.splice(here, 1)
+    here = Math.min(here, trail.length - 1)
+  }
+  showTrail()
+  setTimeout(() => (jumping = false), 250)
+}
+
+export async function saveWorkspace() {
+  const { projects, activeProject } = get()
+  if (!projects.length) return
+  const to = await api.saveDialog(joinPath(dirname(projects[0].dir), `${projects[0].title}.workspace`))
+  if (!to) return
+  const file = /\.workspace$/i.test(to) ? to : `${to}.workspace`
+  await api.saveWorkspace(file, basename(file).replace(/\.workspace$/i, ''), projects.map((p) => p.file), activeProject).then(() => { remember(file); justSaved(file) }, fail)
+}
+export function printFile() {
+  const { active } = get()
+  const m = active && ed.modelOf(active)
+  if (m) void api.print(basename(active), m.getValue()).catch(fail)
+}
+/** Adds the selected expression, or the word at the cursor, to the watches. */
+export function watchSelection() {
+  const x = ed.selectedWord()
+  if (x && !get().watches.includes(x)) set((s) => ({ watches: [...s.watches, x] }))
+  if (x) toast(t('watchAdded', x))
+}
+
+/* ---- exam tasks ---- */
+
+export const examFile = (task: ExamTask) => {
+  const { lang, workFolder } = get().settings
+  const root = joinPath(workFolder, EXAM_DIR[lang === 'pl' ? 0 : 1], task.name[lang === 'pl' ? 0 : 1])
+  return { root, main: joinPath(root, `${task.name[lang === 'pl' ? 0 : 1]}.cpp`), result: joinPath(root, examText(task, lang).result) }
+}
+export async function openExamTask(id: string): Promise<boolean> {
+  const task = EXAM.find((x) => x.id === id)!
+  const { root, main } = examFile(task)
+  const text = examText(task, get().settings.lang)
+  try {
+    for (const f of [{ name: text.dataFile, text: text.data }, { name: text.sampleFile, text: text.sample }]) if ((await api.mtime(joinPath(root, f.name))) === null) await api.createFile(joinPath(root, f.name), f.text)
+    if ((await api.mtime(main)) === null) await api.createFile(main, text.start)
+  } catch (e) {
+    fail(e)
+    return false
+  }
+  if (!(await openPath(main, true))) return false
+  set((s) => ({ examTask: id, side: 'exam', sideOpen: true, examScore: s.examTask === id ? s.examScore : null }))
+  return true
+}
+async function judge(id: string): Promise<TaskScore> {
+  const task = EXAM.find((x) => x.id === id)!
+  const none = (problem: TaskScore['problem']): TaskScore => ({ id, points: task.parts.map(() => 0), got: task.parts.map(() => ''), problem })
+  if (!(await openExamTask(id))) return none('build')
+  const { root, result } = examFile(task)
+  const text = examText(task, get().settings.lang)
+  // The original data, in case it was changed by accident, and no answers from an earlier run.
+  await api.writeFile(joinPath(root, text.dataFile), text.data, 'utf-8', '\n')
+  await api.writeFile(result, '', 'utf-8', '\n')
+  const r = await buildNow()
+  if (!r?.ok || !r.exe) return none('build')
+  const run = await api.runTest(r.exe, r.args, r.cwd, '', '')
+  if (run.status === 'timeout') return none('timeout')
+  const got = readAnswers(await api.readFile(result).then((f) => f.text, () => ''), task.parts.length)
+  set((s) => ({ folderTick: s.folderTick + 1 }))
+  void checkDisk()
+  if (got.every((x) => !x)) return none(run.status === 'crash' ? 'crash' : 'nofile')
+  return { id, points: score(task, got), got, problem: null }
+}
+const keepBest = async (list: TaskScore[]) => {
+  const best = { ...get().settings.examBest }
+  const sum = (p?: number[]) => (p ?? [-1]).reduce((a, b) => a + b, 0)
+  for (const x of list) if (sum(x.points) > sum(best[x.id])) best[x.id] = x.points
+  set({ settings: await api.setSettings({ examBest: best }) })
+}
+export async function checkExamTask(id: string) {
+  if (get().checking || get().building) return
+  set({ checking: true, examScore: null })
+  try {
+    const examScore = await judge(id)
+    set({ examScore })
+    await keepBest([examScore])
+  } catch (e) {
+    fail(e)
+  } finally {
+    set({ checking: false })
+  }
+}
+export async function resetExamTask(id: string) {
+  const r = await ask({ title: t('lessonResetQ'), note: t('examResetNote'), buttons: [{ id: 'cancel', label: t('cancel') }, { id: 'yes', label: t('lessonReset'), kind: 'danger' }] })
+  if (r.id !== 'yes' || !(await openExamTask(id))) return
+  await rewrite(id)
+  set({ examScore: null })
+}
+async function rewrite(id: string) {
+  const task = EXAM.find((x) => x.id === id)!
+  const { main } = examFile(task)
+  if (docOf(main)) {
+    ed.replaceText(main, examText(task, get().settings.lang).start)
+    await save(main, true)
+  } else if ((await api.mtime(main)) !== null) await api.writeFile(main, examText(task, get().settings.lang).start, 'utf-8', '\n').catch(fail)
+}
+/** A mock exam starts with clean files; earlier solutions of these tasks are kept next to them. */
+export async function startExam(tasks: string[], minutes: number) {
+  if (get().debug !== 'off' || get().building || get().checking) return void toast(t('stopFirst'), 'error')
+  if (get().running) await stopRun()
+  for (const id of tasks) {
+    const task = EXAM.find((x) => x.id === id)!
+    const { main } = examFile(task)
+    const old = await api.readFile(main).catch(() => null)
+    if (old && old.text.replace(/\r\n/g, '\n') !== examText(task, get().settings.lang).start) {
+      let n = 1
+      while ((await api.mtime(main.replace(/\.cpp$/, `-${n}.cpp`))) !== null) n++
+      await api.createFile(main.replace(/\.cpp$/, `-${n}.cpp`), old.text)
+      await rewrite(id)
+    }
+  }
+  set({ dialog: null, examScore: null })
+  const hintsOff = get().settings.examMode
+  if (!(await openExamTask(tasks[0]))) return
+  await changeSettings({ examMode: true, exam: { tasks, start: Date.now(), minutes, hintsOff } })
+}
+export async function finishExam(timeUp = false) {
+  const x = get().settings.exam
+  if (!x || get().checking) return
+  if (!timeUp) {
+    const r = await ask({ title: t('examEndQ'), note: t('examEndNote'), buttons: [{ id: 'cancel', label: t('examGoOn') }, { id: 'yes', label: t('examEnd'), kind: 'primary' }] })
+    if (r.id !== 'yes' || !get().settings.exam || get().checking) return
+  }
+  // The question may still be open when the time runs out.
+  if (timeUp) get().ask?.done('cancel', '')
+  const minutes = Math.min(x.minutes, Math.max(1, Math.round((Date.now() - x.start) / 60000)))
+  set({ checking: true })
+  try {
+    if (get().debug !== 'off') {
+      stop()
+      for (let i = 0; i < 50 && get().debug !== 'off'; i++) await new Promise((r) => setTimeout(r, 100))
+    }
+    const list: TaskScore[] = []
+    for (const id of x.tasks) {
+      // A task that cannot be checked must not keep the exam from ending.
+      list.push(await judge(id).catch((e): TaskScore => (fail(e), { id, points: EXAM.find((y) => y.id === id)!.parts.map(() => 0), got: [], problem: 'build' })))
+    }
+    await keepBest(list)
+    await changeSettings({ exam: null, examMode: x.hintsOff })
+    set({ examTask: null, examScore: null, dialog: { kind: 'examResult', result: { tasks: list, minutes, timeUp } } })
+  } catch (e) {
+    fail(e)
+  } finally {
+    set({ checking: false })
+  }
+}
+function watchClock() {
+  setInterval(() => {
+    const x = get().settings.exam
+    if (x && !get().checking && !get().building && Date.now() > x.start + x.minutes * 60000) void finishExam(true)
+  }, 1000)
+}

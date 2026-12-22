@@ -31,9 +31,9 @@ function Row({ v, path, depth, onRemove }: { v: Variable; path: string; depth: n
   return (
     <>
       <div className={`var${changed ? ' changed' : ''}`} style={{ paddingLeft: 8 + depth * 14 }} title={v.type ? `${v.type} ${v.name} = ${v.value}` : v.value}>
-        {v.ref ? <button className={`twist${open ? ' open' : ''}`} aria-expanded={open} aria-label={v.name} onClick={toggle}><Icon name="chevron" size={13} /></button> : <span className="twist" />}
+        {v.ref ? <button className={`twist${open ? ' open' : ''}`} aria-expanded={open} aria-label={v.name} onClick={toggle}><Icon name="chevron" /></button> : <span className="twist" />}
         <span className="var-name">{v.name}</span><span className="var-value">{v.value}</span><span className="var-type">{v.type}</span>
-        {onRemove && <button className="mini" aria-label="×" onClick={onRemove}><Icon name="close" size={13} /></button>}
+        {onRemove && <button className="mini" aria-label="×" onClick={onRemove}><Icon name="close" /></button>}
       </div>
       {open && kids?.map((k, i) => <Row key={`${k.name}${i}`} v={k} path={`${path}/${k.name}`} depth={depth + 1} />)}
     </>
@@ -82,7 +82,7 @@ export function Debug() {
         <div key={`${b.f}${b.line}`} className="row bp">
           <i className={b.condition ? 'dot cond' : 'dot'} /><button className="grow" onClick={() => void a.goToFile(b.f, b.line)}>{basename(b.f)}:{b.line}{b.condition && <small> {b.condition}</small>}</button>
           <button className="link" onClick={() => void ed.editCondition(b.f, b.line)}>{t('editCondition')}</button>
-          <button className="mini" aria-label={t('remove')} onClick={() => ed.toggleBreakpoint(b.f, b.line)}><Icon name="close" size={13} /></button>
+          <button className="mini" aria-label={t('remove')} onClick={() => ed.toggleBreakpoint(b.f, b.line)}><Icon name="close" /></button>
         </div>
       ))}
     </aside>

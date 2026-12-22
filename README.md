@@ -4,13 +4,16 @@
 
 *A simple, modern C and C++ IDE for learners. It works like Code::Blocks and opens the same projects. The interface is available in Polish and English.*
 
-**Film (niecałe 2 minuty):** [po polsku](docs/video/CePlus-demo-pl.mp4) · [in English](docs/video/CePlus-demo-en.mp4)
+**Film (niecałe 2,5 minuty):** [po polsku](docs/video/CePlus-demo-pl.mp4) · [in English](docs/video/CePlus-demo-en.mp4)
 
 ## Co umie
 
 **To, co znasz z Code::Blocks**
+- Okno startowe: nowy projekt, nowy plik, otwarcie z dysku albo powrót do ostatniej pracy
+- `Ctrl+S` zapisuje nowy plik pod wybraną nazwą, jako `.cpp`. Plik bez nazwy nie ginie nawet po awarii
 - Projekty `.cbp` i `.workspace`: otwiera je i zapisuje tak, że nadal działają w Code::Blocks 25.03
 - Te same skróty: `F9` zbuduj i uruchom, `Ctrl+F9` zbuduj, `F8` debuguj, `F7` następna linia, `F5` punkt przerwania, `F4` do kursora
+- Idź do pliku (`Alt+G`) i funkcji (`Ctrl+Shift+G`), powrót do poprzedniego miejsca, drukowanie, zapis projektów jako workspace, zmiana kodowania i końców linii
 - Wersje Debug i Release, konsola z kodem wyjścia i czasem działania, zakładki, zwijanie kodu, skróty słowne (`for` + Tab), przełączanie `.h` / `.cpp` pod `F11`
 - Ustawienia kompilatora: wersja języka, ostrzeżenia, optymalizacja, własne opcje, definicje i biblioteki, argumenty programu; kolory kodu jak w Code::Blocks
 - Na Windows kompilator GCC i debugger GDB są w instalatorze. Nic nie trzeba ustawiać
@@ -23,7 +26,8 @@
 - Program działa w konsoli wewnątrz okna, z przyciskiem Zatrzymaj na nieskończone pętle (podczas debugowania na Windows konsola otwiera się osobno)
 - Debugger od razu pokazuje zmienne i zawartość `vector` oraz `string`, a przy awarii wskazuje linię
 - Testy: wpisujesz dane i oczekiwany wynik, program sprawdza się sam
-- Tryb maturalny: jednym kliknięciem wyłącza podpowiedzi i objaśnienia
+- Matura: 6 zadań z plikami danych, ocenianych osobno za każdą odpowiedź, i próbna matura na czas (1–4 zadania, 30–210 minut) z wynikiem na koniec. Zadania są napisane dla CePlus, nie pochodzą z arkuszy CKE
+- Praca bez podpowiedzi: jeden przełącznik wyłącza podpowiedzi, błędy na żywo i objaśnienia
 - Ciemny i jasny motyw, automatyczny zapis, przykłady na start, poprawna obsługa polskich znaków
 
 **Czego celowo nie ma:** edytora okienek wxSmith, wtyczek i skryptów, kreatorów dla mikrokontrolerów, Fortrana i D, dziesiątek zakładek z ustawieniami. Nie ma też żadnego AI.
@@ -56,6 +60,7 @@ npm run dist          # instalatory w folderze dist/
 | `src/shared` | typy, objaśnienia błędów, szablony |
 | `src/main` | pliki, format `.cbp`, budowanie, uruchamianie, debuggery (GDB i LLDB), clangd |
 | `src/renderer` | interfejs |
-| `tests/unit`, `tests/e2e` | testy |
+| `tests/unit`, `tests/e2e` | testy, w tym naciśnięcie każdego przycisku i każdego polecenia z menu |
+| `tools/film` | nagrywanie filmów: `voice.py`, `record.cjs`, `compose.py` |
 
 Uzasadnienie decyzji: [docs/DECYZJE.md](docs/DECYZJE.md). © 2026 Dominik Pala. Licencja: GPL-3.0, tak jak Code::Blocks. Projekt niezależny, niezwiązany z zespołem Code::Blocks. Użyte składniki: [THIRD-PARTY.md](THIRD-PARTY.md).

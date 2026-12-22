@@ -5,14 +5,17 @@ import { COPYRIGHT, VERSION } from '../about'
 import * as a from '../actions'
 import { api, dirname, joinPath, validName } from '../api'
 import { COMMANDS, currentProject, keyLabel, run } from '../commands'
-import { focus as focusEditor } from '../editor'
+import { focus as focusEditor, goTo } from '../editor'
 import { useT, type Key } from '../i18n'
-import { get, set, targetOf, toast, useApp } from '../store'
+import { get, set, targetOf, toast, useApp, type Sym } from '../store'
+import { ExamResultDialog, ExamSetup } from './Exam'
 import { Icon, Logo, type IconName } from './Icon'
+import { SaveDialog } from './Save'
+import { Launcher } from './Start'
 
 const close = () => set({ dialog: null })
 
-function Modal({ children, onClose, className = '', label }: { children: ReactNode; onClose: () => void; className?: string; label: string }) {
+export function Modal({ children, onClose, className = '', label }: { children: ReactNode; onClose: () => void; className?: string; label: string }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
@@ -52,7 +55,11 @@ export function Dialogs() {
       {d?.kind === 'new' && <NewDialog key={opened.current.n} tab={d.tab} template={d.template} />}
       {d?.kind === 'settings' && <SettingsDialog key={opened.current.n} first={d.tab} />}
       {d?.kind === 'options' && <Options file={d.file} />}
-      {d?.kind === 'palette' && <Palette />}
+      {d?.kind === 'palette' && <Palette key={opened.current.n} mode={d.mode} />}
+      {d?.kind === 'start' && <Launcher />}
+      {d?.kind === 'save' && <SaveDialog key={opened.current.n} from={d.from} why={d.why} done={d.done} />}
+      {d?.kind === 'exam' && <ExamSetup />}
+      {d?.kind === 'examResult' && <ExamResultDialog result={d.result} />}
       {d?.kind === 'about' && <About />}
       {d?.kind === 'shortcuts' && <Shortcuts />}
       {q && <AskDialog key={q.title} />}
@@ -87,7 +94,7 @@ function AskDialog() {
 /* ---- new ---- */
 
 type NewTab = 'program' | 'project' | 'file' | 'class'
-const NEW: [NewTab, Key, Key, IconName][] = [['program', 'program', 'programNote', 'edit'], ['project', 'project', 'projectNote', 'project'], ['file', 'plainFile', 'fileNote', 'newFile'], ['class', 'klass', 'classNote', 'symbols']]
+const NEW: [NewTab, Key, Key, IconName][] = [['program', 'program', 'programNote', 'cpp'], ['project', 'project', 'projectNote', 'project'], ['file', 'plainFile', 'fileNote', 'newFile'], ['class', 'klass', 'classNote', 'class']]
 
 function NewDialog({ tab: first = 'program', template = 'hello' }: { tab?: NewTab; template?: string }) {
   const t = useT()
@@ -137,7 +144,7 @@ function NewDialog({ tab: first = 'program', template = 'hello' }: { tab?: NewTa
       <form onSubmit={(e) => { e.preventDefault(); void submit() }}>
         <h2>{t('newTitle')}</h2>
         <div className="kinds" role="tablist">
-          {NEW.map(([id, label, note, icon]) => <button type="button" key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} data-new={id}><Icon name={icon} size={22} /><strong>{t(label)}</strong><small>{t(note)}</small></button>)}
+          {NEW.map(([id, label, note, icon]) => <button type="button" key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} data-new={id}><Icon name={icon} size={20} /><strong>{t(label)}</strong><small>{t(note)}</small></button>)}
         </div>
         {(tab === 'program' || tab === 'project') && (
           <fieldset><legend>{t('startFrom')}</legend>
@@ -149,6 +156,7 @@ function NewDialog({ tab: first = 'program', template = 'hello' }: { tab?: NewTa
           {!okName && <p className="bad">{t('badName')}</p>}
           <label>{t('where')}<span className="field"><input readOnly value={tab === 'project' ? joinPath(dir, name) : dir} title={dir} tabIndex={-1} />
             <button type="button" className="btn" onClick={async () => { const [d] = await api.openDialog('folder', dir); if (d) setDirs({ ...dirs, [tab]: d }) }}>{t('change')}</button></span></label>
+          {okName && <p className="hint">{t('willCreate', tab === 'project' ? joinPath(dir, name.trim(), `${name.trim()}.cbp`) : tab === 'class' ? `${name}.h, ${name}.cpp` : /\.[^.]+$/.test(name.trim()) ? name.trim() : `${name.trim()}.${tab === 'program' ? x.lang : 'cpp'}`)}</p>}
           {inProject && <p className="hint">{t('addTo', project!.title)}</p>}
         </div>
         <div className="actions"><button type="button" className="btn" onClick={close}>{t('cancel')}</button><button className="btn primary" disabled={!okName || busy}>{t('create')}</button></div>
@@ -159,9 +167,9 @@ function NewDialog({ tab: first = 'program', template = 'hello' }: { tab?: NewTa
 
 /* ---- settings ---- */
 
-function Switch({ k, label, note }: { k: keyof Settings; label: string; note?: string }) {
+function Switch({ k, label, note, disabled }: { k: keyof Settings; label: string; note?: string; disabled?: boolean }) {
   const on = useApp((s) => s.settings[k] as boolean)
-  return <label className="switch"><span>{label}{note && <small>{note}</small>}</span><input type="checkbox" role="switch" checked={on} onChange={(e) => void a.changeSettings({ [k]: e.target.checked })} data-setting={k} /><i /></label>
+  return <label className="switch"><span>{label}{note && <small>{note}</small>}</span><input type="checkbox" role="switch" disabled={disabled} checked={on} onChange={(e) => void a.changeSettings({ [k]: e.target.checked })} data-setting={k} /><i /></label>
 }
 function Pick({ k, label, items }: { k: keyof Settings; label: string; items: [string | number, string][] }) {
   const v = useApp((s) => s.settings[k] as string | number)
@@ -177,7 +185,7 @@ export function InstallHelp() {
   if (!tools || tools.ok) return null
   return (
     <div className="install" role="alert">
-      <Icon name="build" tone="amber" size={26} />
+      <Icon name="warn" size={20} />
       <div>
         <strong>{t('noCompiler')}</strong>
         <p>{tools.platform === 'darwin' ? t('installMacNote') : tools.platform === 'win32' ? t('installWin') : t('installLinux')}</p>
@@ -208,14 +216,15 @@ function SettingsDialog({ first }: { first?: SettingsTab }) {
   const tools = useApp((s) => s.tools)
   const custom = useApp((s) => s.settings.compilerPath)
   const work = useApp((s) => s.settings.workFolder)
+  const inExam = useApp((s) => !!s.settings.exam)
   const [tab, setTab] = useState<SettingsTab>(first ?? (tools && !tools.ok ? 'compiler' : lastTab))
   lastTab = tab
   return (
     <Modal onClose={close} className="settings" label={t('settings')}>
-      <div className="modal-head"><h2>{t('settings')}</h2><button className="mini" aria-label={t('close')} onClick={close}><Icon name="close" size={18} /></button></div>
+      <div className="modal-head"><h2>{t('settings')}</h2><button className="mini" aria-label={t('close')} onClick={close}><Icon name="close" /></button></div>
       <div className="settings-main">
         <div className="settings-tabs" role="tablist" aria-orientation="vertical">
-          {SETTINGS.map(([id, label, icon]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} data-settings={id}><Icon name={icon} size={18} />{t(label)}</button>)}
+          {SETTINGS.map(([id, label, icon]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} data-settings={id}><Icon name={icon} />{t(label)}</button>)}
         </div>
         <div className="settings-body" role="tabpanel">
           {tab === 'look' && <>
@@ -223,10 +232,11 @@ function SettingsDialog({ first }: { first?: SettingsTab }) {
             <Pick k="theme" label={t('theme')} items={[['system', t('system')], ['light', t('light')], ['dark', t('dark')]]} />
             <Pick k="codeColors" label={t('codeColors')} items={[['ceplus', 'CePlus'], ['classic', t('likeCodeBlocks')]]} />
             <Pick k="codeFont" label={t('codeFont')} items={[['jetbrains', 'JetBrains Mono'], ['system', t('systemFont')], ['courier', 'Courier New']]} />
+            <Pick k="startScreen" label={t('startScreen')} items={[['ask', t('startAsk')], ['last', t('startLast')]]} />
             <Pick k="fontSize" label={t('fontSize')} items={[...new Set([11, 12, 13, 14, 15, 16, 18, 20, 24, 28, useApp.getState().settings.fontSize])].sort((x, y) => x - y).map((n) => [n, `${n}`])} />
           </>}
           {tab === 'editor' && <>
-            <Switch k="examMode" label={t('view.exam')} note={t('examNote')} />
+            <Switch k="examMode" label={t('view.exam')} note={t('examNote')} disabled={inExam} />
             <Switch k="suggestions" label={t('suggestions')} />
             <Switch k="liveErrors" label={t('liveErrors')} />
             <Switch k="autoSave" label={t('autoSave')} />
@@ -322,30 +332,42 @@ function Options({ file }: { file: string }) {
 /* ---- palette, shortcuts, about ---- */
 
 const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/g, 'l')
-function Palette() {
+function Palette({ mode }: { mode?: 'files' | 'symbols' }) {
   const t = useT()
   const [q, setQ] = useState('')
   const [i, setI] = useState(0)
   const s = useApp()
+  const [near, setNear] = useState<string[]>([])
+  useEffect(() => { if (mode === 'files' && s.folder) api.listDir(s.folder).then((l) => setNear(l.filter((e) => !e.dir).map((e) => e.path)), () => null) }, [])
   const rows = useMemo(() => {
     const words = plain(q).split(/\s+/).filter(Boolean)
+    const fits = (r: { label: string }) => words.every((w) => plain(r.label).includes(w))
+    if (mode === 'files') return [...new Set([...s.docs.map((d) => d.path), ...s.projects.flatMap((p) => p.units.map((u) => u.path)), ...near.filter((p) => isCode(p) || /\.(txt|cbp|workspace)$/i.test(p)), ...s.recent])]
+      .map((p) => ({ label: p.split(/[\\/]/).pop()!, note: dirname(p), key: '', run: () => void a.openPath(p) })).filter(fits).slice(0, 60)
+    if (mode === 'symbols') {
+      const walk = (l: Sym[]): Sym[] => l.flatMap((x) => [x, ...([6, 9, 12].includes(x.kind) ? [] : walk(x.children))])
+      return walk(s.symbols).map((x) => ({ label: x.name, note: x.detail, key: `${x.line}`, run: () => goTo(x.line) })).filter(fits)
+    }
     const files = q ? [...new Set([...s.projects.flatMap((p) => p.units.map((u) => u.path)), ...s.recent])].filter(isCode).map((p) => ({ label: p.split(/[\\/]/).pop()!, note: dirname(p), key: '', run: () => void a.openPath(p) })) : []
     const cmds = COMMANDS.filter((c) => c.id !== 'view.palette' && (!c.on || c.on(s))).map((c) => ({ label: t(c.id), note: '', key: keyLabel(c.id), run: () => run(c.id) }))
-    return [...cmds, ...files].filter((r) => words.every((w) => plain(r.label).includes(w))).slice(0, 60)
-  }, [q, s])
+    return [...cmds, ...files].filter(fits).slice(0, 60)
+  }, [q, s, near])
+  const title = t(mode === 'files' ? 'search.goFile' : mode === 'symbols' ? 'search.goFunction' : 'view.palette')
+  const hint = t(mode === 'files' ? 'fileFilter' : mode === 'symbols' ? 'symbolFilter' : 'palettePlaceholder')
   const at = Math.min(i, rows.length - 1)
   const go = (n: number) => { const r = rows[n]; close(); setTimeout(() => r?.run()) }
   return (
-    <Modal onClose={close} className="palette" label={t('view.palette')}>
-      <input data-first value={q} placeholder={t('palettePlaceholder')} aria-label={t('palettePlaceholder')} role="combobox" aria-expanded="true" aria-controls="palette-list" onChange={(e) => { setQ(e.target.value); setI(0) }}
+    <Modal onClose={close} className="palette" label={title}>
+      <input data-first value={q} placeholder={hint} aria-label={hint} role="combobox" aria-expanded="true" aria-controls="palette-list" onChange={(e) => { setQ(e.target.value); setI(0) }}
         onKeyDown={(e) => {
+          if (!rows.length) return
           if (e.key === 'ArrowDown') setI((at + 1) % rows.length)
           else if (e.key === 'ArrowUp') setI((at - 1 + rows.length) % rows.length)
           else if (e.key === 'Enter') go(at)
           else return
           e.preventDefault()
         }} />
-      <div className="palette-list" role="listbox" id="palette-list">{rows.map((r, n) => <button key={n} role="option" tabIndex={-1} aria-selected={n === at} ref={(el) => { if (n === at) el?.scrollIntoView({ block: 'nearest' }) }} onClick={() => go(n)}><span>{r.label}</span>{r.note && <small>{r.note}</small>}<kbd>{r.key}</kbd></button>)}</div>
+      <div className="palette-list" role="listbox" id="palette-list">{rows.map((r, n) => <button key={n} role="option" tabIndex={-1} aria-selected={n === at} ref={(el) => { if (n === at) el?.scrollIntoView({ block: 'nearest' }) }} onClick={() => go(n)}><span>{r.label}</span>{r.note && <small>{r.note}</small>}<kbd>{r.key}</kbd></button>)}{!rows.length && <p className="empty">{t('noResults')}</p>}</div>
     </Modal>
   )
 }
@@ -354,7 +376,7 @@ function Shortcuts() {
   const t = useT()
   return (
     <Modal onClose={close} className="shortcuts" label={t('help.shortcuts')}>
-      <div className="modal-head"><h2>{t('help.shortcuts')}</h2><button className="mini" aria-label={t('close')} onClick={close}><Icon name="close" size={18} /></button></div>
+      <div className="modal-head"><h2>{t('help.shortcuts')}</h2><button className="mini" aria-label={t('close')} onClick={close}><Icon name="close" /></button></div>
       <div className="keys">{COMMANDS.filter((c) => keyLabel(c.id)).map((c) => <div key={c.id}><span>{t(c.id)}</span><kbd>{keyLabel(c.id)}</kbd></div>)}</div>
     </Modal>
   )

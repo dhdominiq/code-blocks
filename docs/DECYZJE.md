@@ -19,13 +19,19 @@ CKE nie publikuje uzasadnienia swojego wyboru. Poniższe powody to **wniosek** z
 | `F9` i konsola z kodem wyjścia | tak samo |
 | Debugger | te same klawisze, prostszy panel |
 | Projekty `.cbp` | ten sam format, nieznane fragmenty pliku pozostają nietknięte |
-| Zakaz AI na egzaminie | AI nie ma w ogóle, jest za to tryb maturalny |
+| Zakaz AI na egzaminie | AI nie ma w ogóle, są za to zadania maturalne, próbna matura i praca bez podpowiedzi |
 
 ## Napisane od nowa, a nie przerobione
 
 Code::Blocks to około 800 tysięcy wierszy C++ na bibliotece wxWidgets, która rysuje systemowe kontrolki. Nowoczesnego wyglądu nie da się tam uzyskać bez wymiany całego interfejsu. Dlatego CePlus jest nowym programem (Electron, Monaco, clangd, GDB/LLDB), który odtwarza **zachowanie** oryginału na podstawie źródeł wersji 25.03: format projektów, domyślny szablon, układ folderów `bin/` i `obj/` oraz skróty.
 
 Ceną jest rozmiar: program zajmuje kilkaset megabajtów i potrzebuje więcej pamięci niż Code::Blocks.
+
+## Start i zapisywanie
+
+- Program zaczyna od pytania, nad czym chcesz pracować, tak jak strona startowa Code::Blocks. Można to wyłączyć i zawsze wracać do ostatnich plików.
+- Nowy plik nie ma nazwy, dopóki jej nie podasz. Pytanie pojawia się przy `Ctrl+S` albo przy pierwszym uruchomieniu, bo kompilator potrzebuje pliku na dysku.
+- Do otwartego projektu nowy plik jest dodawany domyślnie, chyba że ma własny `main()`: drugi `main()` zepsułby projekt.
 
 ## Naprawione pułapki
 

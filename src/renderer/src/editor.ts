@@ -93,6 +93,9 @@ export function showModel(path: string | null) {
   editor.updateOptions({ readOnly: !!docOf(path)?.readOnly })
   const v = views.get(path)
   if (v) editor.restoreViewState(v)
+  // Changing the model does not count as moving the cursor.
+  const at = editor.getPosition()
+  if (at) set({ cursor: { line: at.lineNumber, col: at.column } })
   drawDebugLine()
 }
 export function goTo(line: number, col = 1, length = 0) {
@@ -169,6 +172,17 @@ export async function editCondition(path: string, line: number) {
   if (r.id !== 'ok') return
   const rest = (get().breakpoints[path] ?? []).filter((b) => b.line !== line)
   setBreakpoints(path, [...rest, { line, ...(r.value.trim() ? { condition: r.value.trim() } : {}) }].sort((a, b) => a.line - b.line))
+}
+export function selectedWord(): string {
+  const m = editor?.getModel()
+  const sel = editor?.getSelection()
+  if (!m || !sel) return ''
+  return (sel.isEmpty() ? (m.getWordAtPosition(sel.getPosition())?.word ?? '') : m.getValueInRange(sel)).trim().replace(/;$/, '')
+}
+export function clearBookmarks() {
+  const files = Object.keys(get().bookmarks)
+  set({ bookmarks: {} })
+  for (const f of files) drawMarks(f)
 }
 export function toggleBookmark(path: string, line: number) {
   set((s) => {

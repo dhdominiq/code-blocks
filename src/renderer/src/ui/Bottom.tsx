@@ -20,13 +20,13 @@ export function Bottom() {
       <div className="bottom-tabs" role="tablist">
         {TABS.map(([id, icon]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => a.show(id)} data-tab={id}>
-            <Icon name={icon} size={17} /><span>{t(id)}</span>
+            <Icon name={icon} /><span>{t(id)}</span>
             {id === 'problems' && count > 0 && <b className="badge">{count}</b>}
             {id === 'tests' && results.some(Boolean) && <b className={`badge${passed === results.length ? ' ok' : ''}`}>{passed}/{results.length}</b>}
           </button>
         ))}
         <span className="grow" />
-        <button className="mini" aria-label={t('close')} title={t('close')} onClick={() => set({ bottomOpen: false })}><Icon name="down" size={16} /></button>
+        <button className="mini" aria-label={t('close')} title={t('close')} onClick={() => set({ bottomOpen: false })}><Icon name="down" /></button>
       </div>
       <div className="bottom-body">
         <Console visible={tab === 'console'} />
@@ -64,7 +64,7 @@ function Problems() {
         const help = s.settings.examMode ? null : explain(d.message, lang)
         return (
           <button key={i} className={`problem ${d.severity}`} onClick={() => d.file && d.line && void a.goToFile(d.file, d.line, d.col)}>
-            <Icon name={d.severity === 'error' ? 'error' : 'warn'} tone={d.severity === 'error' ? 'coral' : 'amber'} size={18} />
+            <Icon name={d.severity === 'error' ? 'error' : 'warn'} />
             <span className="problem-text">{help && <strong>{help}</strong>}<code>{d.message}</code></span>
             {d.file && <span className="problem-at">{basename(d.file)}{d.line ? `:${d.line}` : ''}</span>}
           </button>
@@ -89,12 +89,12 @@ function Tests() {
   const edit = (i: number, patch: Partial<(typeof tests)[0]>) => a.setTests(tests.map((x, n) => (n === i ? { ...x, ...patch } : x)), results.map((r, n) => (n === i ? null : r)))
   if (!testsOwner) return <p className="empty">{t('nothingToRun')}</p>
   const addTest = () => a.setTests([...tests, { name: '', input: '', expected: '' }], [...results, null])
-  if (!tests.length) return <div className="empty"><p>{t('testsNote')}</p><button className="btn" onClick={addTest}><Icon name="plus" size={16} />{t('addTest')}</button></div>
+  if (!tests.length) return <div className="empty"><p>{t('testsNote')}</p><button className="btn" onClick={addTest}><Icon name="plus" />{t('addTest')}</button></div>
   return (
     <div className="tests">
       <div className="tests-bar">
-        <button className="btn primary small" disabled={testing} onClick={() => void a.runTests()}><Icon name="play" size={15} />{t('runAll')}</button>
-        <button className="btn small" onClick={addTest}><Icon name="plus" size={15} />{t('addTest')}</button>
+        <button className="btn primary small" disabled={testing} onClick={() => void a.runTests()}><Icon name="play" />{t('runAll')}</button>
+        <button className="btn small" onClick={addTest}><Icon name="plus" />{t('addTest')}</button>
       </div>
       {tests.map((x, i) => {
         const r = results[i]
@@ -105,7 +105,7 @@ function Tests() {
               {r && <span className={`verdict ${r.status}`}>{t(r.status)}{r.status !== 'timeout' && ` · ${(r.ms / 1000).toFixed(2)} s`}</span>}
               <span className="grow" />
               {r?.status === 'fail' && <button className="link" onClick={() => edit(i, { expected: r.output })}>{t('useActual')}</button>}
-              <button className="mini" aria-label={t('remove')} title={t('remove')} onClick={() => a.setTests(tests.filter((_, n) => n !== i), results.filter((_, n) => n !== i))}><Icon name="trash" size={16} /></button>
+              <button className="mini" aria-label={t('remove')} title={t('remove')} onClick={() => a.setTests(tests.filter((_, n) => n !== i), results.filter((_, n) => n !== i))}><Icon name="trash" /></button>
             </div>
             <div className="test-io">
               <label>{t('input')}<textarea spellCheck={false} value={x.input} onChange={(e) => edit(i, { input: e.target.value })} /></label>

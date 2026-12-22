@@ -287,6 +287,11 @@ ${units.join('\n')}${units.length ? '\n' : ''}		<Extensions />
 }
 
 /** Returns project paths listed in a .workspace file. */
+export function newWorkspaceXml(title: string, file: string, projects: string[], active: string | null): string {
+  const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+  const rows = projects.map((p) => `\t\t<Project filename="${attr(path.relative(path.dirname(file), p).replace(/\\/g, '/'))}"${p === active ? ' active="1"' : ''} />\n`)
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>\n<CodeBlocks_workspace_file>\n\t<Workspace title="${attr(title)}">\n${rows.join('')}\t</Workspace>\n</CodeBlocks_workspace_file>\n`
+}
 export function readWorkspace(xml: string, file: string): string[] {
   const root = parseXml(xml).documentElement as Element | null
   const ws = root && /_workspace_file$/.test(root.nodeName) ? kid(root, 'Workspace') : undefined

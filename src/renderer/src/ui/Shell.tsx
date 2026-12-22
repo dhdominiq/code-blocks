@@ -5,7 +5,9 @@ import { buildMenus, command, keyLabel, pretty, run } from '../commands'
 import * as ed from '../editor'
 import { t, useT, type Key } from '../i18n'
 import { projectOf, set, targetOf, useApp, type App, type ContextItem } from '../store'
-import { FileIcon, Icon, Logo, type IconName, type Tone } from './Icon'
+import type { MenuItem } from '../../../shared/types'
+import { useClock } from './Exam'
+import { FileIcon, Icon, Logo, type IconName } from './Icon'
 
 /* ---- title bar with the menu (Windows and Linux); macOS uses the system menu ---- */
 
@@ -13,9 +15,11 @@ function MenuBar() {
   useT()
   const s = useApp()
   const [open, setOpen] = useState<number | null>(null)
+  const [sub, setSub] = useState<number | null>(null)
   const bar = useRef<HTMLDivElement>(null)
   const last = useRef<HTMLElement | null>(null)
   useEffect(() => {
+    setSub(null)
     if (open === null) return
     const off = (e: MouseEvent) => !bar.current?.contains(e.target as Node) && setOpen(null)
     window.addEventListener('mousedown', off)
@@ -30,13 +34,47 @@ function MenuBar() {
     if (open === null) return
     const items = [...(bar.current?.querySelectorAll<HTMLElement>('.menu-item:not([aria-disabled=true])') ?? [])]
     const i = items.indexOf(document.activeElement as HTMLElement)
+    const here = items[i]
+    const inside = !!here?.closest('.submenu')
     if (e.key === 'Escape') close()
-    else if (e.key === 'ArrowRight') setOpen((open + 1) % menus.length)
+    else if (e.key === 'ArrowRight' && here?.getAttribute('aria-haspopup')) {
+      here.click()
+      requestAnimationFrame(() => here.parentElement?.querySelector<HTMLElement>('.submenu .menu-item')?.focus())
+    } else if (e.key === 'ArrowLeft' && inside) {
+      here.closest('.menu-line')?.querySelector<HTMLElement>('.menu-item')?.focus()
+      setSub(null)
+    } else if (e.key === 'ArrowRight') setOpen((open + 1) % menus.length)
     else if (e.key === 'ArrowLeft') setOpen((open - 1 + menus.length) % menus.length)
     else if (e.key === 'ArrowDown') items[(i + 1) % items.length]?.focus()
     else if (e.key === 'ArrowUp') items[(i - 1 + items.length) % items.length]?.focus()
     else return
     e.preventDefault()
+  }
+  const item = (x: MenuItem, n: number): React.ReactNode => {
+    if (x.separator) return <hr key={n} />
+    const off = x.enabled === false || x.items?.length === 0
+    const shown = x.items && sub === n
+    return (
+      <div key={n} className="menu-line" onMouseEnter={() => setSub(x.items ? n : null)}>
+        <button className="menu-item" role="menuitem" aria-disabled={off} aria-haspopup={x.items ? 'true' : undefined} aria-expanded={x.items ? !!shown : undefined} tabIndex={-1}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            if (off) return
+            if (x.items) return setSub(n)
+            close()
+            if (x.id) run(x.id)
+            else editRole(x.role!)
+          }}>
+          <span className="menu-check">{x.checked && <Icon name="checked" />}</span>
+          <span>{x.label}</span>{x.items ? <span className="menu-more"><Icon name="chevron" /></span> : <kbd>{pretty(x.key)}</kbd>}
+        </button>
+        {shown && !off && <div className="popup menu submenu" role="menu">{x.items!.map((y, i) => y.separator ? <hr key={i} /> : (
+          <button key={i} className="menu-item" role="menuitem" aria-disabled={y.enabled === false} tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => { if (y.enabled === false) return; close(); run(y.id!) }}>
+            <span className="menu-check">{y.checked && <Icon name="checked" />}</span><span>{y.label}</span>
+          </button>
+        ))}</div>}
+      </div>
+    )
   }
   return (
     <div className="menubar" ref={bar} role="menubar" onKeyDown={key}>
@@ -48,19 +86,7 @@ function MenuBar() {
             onMouseEnter={() => open !== null && setOpen(i)}>{m.label}</button>
           {open === i && (
             <div className="popup menu" role="menu">
-              {m.items.map((x, n) => x.separator ? <hr key={n} /> : (
-                <button key={n} className="menu-item" role="menuitem" aria-disabled={x.enabled === false} tabIndex={-1}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => {
-                    if (x.enabled === false) return
-                    close()
-                    if (x.id) run(x.id)
-                    else editRole(x.role!)
-                  }}>
-                  <span className="menu-check">{x.checked && <Icon name="check" size={15} />}</span>
-                  <span>{x.label}</span><kbd>{pretty(x.key)}</kbd>
-                </button>
-              ))}
+              {m.items.map((x, n) => item(x, n))}
             </div>
           )}
         </div>
@@ -124,13 +150,13 @@ export function TitleBar() {
 
 /* ---- toolbar ---- */
 
-function Tool({ id, icon, tone, label, kind, tip }: { id: Key; icon: IconName; tone?: Tone; label?: boolean | Key; kind?: string; tip?: Key }) {
+function Tool({ id, icon, label, kind, tip }: { id: Key; icon: IconName; label?: boolean | Key; kind?: string; tip?: Key }) {
   const t = useT()
   const enabled = useApp((s) => { const c = command(id); return !c.on || c.on(s) })
   const k = keyLabel(id)
   return (
     <button className={`tool ${kind ?? ''}`} disabled={!enabled} onClick={() => run(id)} title={`${t(id)}${k ? `  (${k})` : ''}${tip ? `\n${t(tip)}` : ''}`} aria-label={t(id)} data-cmd={id}>
-      <Icon name={icon} tone={tone} />{label && <span>{t(label === true ? id : label).replace('…', '')}</span>}
+      <Icon name={icon} />{label && <span>{t(label === true ? id : label).replace('…', '')}</span>}
     </button>
   )
 }
@@ -143,7 +169,7 @@ function SubjectChip() {
   const p = s.projects.find((x) => x.file === sub.path)
   return (
     <div className="subject">
-      {p ? <Icon name="project" size={16} /> : <FileIcon path={sub.path} />}
+      {p ? <Icon name="project" /> : <FileIcon path={sub.path} />}
       <span className="subject-name" title={sub.path}>{sub.label}</span>
       {p && p.targets.length > 1 && (
         <select value={targetOf(p, s.target)} onChange={(e) => a.setTarget(p.file, e.target.value)} aria-label={t('target')} title={t('target')} disabled={s.building || s.debug !== 'off'}>
@@ -159,21 +185,37 @@ export function Toolbar() {
   const debug = useApp((s) => s.debug)
   const busy = useApp((s) => s.running || s.building)
   const theme = useApp((s) => s.settings.theme)
-  const exam = useApp((s) => s.settings.examMode)
+  const clock = useClock()
+  const examOpen = useApp((s) => s.sideOpen && s.side === 'exam')
+  const fresh = (e: React.MouseEvent) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const dialog = (tab: 'program' | 'project' | 'file' | 'class') => () => set({ dialog: { kind: 'new', tab } })
+    set({ context: { x: r.left, y: r.bottom + 4, items: [
+      { icon: 'newFile', label: t('file.quick'), key: keyLabel('file.quick'), run: () => run('file.quick') },
+      { icon: 'project', label: `${t('newProject')}…`, run: dialog('project') },
+      { separator: true },
+      { icon: 'cpp', label: t('newFromTemplate'), run: dialog('program') },
+      { icon: 'h', label: t('newNamed'), run: dialog('file') },
+      { icon: 'class', label: t('newClass'), run: dialog('class') }
+    ] } })
+  }
   const dark = theme === 'system' ? ed.isDark() : theme === 'dark'
   return (
     <div className="toolbar" role="toolbar">
       <div className="group">
-        <Tool id="file.new" icon="newFile" label tip="tipNew" />
+        <button className="tool" onMouseDown={(e) => e.stopPropagation()} onClick={fresh} title={t('tipNew')} aria-haspopup="menu" data-cmd="new"><Icon name="newFile" /><span>{t('newMenu')}</span><Icon name="down" /></button>
         <Tool id="file.open" icon="open" label tip="tipOpen" />
         <Tool id="file.save" icon="save" label />
+        <i className="rule" />
+        <Tool id="edit.undo" icon="undo" />
+        <Tool id="edit.redo" icon="redo" />
       </div>
       <div className="group center">
         <SubjectChip />
         {debug === 'off' ? (
           <>
             <Tool id="run.build" icon="build" label tip="tipBuild" />
-            {busy ? <Tool id="run.stop" icon="stop" tone="coral" label kind="wide stop" />
+            {busy ? <Tool id="run.stop" icon="stop" label kind="wide stop" />
               : (
                 <button className="tool run" disabled={!a.subjectOf()} onClick={() => run('run.buildRun')} title={`${t('run.buildRun')}  (${keyLabel('run.buildRun')})\n${t('tipRun')}`} data-cmd="run.buildRun">
                   <Icon name="play" /><span>{t('buildMenu')}</span><kbd>{keyLabel('run.buildRun')}</kbd>
@@ -183,18 +225,18 @@ export function Toolbar() {
           </>
         ) : (
           <div className="debugbar">
-            {debug === 'running' ? <Tool id="debug.pause" icon="pause" label /> : <Tool id="debug.start" icon="resume" tone="green" label="goOn" tip="tipGoOn" />}
+            {debug === 'running' ? <Tool id="debug.pause" icon="pause" label /> : <Tool id="debug.start" icon="resume" label="goOn" tip="tipGoOn" />}
             <Tool id="debug.next" icon="next" label tip="tipNext" />
             <Tool id="debug.stepIn" icon="stepIn" tip="tipStepIn" />
             <Tool id="debug.stepOut" icon="stepOut" tip="tipStepOut" />
             <Tool id="debug.runTo" icon="runTo" tip="tipRunTo" />
-            <Tool id="debug.stop" icon="stop" tone="coral" />
+            <Tool id="debug.stop" icon="stop" />
           </div>
         )}
       </div>
       <div className="group end">
         <Tool id="edit.format" icon="tidy" label="tidy" tip="tipTidy" />
-        <button className={`tool${exam ? ' on' : ''}`} aria-pressed={exam} onClick={() => run('view.exam')} title={`${t('view.exam')}\n${t('examNote')}`} aria-label={t('view.exam')} data-cmd="view.exam"><Icon name="exam" /><span>{t('exam')}</span></button>
+        <button className={`tool${clock ? ' clock' : examOpen ? ' on' : ''}`} onClick={() => run('exam.open')} title={`${t('exam.open')}\n${t('examMockNote')}`} aria-label={t('exam.open')} data-cmd="exam.open"><Icon name={clock ? 'timer' : 'exam'} />{clock ? <b>{clock}</b> : <span>{t('exam')}</span>}</button>
         <button className="tool" onClick={() => run('view.theme')} title={t('view.theme')} aria-label={t('view.theme')} data-cmd="view.theme"><Icon name={dark ? 'sun' : 'moon'} /></button>
         <Tool id="file.settings" icon="settings" />
       </div>
@@ -222,7 +264,7 @@ export function Tabs() {
   return (
     <div className="tabs" role="tablist" ref={box} onWheel={(e) => { if (box.current && !e.deltaX) box.current.scrollLeft += e.deltaY }}>
       {docs.map((d, i) => (
-        <div key={d.path} className={`tab${d.path === active ? ' active' : ''}`} title={d.path} draggable
+        <div key={d.path} className={`tab${d.path === active ? ' active' : ''}`} title={d.draft ? names[i] : d.path} draggable
           onDragStart={(e) => e.dataTransfer.setData('text/x-tab', d.path)} onDragOver={(e) => e.dataTransfer.types.includes('text/x-tab') && e.preventDefault()}
           onDrop={(e) => { const from = e.dataTransfer.getData('text/x-tab'); if (from) { e.preventDefault(); e.stopPropagation(); if (from !== d.path) move(from, d.path) } }}
           onAuxClick={(e) => e.button === 1 && void a.closeDocs([d.path])}
@@ -232,19 +274,21 @@ export function Tabs() {
               { label: t('close'), run: () => void a.closeDocs([d.path]) },
               { label: t('closeOthers'), run: () => void a.closeDocs(docs.filter((x) => x !== d).map((x) => x.path)) },
               { separator: true },
-              ...(d.readOnly ? [] : [{ label: t('rename'), run: () => void a.renamePath(d.path) }]),
-              { label: t('copyPath'), run: () => void navigator.clipboard.writeText(d.path) },
-              { label: t('reveal'), run: () => void api.reveal(d.path) }
+              ...(d.draft ? [{ label: t('file.saveAs'), run: () => void a.save(d.path) }] : [
+                ...(d.readOnly ? [] : [{ label: t('rename'), run: () => void a.renamePath(d.path) }]),
+                { label: t('copyPath'), run: () => void navigator.clipboard.writeText(d.path) },
+                { label: t('reveal'), run: () => void api.reveal(d.path) }
+              ])
             ] } })
           }}>
           <button role="tab" aria-selected={d.path === active} onClick={() => { a.activate(d.path); ed.editor?.focus() }}>
             <FileIcon path={d.path} /><span>{names[i]}</span>
             {names.filter((n) => n === names[i]).length > 1 && <small>{basename(dirname(d.path))}</small>}
           </button>
-          <button className={`tab-close${d.dirty ? ' dirty' : ''}`} aria-label={`${t('close')} ${names[i]}`} onClick={() => void a.closeDocs([d.path])}><i /><Icon name="close" size={14} /></button>
+          <button className={`tab-close${d.dirty || d.draft ? ' dirty' : ''}`} aria-label={`${t('close')} ${names[i]}`} onClick={() => void a.closeDocs([d.path])}><i /><Icon name="close" /></button>
         </div>
       ))}
-      <button className="tab-new" title={`${t('file.quick')}  (${keyLabel('file.quick')})`} aria-label={t('file.quick')} onClick={() => run('file.quick')}><Icon name="plus" size={16} /></button>
+      <button className="tab-new" title={`${t('file.quick')}  (${keyLabel('file.quick')})`} aria-label={t('file.quick')} onClick={() => run('file.quick')}><Icon name="plus" /></button>
     </div>
   )
 }
@@ -256,8 +300,10 @@ function state(s: App, t: ReturnType<typeof useT>): [string, string] {
   if (s.debug === 'paused') return ['paused', t('paused', s.frames[s.frame]?.line ?? '')]
   if (s.debug !== 'off') return ['live', t('debugging')]
   if (s.running) return ['live', t('running')]
-  return ['idle', t('ready')]
+  return ['idle', s.saved ? t('savedAs', s.saved) : t('ready')]
 }
+const ENCODINGS = { 'utf-8': 'UTF-8', 'utf-8-bom': 'UTF-8 BOM', 'windows-1250': 'Windows-1250' }
+const above = (e: React.MouseEvent, items: ContextItem[]) => { const r = e.currentTarget.getBoundingClientRect(); set({ context: { x: r.left, y: r.top - 12 - items.length * 32, items } }) }
 export function StatusBar() {
   const t = useT()
   const s = useApp()
@@ -271,9 +317,10 @@ export function StatusBar() {
       <span className="state" role="status"><i />{text}</span>
       <button onClick={() => a.show('problems')} title={t('problems')}>{t('errors', errors)}{'  '}{t('warningsN', warns)}</button>
       <span className="grow" />
-      {s.settings.examMode && <button className="exam" onClick={() => run('view.exam')}>{t('examOn')}</button>}
+      {s.settings.examMode && <button className="exam" title={t('examNote')} onClick={() => run(s.settings.exam ? 'exam.open' : 'view.exam')}>{t('examOn')}</button>}
       {doc && <span>{t('line', s.cursor.line, s.cursor.col)}</span>}
-      {doc && <span>{{ 'utf-8': 'UTF-8', 'utf-8-bom': 'UTF-8 BOM', 'windows-1250': 'Windows-1250' }[doc.encoding]}</span>}
+      {doc && <button disabled={doc.readOnly} title={t('encoding')} data-status="encoding" onMouseDown={(e) => e.stopPropagation()} onClick={(e) => above(e, (['utf-8', 'utf-8-bom', 'windows-1250'] as const).map((x) => ({ label: ENCODINGS[x], checked: doc.encoding === x, run: () => void a.changeFormat(doc.path, { encoding: x }) })))}>{ENCODINGS[doc.encoding]}</button>}
+      {doc && <button disabled={doc.readOnly} title={t('eolTitle')} data-status="eol" onMouseDown={(e) => e.stopPropagation()} onClick={(e) => above(e, ([['\r\n', 'eolWin'], ['\n', 'eolUnix']] as const).map(([x, l]) => ({ label: t(l), checked: doc.eol === x, run: () => void a.changeFormat(doc.path, { eol: x }) })))}>{doc.eol === '\r\n' ? 'CRLF' : 'LF'}</button>}
       {!s.settings.examMode && s.tools?.ok && s.lsp === 'off' && s.ready && <span>{t('hintsOff')}</span>}
       <button onClick={() => set({ dialog: { kind: 'settings' } })} className={s.tools && !s.tools.ok ? 'warn' : ''}>{!s.tools ? '…' : s.tools.ok ? `${s.tools.kind === 'gcc' ? 'GCC' : 'Clang'} ${s.tools.version}` : t('noCompiler')}</button>
     </footer>
@@ -322,7 +369,7 @@ export function Context() {
     <div className="popup context" role="menu" ref={ref}>
       {c.items.map((x, i) => x.separator ? <hr key={i} /> : (
         <button key={i} role="menuitem" className={`menu-item${x.danger ? ' danger' : ''}`} disabled={x.disabled} onMouseDown={(e) => e.preventDefault()} onClick={() => { set({ context: null }); x.run?.() }}>
-          <span>{x.label}</span>{x.key && <kbd>{x.key}</kbd>}
+          {c.items.some((y) => y.icon || y.checked !== undefined) && <span className="menu-check">{x.icon ? <Icon name={x.icon} /> : x.checked && <Icon name="checked" />}</span>}<span>{x.label}</span>{x.key && <kbd>{x.key}</kbd>}
         </button>
       ))}
     </div>
@@ -336,7 +383,7 @@ export function Toast() {
     <div className={`toast ${x.kind}`} role={x.kind === 'error' ? 'alert' : 'status'} key={x.id}>
       <span>{x.text}</span>
       {x.action && <button onClick={() => { set({ toast: null }); x.action!.run() }}>{x.action.label}</button>}
-      <button className="x" aria-label="×" onClick={() => set({ toast: null })}><Icon name="close" size={14} /></button>
+      <button className="x" aria-label="×" onClick={() => set({ toast: null })}><Icon name="close" /></button>
     </div>
   )
 }

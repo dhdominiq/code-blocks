@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import * as a from '../actions'
+import { keyLabel } from '../commands'
 import { useT, type Key } from '../i18n'
 import { set, useApp } from '../store'
 
@@ -7,6 +8,7 @@ import { set, useApp } from '../store'
 const STEPS: { at: string; title: Key; text: Key; before?: () => void }[] = [
   { at: '.stage', title: 'tourEditor', text: 'tourEditorText' },
   { at: '[data-cmd="run.buildRun"], [data-cmd="run.stop"]', title: 'tourRun', text: 'tourRunText' },
+  { at: '[data-cmd="file.save"]', title: 'tourSave', text: 'tourSaveText' },
   { at: '.bottom', title: 'tourConsole', text: 'tourConsoleText', before: () => a.show('console') },
   { at: '[data-tab=problems]', title: 'tourProblems', text: 'tourProblemsText', before: () => set({ bottomOpen: true }) },
   { at: '[data-cmd="debug.start"]', title: 'tourDebug', text: 'tourDebugText' },
@@ -85,7 +87,7 @@ function Step({ n }: { n: number }) {
       {hole && <div className="tour-hole" style={{ left: hole.left - 3, top: hole.top - 3, width: hole.width + 6, height: hole.height + 6 }} />}
       <div className="tour-box" role="dialog" aria-modal="true" aria-label={t(s.title)} ref={box} style={pos ?? { visibility: 'hidden' }}>
         <h2>{t(s.title)}</h2>
-        <p>{t(s.text)}</p>
+        <p>{t(s.text, keyLabel('file.save'))}</p>
         <div className="tour-end">
           <small>{n + 1} / {STEPS.length}</small>
           {!last && <button className="btn small" onClick={end} data-tour="skip">{t('tourSkip')}</button>}
