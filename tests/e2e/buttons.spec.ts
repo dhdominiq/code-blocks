@@ -36,10 +36,21 @@ async function pressAll(ide: Ide, area: string, setup: () => Promise<void>) {
     const b = find().nth(i)
     if (!(await b.count())) return
     const before = await picture(ide)
+    // If nothing happens, the report says whether the click arrived, where, and if the reaction was only late.
+    await page.evaluate(() => {
+      const w = window as unknown as { hit: string }
+      w.hit = 'no click arrived'
+      window.addEventListener('click', (e) => { const b = (e.target as Element).closest('button, summary, label'); w.hit = `click on ${b?.getAttribute('data-cmd') || b?.getAttribute('aria-label') || b?.textContent || 'something else'}` }, { capture: true, once: true })
+    })
+    const from = Date.now()
     // A switch is an invisible box inside its label.
     if (await b.evaluate((e) => e.tagName === 'INPUT')) await b.locator('xpath=..').click({ timeout: 4000 })
     else await b.click({ timeout: 4000 })
-    await expect.poll(async () => (await picture(ide)) !== before, { timeout: 2500 }).toBe(true).catch(() => dead.push(names[i]))
+    await expect.poll(async () => (await picture(ide)) !== before, { timeout: 2500 }).toBe(true).catch(async () => {
+      const late = (await picture(ide)) !== before
+      const [hit, dialog] = await page.evaluate(() => [(window as unknown as { hit: string }).hit, window.__ceplus.state().dialog?.kind ?? 'none'])
+      dead.push(`${names[i]} (${hit}; dialog: ${dialog}; ${late ? 'changed late' : 'no change'} after ${Date.now() - from} ms)`)
+    })
   })
   expect(dead, `buttons in ${area} that do nothing`).toEqual([])
 }
