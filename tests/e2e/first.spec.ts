@@ -26,6 +26,7 @@ test('first start: a ready program and a tour that can be followed, repeated and
   await ide.finished()
   expect(await ide.console()).toContain('Witaj, świecie!')
   await ide.menu('help.tour')
+  await expect(box.locator('small')).toHaveText('1 / 9')
   await page.keyboard.press('ArrowRight')
   await expect(box.locator('small')).toHaveText('2 / 9')
   await page.click('[data-tour=skip]')

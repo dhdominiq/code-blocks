@@ -45,6 +45,8 @@ test('project options are written to the .cbp file', async ({ ide }) => {
   await d.getByRole('button', { name: 'Zapisz' }).click()
   await expect.poll(() => fs.readFileSync(cbp, 'utf8')).toContain('-std=c++20')
   expect(fs.readFileSync(cbp, 'utf8')).toContain('<custom keep="yes" />')
+  // The file is ready a moment before the window closes, and until then F9 does nothing.
+  await expect(d).toHaveCount(0)
   await ide.page.keyboard.press('F9')
   await ide.finished()
   expect(await ide.console()).toMatch(/20\d{4}L?7ala ma/)
