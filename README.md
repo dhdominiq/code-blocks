@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/img/icon.svg" width="112" height="112" alt="Ikona CePlus"></p>
 <h1 align="center">CePlus</h1>
-<p align="center"><strong>Edytor C i C++ do nauki.</strong> Działa jak Code::Blocks i otwiera te same projekty, tylko łatwiej się w nim odnaleźć.</p>
+<p align="center"><strong>Darmowy edytor C i C++ do nauki, open source.</strong> Działa jak Code::Blocks i otwiera te same projekty, tylko łatwiej się w nim odnaleźć.</p>
 <p align="center">
 <a href="https://github.com/dhdominiq/code-blocks/releases/latest"><img src="https://img.shields.io/github/v/release/dhdominiq/code-blocks?label=wersja&color=1450b4" alt="Najnowsza wersja"></a>
 <a href="https://github.com/dhdominiq/code-blocks/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/dhdominiq/code-blocks/build.yml?branch=main&label=testy" alt="Wynik testów"></a>
@@ -11,7 +11,7 @@
 
 ![Okno CePlus: program sumujący liczby i jego wynik w konsoli](docs/img/run-pl.webp)
 
-*A simple, modern C and C++ IDE for learners. It works like Code::Blocks and opens the same projects. The interface is available in Polish and English.*
+*A free, open source C and C++ IDE for learners. It works like Code::Blocks and opens the same projects. The interface is available in Polish and English.*
 
 **Film (półtorej minuty):** [po polsku](docs/video/CePlus-demo-pl.mp4) i [in English](docs/video/CePlus-demo-en.mp4)
 

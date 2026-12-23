@@ -13,19 +13,34 @@ function language(l) {
   for (const v of $('video')) v.pause()
   if (before) { const now = at.getBoundingClientRect(); scrollBy({ top: now.top - before.top * (now.height / before.height), behavior: 'instant' }) }
 }
-for (const b of $('[data-lang]')) b.onclick = () => { language(b.dataset.lang); try { localStorage.setItem('lang', b.dataset.lang) } catch {} }
+const calm = matchMedia('(prefers-reduced-motion: reduce)')
+for (const b of $('[data-lang]')) b.onclick = () => { const go = () => language(b.dataset.lang); if (document.startViewTransition && !calm.matches) document.startViewTransition(go); else go(); try { localStorage.setItem('lang', b.dataset.lang) } catch {} }
 language(root.lang)
+
+// The mark of a row of buttons: where the chosen one is and how wide. Follows changes of size and language.
+function mark(list) {
+  const move = () => { const b = list.querySelector('[aria-selected=true], [aria-pressed=true]'); if (!b) return; list.style.setProperty('--x', b.offsetLeft + 'px'); list.style.setProperty('--w', b.offsetWidth + 'px') }
+  const watch = new ResizeObserver(move); for (const b of list.children) watch.observe(b)
+  return move
+}
 
 // Tabs: the years and the systems. Arrow keys move between them.
 function tabs(list, first) {
   if (!list) return
-  const all = $('[role=tab]', list)
-  const pick = (t) => { for (const x of all) { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on', on) } }
+  const all = $('[role=tab]', list), move = mark(list)
+  const pick = (t) => { for (const x of all) { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on', on) } move() }
   for (const [i, t] of all.entries()) {
     t.onclick = () => pick(t)
-    t.onkeydown = (e) => { const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key]; if (to === undefined) return; e.preventDefault(); const n = all[(to + all.length) % all.length]; pick(n); n.focus() }
+    t.onkeydown = (e) => { const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[e.key]; if (to === undefined) return; e.preventDefault(); const n = all[(to + all.length) % all.length]; pick(n); n.focus() }
   }
   pick(all.find((t) => t.id === first) ?? all[0])
+}
+// The map of the window: a frame moves to the chosen part of the picture.
+const map = document.querySelector('.map-parts')
+if (map) {
+  const frame = document.querySelector('.map-window i')
+  const show = () => { const box = map.querySelector('[aria-selected=true]').dataset.box.split(','); ['--l', '--t', '--w', '--h'].forEach((v, i) => frame.style.setProperty(v, box[i] + '%')) }
+  tabs(map, 'part0'); new MutationObserver(show).observe(map, { subtree: true, attributeFilter: ['aria-selected'] }); show()
 }
 tabs(document.querySelector('.years'), 't1985')
 tabs(document.querySelector('.systems'), 't' + root.dataset.os)
@@ -41,7 +56,7 @@ for (const c of $('.era code')) {
 // What happens when a program reads past the end of a list.
 const memory = document.querySelector('[data-memory]')
 if (memory) {
-  let cell = 7, way = 'plain'
+  let cell = 7, way = 'plain'; const move = mark(memory.querySelector('.ways'))
   function read() {
     const value = $('[data-cell]', memory)[cell].dataset.value, result = value ? 'fine' : way
     for (const b of $('[data-cell]', memory)) b.setAttribute('aria-pressed', String(Number(b.dataset.cell) === cell))
@@ -49,6 +64,7 @@ if (memory) {
     memory.querySelector('[data-call]').textContent = way === 'at' ? `.at(${cell})` : `[${cell}]`
     memory.querySelector('[data-number]').textContent = value ?? ''
     for (const p of $('[data-result]', memory)) p.hidden = p.dataset.result !== result
+    move()
   }
   for (const b of $('[data-cell]', memory)) b.onclick = () => { cell = Number(b.dataset.cell); read() }
   for (const b of $('[data-way]', memory)) b.onclick = () => { way = b.dataset.way; read() }

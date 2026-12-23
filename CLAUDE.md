@@ -14,5 +14,9 @@
 - Strona jest na Cloudflare pod https://ceplus.dominikpala.com (`wrangler.jsonc`). Po zmianie w `docs/`: `npx wrangler deploy`. Po zmianie skryptu w `<head>` podmienić jego skrót w `docs/_headers`.
 - Odstępy między sekcjami strony trzymać małe (`--gap` w `docs/style.css`), bez podwójnych pustych pasów, także na telefonie.
 - Tekst lektora to jedna opowieść (pierwszy program, błąd, poprawka, kurs, matura), a nie lista funkcji. Każde zdanie wynika z poprzedniego i pasuje do obrazu. Głos: Gemini „Achird”, ten się Dominikowi podoba.
-- Strona ma trzy podstrony: `index.html` (program i pobieranie), `history.html`, `is-cpp-dying.html`. Nagłówek i stopka są w każdej takie same, zmieniać wszędzie. Skrypt w `<head>` ma być identyczny co do znaku, bo jego skrót jest w `docs/_headers`.
+- Strona ma cztery podstrony: `index.html` (program i pobieranie), `guide.html` (poradnik), `history.html`, `is-cpp-dying.html`. Nagłówek i stopka są w każdej takie same, zmieniać wszędzie. Skrypt w `<head>` ma być identyczny co do znaku, bo jego skrót jest w `docs/_headers`.
 - Filmy muszą dać się przewijać: robi to `tools/video-worker.js` dla `/video/*`. Po zmianie sprawdzić, czy `curl -r 0-1` zwraca 206.
+- Kreski w menu strony robi jedna reguła (`nav a::after` w `docs/style.css`): wszystkie na tej samej wysokości, bez `text-decoration` i `border`. Przełączniki zmieniają się płynnie (przesuwany znacznik), nic nie przeskakuje.
+- CePlus jest open source (GPL-3.0, publiczne repo). Ma to być widać na stronie głównej, w stopce i w README.
+- Regułę `@view-transition` trzymać w `<style>` w nagłówku każdej podstrony: z pliku CSS przeglądarka wczytuje ją czasem za późno i przejście nie działa.
+- Poradnik (`docs/guide.html`) ma być prosty i bardzo zrozumiały: krótkie zdania, zwykłe słowa, nazwy przycisków i skróty dokładnie takie jak w programie (`src/renderer/src/commands.ts`). Zdjęcia robi `tools/film/shots.cjs`.

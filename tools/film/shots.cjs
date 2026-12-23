@@ -20,13 +20,27 @@ const one = async (lang) => {
   const size = (w, h) => app.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0].setContentSize(w, h), [w, h])
   await size(1440, 900) // tall enough for the whole program above the console
   await send('openPath', main); await until(() => window.__ceplus.state().lsp === 'on'); await wait(800); await send('command', 'run.buildRun')
-  await until(() => window.__ceplus.console().includes('108') && !window.__ceplus.state().running); await shot('run'); await size(1280, 800); await wait(400)
+  await until(() => window.__ceplus.console().includes('108') && !window.__ceplus.state().running); await shot('run')
+  // Where the parts of the window are, in per cent of the picture: for the map in docs/guide.html
+  fs.writeFileSync(path.join(root, `map-${lang}.json`), JSON.stringify(await page.evaluate(() => Object.fromEntries(['.toolbar', '[data-cmd="run.buildRun"]', '[data-cmd="debug.start"]', '.side', '.side-tabs', '.stage', '.bottom', '.bottom-tabs', '.status', '[data-cmd="file.settings"]', '[data-cmd="file.save"]'].map((q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return [q, b && [b.x / innerWidth, b.y / innerHeight, b.width / innerWidth, b.height / innerHeight].map((n) => +(n * 100).toFixed(2))] })))));
+  await size(1280, 800); await wait(400)
   await page.keyboard.press('ControlOrMeta+g'); await page.keyboard.type('10'); await page.keyboard.press('Enter'); await wait(300); await send('command', 'debug.breakpoint'); await send('command', 'debug.start')
   await until(() => window.__ceplus.state().debug === 'paused'); await wait(500)
   for (let i = 0; i < 4; i++) { await page.keyboard.press('F7'); await wait(500) }
   await until(() => window.__ceplus.state().debug === 'paused'); await shot('debug'); await send('command', 'run.stop'); await until(() => window.__ceplus.state().debug === 'off')
   await send('command', 'help.learn'); await wait(300); await page.locator('[data-lesson]').first().click(); await wait(900); await shot('course')
   await send('openPath', bad); await wait(500); await send('command', 'run.build'); await page.locator('.problem.error').first().waitFor(); await shot('error')
+  // For the guide: tests, a new file being saved, settings, an exam task
+  const add = w(T('kalkulator.cpp', 'calculator.cpp'), `#include <iostream>\n\nusing namespace std;\n\nint main()\n{\n    int a, b;\n    cin >> a >> b;\n    cout << a + b << endl;\n    return 0;\n}\n`)
+  await send('command', 'file.closeAll'); await send('openPath', add); await wait(500); await page.locator('[data-side=files]').click(); await send('command', 'run.build'); await wait(2500); await page.locator('[data-tab=tests]').click(); await page.locator('.bottom button', { hasText: T('Dodaj test', 'Add test') }).click()
+  await page.locator('.bottom button', { hasText: T('Dodaj test', 'Add test') }).click(); const boxes = page.locator('.test-io textarea')
+  for (const [i, v] of ['2 3', '5', '10 -4', '6'].entries()) await boxes.nth(i).fill(v)
+  await page.locator('.bottom button', { hasText: T('Sprawdź wszystkie', 'Check all') }).click(); await wait(4000); await shot('tests')
+  await send('command', 'file.settings'); await wait(500); await page.locator('.settings').screenshot({ path: path.join(root, `settings-${lang}.png`) }); await page.keyboard.press('Escape')
+  await send('command', 'file.quick'); await wait(500); await page.keyboard.press('ControlOrMeta+s'); await page.locator('[data-save=name]').fill(T('powitanie', 'hello'))
+  await page.evaluate((d) => { document.querySelector('[data-save=dir]').value = d }, T('/Users/ania/Moje programy', '/Users/ann/My programs')) // not the temporary folder of this script
+  await wait(400); await page.locator('.save').screenshot({ path: path.join(root, `save-${lang}.png`) }); await page.keyboard.press('Escape')
+  await send('command', 'view.bottom'); await size(1280, 860); await send('command', 'exam.open'); await wait(300); await page.locator('[data-task]').first().click(); await wait(1200); await shot('exam')
   await app.evaluate(({ app }) => app.exit(0)).catch(() => {})
 }
 Promise.all(['pl', 'en'].map(one)).then(() => console.log('ok', out), (e) => { console.error(e); process.exit(1) })

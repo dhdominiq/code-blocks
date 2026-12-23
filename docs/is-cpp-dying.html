@@ -29,6 +29,7 @@
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@view-transition { navigation: auto; }</style>
 <link rel="stylesheet" href="style.css">
 <script src="site.js" defer></script>
 </head>
@@ -39,8 +40,9 @@
   <a class="brand" href="./"><img src="img/icon.svg" alt="" width="36" height="36">CePlus</a>
   <nav aria-label="CePlus">
     <a href="./"><span lang="pl">Program</span><span lang="en">The program</span></a>
-    <a href="history"><span lang="pl">Historia C++</span><span lang="en">History of C++</span></a>
-    <a href="is-cpp-dying" aria-current="page"><span lang="pl">Czy C++ umiera?</span><span lang="en">Is C++ dying?</span></a>
+    <a href="guide"><span lang="pl">Poradnik</span><span lang="en">Guide</span></a>
+    <a href="history"><span lang="pl">Historia<span class="wide"> C++</span></span><span lang="en">History<span class="wide"> of C++</span></span></a>
+    <a href="is-cpp-dying" aria-current="page"><span lang="pl">Czy <span class="wide">C++ </span>umiera?</span><span lang="en">Is <span class="wide">C++</span><span class="narrow">it</span> dying?</span></a>
   </nav>
   <a class="get" href="./#download"><span lang="pl">Pobierz</span><span lang="en">Download</span></a>
   <div class="langs" role="group" aria-label="Język / Language"><button type="button" data-lang="pl">PL</button><button type="button" data-lang="en">EN</button></div>
@@ -113,7 +115,7 @@
 
 <footer class="wrap">
   <p>© <span data-year>2026</span> Dominik Pala</p>
-  <p><span lang="pl">Wolne oprogramowanie na licencji GPL‑3.0. Projekt niezależny, niezwiązany z zespołem Code::Blocks.</span><span lang="en">Free software under the GPL‑3.0 licence. An independent project, not connected with the Code::Blocks team.</span></p>
+  <p><span lang="pl">Program open source na licencji GPL‑3.0. Projekt niezależny, niezwiązany z zespołem Code::Blocks.</span><span lang="en">Open source under the GPL‑3.0 licence. An independent project, not connected with the Code::Blocks team.</span></p>
   <p><a href="https://github.com/dhdominiq/code-blocks" target="_blank" rel="noopener noreferrer"><span lang="pl">Kod źródłowy</span><span lang="en">Source code</span></a></p>
 </footer>
 </body>

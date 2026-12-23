@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" data-title="Poradnik - CePlus" data-about="Jak korzystać z CePlus krok po kroku: pierwszy program, zapisywanie, błędy, debugowanie, testy, kurs, zadania maturalne i skróty klawiszowe.">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide - CePlus</title>
+<meta name="description" content="How to use CePlus step by step: a first program, saving, errors, debugging, tests, the course, exam tasks and keyboard shortcuts.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:title" content="Guide - CePlus">
+<meta property="og:description" content="How to use CePlus step by step: a first program, saving, errors, debugging, tests, the course, exam tasks and keyboard shortcuts.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ceplus.dominikpala.com/guide">
+<meta property="og:image" content="https://ceplus.dominikpala.com/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ceplus.dominikpala.com/guide">
+<script>
+// Before the first paint, so neither the language nor the button changes in front of the reader.
+(function () {
+  var h = document.documentElement, saved = null, p = (navigator.userAgentData && navigator.userAgentData.platform || navigator.platform || '') + ' ' + navigator.userAgent
+  try { saved = localStorage.getItem('lang') } catch (e) {}
+  h.lang = saved === 'pl' || saved === 'en' ? saved : /^pl/i.test((navigator.languages || [navigator.language])[0] || '') ? 'pl' : 'en'
+  h.dataset.os = /iPhone|iPad|Android/i.test(p) || (/Mac/.test(p) && navigator.maxTouchPoints > 1) ? 'phone' : /Win/i.test(p) ? 'win' : /Mac/i.test(p) ? 'mac' : /Linux|X11/i.test(p) ? 'linux' : 'phone'
+  h.classList.add('js')
+  if (h.lang === 'pl') document.title = h.dataset.title
+})()
+</script>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@view-transition { navigation: auto; }</style>
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main"><span lang="pl">Przejdź do treści</span><span lang="en">Skip to content</span></a>
+
+<header class="top wrap">
+  <a class="brand" href="./"><img src="img/icon.svg" alt="" width="36" height="36">CePlus</a>
+  <nav aria-label="CePlus">
+    <a href="./"><span lang="pl">Program</span><span lang="en">The program</span></a>
+    <a href="guide" aria-current="page"><span lang="pl">Poradnik</span><span lang="en">Guide</span></a>
+    <a href="history"><span lang="pl">Historia<span class="wide"> C++</span></span><span lang="en">History<span class="wide"> of C++</span></span></a>
+    <a href="is-cpp-dying"><span lang="pl">Czy <span class="wide">C++ </span>umiera?</span><span lang="en">Is <span class="wide">C++</span><span class="narrow">it</span> dying?</span></a>
+  </nav>
+  <a class="get" href="./#download"><span lang="pl">Pobierz</span><span lang="en">Download</span></a>
+  <div class="langs" role="group" aria-label="Język / Language"><button type="button" data-lang="pl">PL</button><button type="button" data-lang="en">EN</button></div>
+</header>
+
+<main id="main">
+<section class="hero opening">
+  <div class="wrap hero-text">
+    <h1><span lang="pl">Jak korzystać z CePlus</span><span lang="en">How to use CePlus</span></h1>
+    <div class="hero-side"><p><span lang="pl">Przejdź po kolei albo wybierz to, czego teraz potrzebujesz. Krótką wersję ma też sam program: menu Pomoc, Przewodnik po programie.</span><span lang="en">Go through it in order, or pick what you need now. The program has a short version, too: Help menu, Quick tour.</span></p></div>
+  </div>
+  <div class="wrap"><ul class="contents">
+    <li><a href="#window"><span lang="pl">Okno programu</span><span lang="en">The window</span></a></li>
+    <li><a href="#first"><span lang="pl">Pierwszy program</span><span lang="en">Your first program</span></a></li>
+    <li><a href="#save"><span lang="pl">Zapisywanie</span><span lang="en">Saving</span></a></li>
+    <li><a href="#run"><span lang="pl">Uruchamianie</span><span lang="en">Running</span></a></li>
+    <li><a href="#errors"><span lang="pl">Gdy jest błąd</span><span lang="en">When there is an error</span></a></li>
+    <li><a href="#debug"><span lang="pl">Program linijka po linijce</span><span lang="en">A program line by line</span></a></li>
+    <li><a href="#tests"><span lang="pl">Testy</span><span lang="en">Tests</span></a></li>
+    <li><a href="#course"><span lang="pl">Kurs</span><span lang="en">The course</span></a></li>
+    <li><a href="#exam"><span lang="pl">Zadania maturalne</span><span lang="en">Exam tasks</span></a></li>
+    <li><a href="#settings"><span lang="pl">Ustawienia</span><span lang="en">Settings</span></a></li>
+    <li><a href="#projects"><span lang="pl">Projekty</span><span lang="en">Projects</span></a></li>
+    <li><a href="#keys"><span lang="pl">Skróty klawiszowe</span><span lang="en">Keyboard shortcuts</span></a></li>
+  </ul></div>
+</section>
+
+<section class="map" id="window"><div class="wrap">
+  <h2><span lang="pl">Co gdzie jest</span><span lang="en">What is where</span></h2>
+  <div class="map-grid">
+    <div class="map-parts" role="tablist" aria-label="CePlus"><button type="button" role="tab" id="part0" aria-controls="about0" data-box="0,4.44,100,4.67"><span lang="pl">Górny pasek</span><span lang="en">The toolbar</span></button><button type="button" role="tab" id="part1" aria-controls="about1" data-box="48.4,3.9,10.6,4.9"><span lang="pl">Uruchom</span><span lang="en">Run</span></button><button type="button" role="tab" id="part2" aria-controls="about2" data-box="0,9.11,19.44,87.89"><span lang="pl">Panel boczny</span><span lang="en">The side panel</span></button><button type="button" role="tab" id="part3" aria-controls="about3" data-box="19.51,9.11,80.49,61.11"><span lang="pl">Edytor</span><span lang="en">The editor</span></button><button type="button" role="tab" id="part4" aria-controls="about4" data-box="19.51,70.33,80.49,26.67"><span lang="pl">Dolny panel</span><span lang="en">The bottom panel</span></button><button type="button" role="tab" id="part5" aria-controls="about5" data-box="0,97,100,3"><span lang="pl">Pasek stanu</span><span lang="en">The status bar</span></button></div>
+    <figure class="map-window"><img lang="pl" src="img/run-pl.webp" width="2880" height="1800" alt="Okno CePlus"><img lang="en" src="img/run-en.webp" width="2880" height="1800" alt="The CePlus window"><i aria-hidden="true"></i></figure>
+    <div class="map-text"><div class="era" role="tabpanel" id="about0" aria-labelledby="part0"><h3><span lang="pl">Górny pasek</span><span lang="en">The toolbar</span></h3><p><span lang="pl">Po lewej tworzysz, otwierasz i zapisujesz pliki. Pośrodku uruchamiasz program. Po prawej są: <b>Formatuj</b>, które wyrównuje kod, zadania maturalne, jasny lub ciemny wygląd i ustawienia.</span><span lang="en">On the left you create, open and save files. In the middle you run your program. On the right are <b>Format</b>, which tidies your code, exam tasks, the light or dark look, and settings.</span></p></div><div class="era" role="tabpanel" id="about1" aria-labelledby="part1"><h3><span lang="pl">Uruchom</span><span lang="en">Run</span></h3><p><span lang="pl">Najważniejszy przycisk: włącza Twój program. Kiedy program działa, zmienia się w <b>Zatrzymaj</b>.</span><span lang="en">The most important button: it starts your program. While the program runs, it turns into <b>Stop</b>.</span></p></div><div class="era" role="tabpanel" id="about2" aria-labelledby="part2"><h3><span lang="pl">Panel boczny</span><span lang="en">The side panel</span></h3><p><span lang="pl"><b>Pliki</b> to Twoje programy. Obok jest wyszukiwanie, <b>Kurs</b> z lekcjami i <b>Matura</b> z zadaniami. Panel chowa się klawiszem <kbd>Shift+F2</kbd>.</span><span lang="en"><b>Files</b> are your programs. Next to them are search, the <b>Course</b> with lessons and <b>Exam</b> with tasks. <kbd>Shift+F2</kbd> hides the panel.</span></p></div><div class="era" role="tabpanel" id="about3" aria-labelledby="part3"><h3><span lang="pl">Edytor</span><span lang="en">The editor</span></h3><p><span lang="pl">Tu piszesz kod. Każdy otwarty plik ma na górze swoją kartę, tak jak strony w przeglądarce.</span><span lang="en">This is where you write code. Every open file has a tab at the top, like pages in a browser.</span></p></div><div class="era" role="tabpanel" id="about4" aria-labelledby="part4"><h3><span lang="pl">Dolny panel</span><span lang="en">The bottom panel</span></h3><p><span lang="pl">Na początku wystarczą dwie karty: <b>Konsola</b> pokazuje wynik programu, a <b>Błędy</b> mówią, co poprawić. Panel chowa się klawiszem <kbd>F2</kbd>.</span><span lang="en">Two tabs are enough to begin with: <b>Console</b> shows the output, and <b>Problems</b> say what to fix. <kbd>F2</kbd> hides the panel.</span></p></div><div class="era" role="tabpanel" id="about5" aria-labelledby="part5"><h3><span lang="pl">Pasek stanu</span><span lang="en">The status bar</span></h3><p><span lang="pl">Mówi, czy program działa, ile jest błędów i w której linii jesteś.</span><span lang="en">It says whether the program is running, how many errors there are and which line you are on.</span></p></div></div>
+  </div>
+</div></section>
+
+<div class="steps">
+<section class="step wrap" id="first">
+  <div class="step-text"><h2><span lang="pl">Pierwszy program</span><span lang="en">Your first program</span></h2><ol lang="pl"><li>Po włączeniu programu wybierz <b>Otwórz folder</b> i wskaż folder na swoje programy. CePlus zapamięta go i otworzy przy następnym starcie.</li><li>Kliknij <b>Nowy plik</b> <span class="nb">(<kbd>Ctrl+N</kbd>,</span> na Macu <span class="nb"><kbd>⌘N</kbd>).</span> Początek programu już w nim jest, dopisujesz resztę.</li><li>Podczas pisania pojawiają się podpowiedzi. Strzałkami wybierasz jedną z nich, a <kbd>Enter</kbd> ją wstawia.</li></ol><ol lang="en"><li>When the program opens, choose <b>Open folder</b> and pick a folder for your programs. CePlus remembers it and opens it next time.</li><li>Click <b>New file</b> <span class="nb">(<kbd>Ctrl+N</kbd>,</span> on a Mac <span class="nb"><kbd>⌘N</kbd>).</span> The beginning of a program is already there, you write the rest.</li><li>Suggestions appear as you type. Choose one with the arrow keys and press <kbd>Enter</kbd> to insert it.</li></ol></div>
+  <figure class="shot small"><img lang="pl" src="img/start-pl.webp" width="1760" height="1160" loading="lazy" alt="Okno startowe CePlus"><img lang="en" src="img/start-en.webp" width="1760" height="1160" loading="lazy" alt="The CePlus start window"></figure>
+</section>
+<section class="step wrap" id="save">
+  <div class="step-text"><h2><span lang="pl">Zapisywanie</span><span lang="en">Saving</span></h2><ol lang="pl"><li>Kliknij <b>Zapisz</b> <span class="nb">(<kbd>Ctrl+S</kbd>,</span> na Macu <span class="nb"><kbd>⌘S</kbd>).</span></li><li>Przy nowym pliku wpisz nazwę, na przykład „powitanie”. Końcówka <code>.cpp</code> doda się sama.</li><li>Sprawdź folder i kliknij <b>Zapisz</b>. Następnym razem plik zapisze się od razu, bez pytania.</li></ol><ol lang="en"><li>Click <b>Save</b> <span class="nb">(<kbd>Ctrl+S</kbd>,</span> on a Mac <span class="nb"><kbd>⌘S</kbd>).</span></li><li>For a new file, type a name, such as “hello”. The <code>.cpp</code> ending is added for you.</li><li>Check the folder and click <b>Save</b>. Next time the file is saved at once, without asking.</li></ol><p lang="pl">Plik bez nazwy też nie przepadnie: po ponownym włączeniu programu CePlus go odzyska.</p><p lang="en">A file without a name is not lost either: CePlus recovers it when you open the program again.</p></div>
+  <figure class="shot small"><img lang="pl" src="img/save-pl.webp" width="1120" height="544" loading="lazy" alt="Okno zapisywania pliku"><img lang="en" src="img/save-en.webp" width="1120" height="544" loading="lazy" alt="The window for saving a file"></figure>
+</section>
+<section class="step wrap" id="run">
+  <div class="step-text"><h2><span lang="pl">Uruchamianie</span><span lang="en">Running</span></h2><ol lang="pl"><li>Kliknij zielony przycisk <b>Uruchom</b> <span class="nb">(<kbd>F9</kbd>,</span> na Macu <span class="nb"><kbd>⌘↩</kbd>).</span> CePlus zamieni kod w działający program i go włączy.</li><li>Wynik zobaczysz na dole, na karcie <b>Konsola</b>.</li><li>Gdy program czeka na dane z <code>cin</code>, kliknij w konsolę, wpisz je i naciśnij <kbd>Enter</kbd>.</li><li>Program, który nie chce się skończyć, wyłączysz przyciskiem <b>Zatrzymaj</b> <span class="nb">(<kbd>Shift+F9</kbd>,</span> na Macu <span class="nb"><kbd>⌘.</kbd>).</span></li></ol><ol lang="en"><li>Click the green <b>Run</b> button <span class="nb">(<kbd>F9</kbd>,</span> on a Mac <span class="nb"><kbd>⌘↩</kbd>).</span> CePlus turns your code into a working program and starts it.</li><li>The output appears at the bottom, on the <b>Console</b> tab.</li><li>When the program waits for <code>cin</code>, click the console, type the input and press <kbd>Enter</kbd>.</li><li>A program that will not end can be stopped with <b>Stop</b> <span class="nb">(<kbd>Shift+F9</kbd>,</span> on a Mac <span class="nb"><kbd>⌘.</kbd>).</span></li></ol></div>
+  <figure class="shot"><img lang="pl" src="img/run-pl.webp" width="2880" height="1800" loading="lazy" alt="Program i jego wynik w konsoli"><img lang="en" src="img/run-en.webp" width="2880" height="1800" loading="lazy" alt="A program and its output in the console"></figure>
+</section>
+<section class="step wrap" id="errors">
+  <div class="step-text"><h2><span lang="pl">Gdy jest błąd</span><span lang="en">When there is an error</span></h2><p lang="pl">Każdy robi błędy. CePlus pokazuje, w którym miejscu, i tłumaczy, o co chodzi.</p><p lang="en">Everyone makes mistakes. CePlus shows where, and explains what is wrong.</p><ol lang="pl"><li>Wyjaśnienie błędu stoi obok linii, której dotyczy.</li><li>Na karcie <b>Błędy</b> jest cała lista. Kliknij błąd, a kursor przeskoczy we właściwe miejsce.</li><li>Zacznij od pierwszego. Po jego poprawieniu kolejne często znikają same.</li><li>Popraw kod i uruchom go jeszcze raz.</li></ol><ol lang="en"><li>The explanation stands next to the line it is about.</li><li>The <b>Problems</b> tab has the whole list. Click an error and the cursor jumps to the right place.</li><li>Start with the first one. Once it is fixed, the others often disappear.</li><li>Fix the code and run it again.</li></ol></div>
+  <figure class="shot"><img lang="pl" src="img/error-pl.webp" width="2560" height="1600" loading="lazy" alt="Brakujący średnik wyjaśniony obok linii"><img lang="en" src="img/error-en.webp" width="2560" height="1600" loading="lazy" alt="A missing semicolon explained next to its line"></figure>
+</section>
+<section class="step wrap" id="debug">
+  <div class="step-text"><h2><span lang="pl">Program linijka po linijce</span><span lang="en">A program line by line</span></h2><p lang="pl">Przydaje się, gdy program działa, ale daje zły wynik. Zatrzymujesz go i patrzysz, co dzieje się w środku.</p><p lang="en">Useful when a program runs but gives the wrong result. You stop it and look at what happens inside.</p><ol lang="pl"><li>Kliknij po lewej stronie numeru linii. Pojawi się czerwona kropka, na której program się zatrzyma.</li><li>Kliknij <b>Debuguj</b> <span class="nb">(<kbd>F8</kbd>).</span> Po prawej zobaczysz zmienne i ich wartości.</li><li><b>Następna linia</b> <span class="nb">(<kbd>F7</kbd>)</span> wykonuje jedną linię. <kbd>Shift+F7</kbd> wchodzi do środka funkcji.</li><li><b>Kontynuuj</b> <span class="nb">(<kbd>F8</kbd>)</span> działa dalej, do następnej kropki.</li></ol><ol lang="en"><li>Click to the left of a line number. A red dot appears and the program will stop there.</li><li>Click <b>Debug</b> <span class="nb">(<kbd>F8</kbd>).</span> The variables and their values are on the right.</li><li><b>Next line</b> <span class="nb">(<kbd>F7</kbd>)</span> runs one line. <kbd>Shift+F7</kbd> goes inside a function.</li><li><b>Continue</b> <span class="nb">(<kbd>F8</kbd>)</span> runs on to the next dot.</li></ol><p lang="pl">Na Windowsie program otwiera wtedy osobne okno konsoli i tam wpisujesz dane.</p><p lang="en">On Windows the program then opens its own console window, and you type its input there.</p></div>
+  <figure class="shot"><img lang="pl" src="img/debug-pl.webp" width="2560" height="1600" loading="lazy" alt="Program zatrzymany na linii, obok wartości zmiennych"><img lang="en" src="img/debug-en.webp" width="2560" height="1600" loading="lazy" alt="A program paused at a line, with the values of its variables"></figure>
+</section>
+<section class="step wrap" id="tests">
+  <div class="step-text"><h2><span lang="pl">Testy</span><span lang="en">Tests</span></h2><p lang="pl">CePlus sam sprawdza, czy program dobrze liczy.</p><p lang="en">CePlus checks for you whether the program gets the right answer.</p><ol lang="pl"><li>Otwórz na dole kartę <b>Testy</b> i kliknij <b>Dodaj test</b>.</li><li>Wpisz dane wejściowe i wynik, jakiego się spodziewasz.</li><li>Kliknij <b>Sprawdź wszystkie</b> <span class="nb">(<kbd>F6</kbd>).</span> Przy każdym teście zobaczysz, czy wynik się zgadza.</li></ol><ol lang="en"><li>Open the <b>Tests</b> tab at the bottom and click <b>Add test</b>.</li><li>Type the input and the output you expect.</li><li>Click <b>Check all</b> <span class="nb">(<kbd>F6</kbd>).</span> Every test shows whether the output matches.</li></ol></div>
+  <figure class="shot"><img lang="pl" src="img/tests-pl.webp" width="2560" height="1600" loading="lazy" alt="Test programu dodającego dwie liczby"><img lang="en" src="img/tests-en.webp" width="2560" height="1600" loading="lazy" alt="A test of a program that adds two numbers"></figure>
+</section>
+<section class="step wrap" id="course">
+  <div class="step-text"><h2><span lang="pl">Kurs</span><span lang="en">The course</span></h2><ol lang="pl"><li>W panelu po lewej kliknij <b>Kurs</b> i wybierz lekcję. Są 32, od pierwszego programu do plików z danymi.</li><li>Przeczytaj objaśnienie i napisz program z zadania.</li><li>Kliknij <b>Sprawdź</b>. Gdy utkniesz, rozwiń <b>Podpowiedź</b> albo <b>Pokaż rozwiązanie</b>.</li></ol><ol lang="en"><li>Click <b>Course</b> in the panel on the left and choose a lesson. There are 32, from a first program to data files.</li><li>Read the explanation and write the program from the task.</li><li>Click <b>Check</b>. If you are stuck, open <b>Hint</b> or <b>Show solution</b>.</li></ol></div>
+  <figure class="shot"><img lang="pl" src="img/course-pl.webp" width="2560" height="1600" loading="lazy" alt="Pierwsza lekcja kursu"><img lang="en" src="img/course-en.webp" width="2560" height="1600" loading="lazy" alt="The first lesson of the course"></figure>
+</section>
+<section class="step wrap" id="exam">
+  <div class="step-text"><h2><span lang="pl">Zadania maturalne</span><span lang="en">Exam tasks</span></h2><ol lang="pl"><li>Kliknij <b>Matura</b> i wybierz jedno z sześciu zadań. Każde ma plik z danymi i trzy pytania.</li><li>Program zapisuje odpowiedzi do pliku <code>wyniki.txt</code>. Najpierw wypróbuj go na małym przykładzie z zadania.</li><li><b>Sprawdź</b> pokaże punkty za każdą odpowiedź osobno.</li><li><b>Próbna matura</b> losuje zadania i włącza zegar. Do końca nie ma podpowiedzi, tak jak na egzaminie.</li></ol><ol lang="en"><li>Click <b>Exam</b> and choose one of six tasks. Each has a data file and three questions.</li><li>The program writes its answers to a results file. Try it on the small sample from the task first.</li><li><b>Check</b> shows the points for every answer.</li><li><b>Mock exam</b> picks random tasks and starts a clock. There are no hints until the end, as in a real exam.</li></ol></div>
+  <figure class="shot"><img lang="pl" src="img/exam-pl.webp" width="2560" height="1720" loading="lazy" alt="Zadanie maturalne obok kodu"><img lang="en" src="img/exam-en.webp" width="2560" height="1720" loading="lazy" alt="An exam task next to the code"></figure>
+</section>
+<section class="step wrap" id="settings">
+  <div class="step-text"><h2><span lang="pl">Ustawienia</span><span lang="en">Settings</span></h2><ol lang="pl"><li>Otwiera je koło zębate po prawej stronie paska <span class="nb">(<kbd>Ctrl+,</kbd>,</span> na Macu <span class="nb"><kbd>⌘,</kbd>).</span></li><li><b>Wygląd:</b> język, jasny lub ciemny motyw, rozmiar tekstu i kolory jak w Code::Blocks.</li><li><b>Edytor:</b> podpowiedzi podczas pisania i automatyczny zapis.</li><li><b>Kompilator:</b> na początku nic tu nie zmieniaj, wszystko jest ustawione.</li></ol><ol lang="en"><li>Open them with the gear on the right of the toolbar <span class="nb">(<kbd>Ctrl+,</kbd>,</span> on a Mac <span class="nb"><kbd>⌘,</kbd>).</span></li><li><b>Appearance:</b> language, light or dark theme, text size, and colours like in Code::Blocks.</li><li><b>Editor:</b> suggestions while you type, and automatic saving.</li><li><b>Compiler:</b> leave it as it is at first, everything is set up.</li></ol></div>
+  <figure class="shot small"><img lang="pl" src="img/settings-pl.webp" width="1520" height="1116" loading="lazy" alt="Okno ustawień"><img lang="en" src="img/settings-en.webp" width="1520" height="1116" loading="lazy" alt="The settings window"></figure>
+</section>
+</div>
+
+<section class="projects" id="projects"><div class="wrap sides">
+  <div><h2><span lang="pl">Kiedy potrzebny jest projekt</span><span lang="en">When you need a project</span></h2><p><span lang="pl">Do jednego pliku projekt nie jest potrzebny. Przydaje się przy większym programie, na przykład grze, w której kod jest podzielony na kilka plików.</span><span lang="en">A single file does not need a project. One helps with a larger program, such as a game with its code split into several files.</span></p></div>
+  <div><h2><span lang="pl">Projekt z Code::Blocks</span><span lang="en">A project from Code::Blocks</span></h2><p><span lang="pl">Kliknij strzałkę obok <b>Nowy</b> i wybierz <b>Nowy projekt, klasa</b>. Powstanie folder z plikiem <code>.cbp</code>, który otworzysz też w Code::Blocks. Gotowy projekt z Code::Blocks otwiera przycisk <b>Otwórz</b>.</span><span lang="en">Click the arrow next to <b>New</b> and choose <b>New project, class</b>. You get a folder with a <code>.cbp</code> file that Code::Blocks opens, too. Open an existing Code::Blocks project with <b>Open</b>.</span></p></div>
+</div></section>
+
+<section class="keys" id="keys"><div class="wrap">
+  <h2><span lang="pl">Skróty klawiszowe</span><span lang="en">Keyboard shortcuts</span></h2>
+  <p class="note"><span lang="pl">Większość jest taka sama jak w Code::Blocks. Na Macu klawisze F działają zwykle razem z klawiszem fn. Pełną listę ma program: menu Pomoc, Skróty klawiszowe.</span><span lang="en">Most are the same as in Code::Blocks. On a Mac the F keys usually work together with the fn key. The program has the full list: Help menu, Keyboard shortcuts.</span></p>
+  <div class="key-tables">
+    <table><thead><tr><th scope="col"><span lang="pl">Podstawy</span><span lang="en">Basics</span></th><th scope="col">Windows, Linux</th><th scope="col">Mac</th></tr></thead><tbody><tr><td><span lang="pl">Zbuduj i uruchom</span><span lang="en">Build and run</span></td><td><kbd>F9</kbd></td><td><kbd>⌘↩</kbd></td></tr><tr><td><span lang="pl">Zatrzymaj program</span><span lang="en">Stop the program</span></td><td><kbd>Shift+F9</kbd></td><td><kbd>⌘.</kbd></td></tr><tr><td><span lang="pl">Nowy plik</span><span lang="en">New file</span></td><td><kbd>Ctrl+N</kbd></td><td><kbd>⌘N</kbd></td></tr><tr><td><span lang="pl">Otwórz</span><span lang="en">Open</span></td><td><kbd>Ctrl+O</kbd></td><td><kbd>⌘O</kbd></td></tr><tr><td><span lang="pl">Zapisz</span><span lang="en">Save</span></td><td><kbd>Ctrl+S</kbd></td><td><kbd>⌘S</kbd></td></tr><tr><td><span lang="pl">Sprawdź testy</span><span lang="en">Check the tests</span></td><td><kbd>F6</kbd></td><td><kbd>F6</kbd></td></tr><tr><td><span lang="pl">Wszystkie polecenia</span><span lang="en">All commands</span></td><td><kbd>Ctrl+Shift+P</kbd></td><td><kbd>⌘⇧P</kbd></td></tr></tbody></table>
+    <table><thead><tr><th scope="col"><span lang="pl">Pisanie</span><span lang="en">Writing</span></th><th scope="col">Windows, Linux</th><th scope="col">Mac</th></tr></thead><tbody><tr><td><span lang="pl">Pokaż podpowiedzi</span><span lang="en">Show suggestions</span></td><td><span lang="pl"><kbd>Ctrl+Spacja</kbd></span><span lang="en"><kbd>Ctrl+Space</kbd></span></td><td><span lang="pl"><kbd>⌃Spacja</kbd></span><span lang="en"><kbd>⌃Space</kbd></span></td></tr><tr><td><span lang="pl">Uporządkuj kod</span><span lang="en">Tidy the code</span></td><td><kbd>Ctrl+Shift+I</kbd></td><td><kbd>⌘⇧I</kbd></td></tr><tr><td><span lang="pl">Zakomentuj linię</span><span lang="en">Comment out a line</span></td><td><kbd>Ctrl+Shift+C</kbd></td><td><kbd>⌘⇧C</kbd></td></tr><tr><td><span lang="pl">Powiel linię</span><span lang="en">Duplicate a line</span></td><td><kbd>Ctrl+D</kbd></td><td><kbd>⌘D</kbd></td></tr><tr><td><span lang="pl">Usuń linię</span><span lang="en">Delete a line</span></td><td><kbd>Ctrl+Shift+L</kbd></td><td><kbd>⌘⇧L</kbd></td></tr><tr><td><span lang="pl">Przenieś linię</span><span lang="en">Move a line</span></td><td><kbd>Alt+↑ ↓</kbd></td><td><kbd>⌥↑ ↓</kbd></td></tr><tr><td><span lang="pl">Większy lub mniejszy tekst</span><span lang="en">Larger or smaller text</span></td><td><kbd>Ctrl+= −</kbd></td><td><kbd>⌘= −</kbd></td></tr></tbody></table>
+    <table><thead><tr><th scope="col"><span lang="pl">Szukanie</span><span lang="en">Finding</span></th><th scope="col">Windows, Linux</th><th scope="col">Mac</th></tr></thead><tbody><tr><td><span lang="pl">Znajdź</span><span lang="en">Find</span></td><td><kbd>Ctrl+F</kbd></td><td><kbd>⌘F</kbd></td></tr><tr><td><span lang="pl">Zamień</span><span lang="en">Replace</span></td><td><kbd>Ctrl+R</kbd></td><td><kbd>⌘R</kbd></td></tr><tr><td><span lang="pl">Znajdź we wszystkich plikach</span><span lang="en">Find in all files</span></td><td><kbd>Ctrl+Shift+F</kbd></td><td><kbd>⌘⇧F</kbd></td></tr><tr><td><span lang="pl">Idź do linii</span><span lang="en">Go to a line</span></td><td><kbd>Ctrl+G</kbd></td><td><kbd>⌘G</kbd></td></tr><tr><td><span lang="pl">Idź do definicji</span><span lang="en">Go to a definition</span></td><td><kbd>F12</kbd></td><td><kbd>F12</kbd></td></tr><tr><td><span lang="pl">Następny błąd</span><span lang="en">Next error</span></td><td><kbd>Alt+F2</kbd></td><td><kbd>⌥F2</kbd></td></tr></tbody></table>
+    <table><thead><tr><th scope="col"><span lang="pl">Debugowanie</span><span lang="en">Debugging</span></th><th scope="col">Windows, Linux</th><th scope="col">Mac</th></tr></thead><tbody><tr><td><span lang="pl">Czerwona kropka</span><span lang="en">Red dot</span></td><td><kbd>F5</kbd></td><td><kbd>F5</kbd></td></tr><tr><td><span lang="pl">Debuguj lub kontynuuj</span><span lang="en">Debug or continue</span></td><td><kbd>F8</kbd></td><td><kbd>F8</kbd></td></tr><tr><td><span lang="pl">Następna linia</span><span lang="en">Next line</span></td><td><kbd>F7</kbd></td><td><kbd>F7</kbd></td></tr><tr><td><span lang="pl">Wejdź do funkcji</span><span lang="en">Step into a function</span></td><td><kbd>Shift+F7</kbd></td><td><kbd>⇧F7</kbd></td></tr><tr><td><span lang="pl">Wyjdź z funkcji</span><span lang="en">Step out of a function</span></td><td><kbd>Ctrl+F7</kbd></td><td><kbd>⌃F7</kbd></td></tr><tr><td><span lang="pl">Działaj do kursora</span><span lang="en">Run to the cursor</span></td><td><kbd>F4</kbd></td><td><kbd>F4</kbd></td></tr></tbody></table>
+  </div>
+</div></section>
+<a class="next" href="history"><span class="wrap"><span class="next-small"><span lang="pl">Następna strona</span><span lang="en">Next page</span></span><strong><span lang="pl">Historia C++</span><span lang="en">History of C++</span></strong></span></a>
+</main>
+
+<footer class="wrap">
+  <p>© <span data-year>2026</span> Dominik Pala</p>
+  <p><span lang="pl">Program open source na licencji GPL‑3.0. Projekt niezależny, niezwiązany z zespołem Code::Blocks.</span><span lang="en">Open source under the GPL‑3.0 licence. An independent project, not connected with the Code::Blocks team.</span></p>
+  <p><a href="https://github.com/dhdominiq/code-blocks" target="_blank" rel="noopener noreferrer"><span lang="pl">Kod źródłowy</span><span lang="en">Source code</span></a></p>
+</footer>
+</body>
+</html>
