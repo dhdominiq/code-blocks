@@ -21,3 +21,4 @@
 - Regułę `@view-transition` trzymać w `<style>` w nagłówku każdej podstrony: z pliku CSS przeglądarka wczytuje ją czasem za późno i przejście nie działa.
 - Poradnik (`docs/guide.html`) ma być prosty i bardzo zrozumiały: krótkie zdania, zwykłe słowa, nazwy przycisków i skróty dokładnie takie jak w programie (`src/renderer/src/commands.ts`). Zdjęcia robi `tools/film/shots.cjs`.
 - W najmniejszym oknie (820×540) nic nie może być ucięte, także przy debugowaniu: panele ustępują miejsca edytorowi, karta otwartego pliku jest zawsze widoczna. Pilnuje tego test w `tests/e2e/debug.spec.ts`. Edytor bez kreski kursora przy prawym brzegu.
+- Numery wersji jak w Apple: małe poprawki 1.3.1, 1.3.2, 1.3.3…; większe nowości 1.4, 1.5…; bardzo duże zmiany 2.0, 3.0…. Numer jest w `package.json`, wydanie robi tag `v…` na GitHubie.
