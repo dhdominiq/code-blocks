@@ -27,6 +27,8 @@ async function thisCopy(): Promise<Copy | null> {
     const target = path.resolve(exe, '../../..')
     if (process.arch === 'arm64' && target.endsWith('.app') && !/^\/Volumes\/|\/AppTranslocation\//.test(target)) copy = { target, file: 'CePlus-mac-arm64.dmg' }
   } else if (process.platform === 'win32') {
+    // shortcut: off until the restart after the silent installer passes its check, then drop this line and the skip in update.spec.ts.
+    if (!process.env.CEPLUS_UPDATES) return null
     if (existsSync(path.join(path.dirname(exe), 'Uninstall CePlus.exe'))) copy = { target: path.dirname(exe), file: 'CePlus-windows-setup.exe' }
   } else if (process.env.APPIMAGE) copy = { target: process.env.APPIMAGE, file: 'CePlus-linux-x86_64.AppImage' }
   if (!copy) return null

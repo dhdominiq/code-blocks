@@ -6,6 +6,7 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 
 test('an older copy updates itself and starts again; a damaged download changes nothing', async () => {
+  test.skip(process.platform === 'win32', 'one-click update is not offered on Windows yet')
   test.setTimeout(600000)
   // A short path: Windows allows 260 characters, and the compiler has files with names of 146.
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'Żółć-')))

@@ -27,3 +27,4 @@
 - Program przy starcie sprawdza na GitHubie, czy jest nowsza wersja (`newestVersion` w `src/main/index.ts`): komunikat raz na wersję, przycisk w dolnym pasku zostaje. Bez internetu i w trybie egzaminu nic nie pokazuje, a testy nie łączą się z siecią (`CEPLUS_UPDATES`).
 - Na dole podstron tylko zwykły link do następnej (`.next`), bez niebieskiego pola na całą szerokość i bez małego napisu „Następna strona”.
 - Aktualizacja w programie to jedno kliknięcie: pobiera, sprawdza, podmienia i uruchamia ponownie (`src/main/update.ts`), bez odsyłania na stronę, jeśli tylko się da. Błąd nigdy nie psuje obecnej wersji. Pilnuje tego `scripts/check-update.mjs` na trzech systemach.
+- Po każdej skończonej i sprawdzonej poprawce programu od razu wydawać nową wersję (numer w `package.json`, tag `v…`), bez pytania.
