@@ -14,7 +14,7 @@ function language(l) {
   if (before) { const now = at.getBoundingClientRect(); scrollBy({ top: now.top - before.top * (now.height / before.height), behavior: 'instant' }) }
 }
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
-for (const b of $('[data-lang]')) b.onclick = () => { const go = () => language(b.dataset.lang); if (document.startViewTransition && !calm.matches) document.startViewTransition(go); else go(); try { localStorage.setItem('lang', b.dataset.lang) } catch {} }
+for (const b of $('[data-lang]')) b.onclick = () => { const go = () => { language(b.dataset.lang); root.classList.remove('swap') }; if (calm.matches) go(); else { root.classList.add('swap'); setTimeout(go, 110) } try { localStorage.setItem('lang', b.dataset.lang) } catch {} }
 language(root.lang)
 
 // The mark of a row of buttons: where the chosen one is and how wide. Follows changes of size and language.
