@@ -7,7 +7,7 @@
 <img src="https://img.shields.io/badge/system-Mac%20%7C%20Windows%20%7C%20Linux-1450b4" alt="Mac, Windows i Linux">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licencja-GPL--3.0-1450b4" alt="Licencja GPL-3.0"></a>
 </p>
-<p align="center"><a href="https://dhdominiq.github.io/code-blocks/"><strong>Pobierz ze strony</strong></a></p>
+<p align="center"><a href="https://ceplus.dominikpala.com/"><strong>Pobierz ze strony</strong></a></p>
 
 ![Okno CePlus: program sumujący liczby i jego wynik w konsoli](docs/img/run-pl.webp)
 

@@ -1,0 +1,9 @@
+# Security headers for Cloudflare. The hash belongs to the inline script in index.html: change it together with the script.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-vEqfpylJbNVu9sZlfiQHZuhwSiRxAqp3MF3NuAsWu3g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
