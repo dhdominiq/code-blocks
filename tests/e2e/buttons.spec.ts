@@ -24,15 +24,17 @@ const picture = async (ide: Ide) => (await ide.calls()).length + (await ide.page
 /** Presses the buttons inside `area` one after another, each time from the same starting point. */
 async function pressAll(ide: Ide, area: string, setup: () => Promise<void>) {
   const { page } = ide
-  await setup()
   const find = () => page.locator(`${area} :is(button, summary, [role=switch]):not([disabled]):not([aria-disabled=true]):not([aria-selected=true]):not([aria-checked=true]):not([aria-current=true])`)
+  // A slow computer shows the area a moment after the command.
+  const begin = async () => { await setup(); await find().first().waitFor({ state: 'attached' }) }
+  await begin()
   const names = await find().evaluateAll((l) => l.map((e) => e.checkVisibility() ? (e.getAttribute('data-cmd') || e.getAttribute('aria-label') || (e.tagName === 'INPUT' ? e.closest('label') : e)?.textContent || '').trim() || '?' : ''))
   expect(names.length).toBeGreaterThan(0)
   const dead: string[] = []
   for (let i = 0; i < names.length; i++) await test.step(`${area} ${names[i]}`, async () => {
     if (!names[i]) return
     expect(names[i], `button ${i} in ${area} has no name`).not.toBe('?')
-    if (i) await setup()
+    if (i) await begin()
     const b = find().nth(i)
     if (!(await b.count())) return
     const before = await picture(ide)
