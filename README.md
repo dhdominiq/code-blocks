@@ -1,10 +1,19 @@
-# CePlus
+<p align="center"><img src="docs/img/icon.svg" width="112" height="112" alt="Ikona CePlus"></p>
+<h1 align="center">CePlus</h1>
+<p align="center"><strong>Edytor C i C++ do nauki.</strong> Działa jak Code::Blocks i otwiera te same projekty, tylko łatwiej się w nim odnaleźć.</p>
+<p align="center">
+<a href="https://github.com/dhdominiq/code-blocks/releases/latest"><img src="https://img.shields.io/github/v/release/dhdominiq/code-blocks?label=wersja&color=1450b4" alt="Najnowsza wersja"></a>
+<a href="https://github.com/dhdominiq/code-blocks/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/dhdominiq/code-blocks/build.yml?branch=main&label=testy" alt="Wynik testów"></a>
+<img src="https://img.shields.io/badge/system-Mac%20%7C%20Windows%20%7C%20Linux-1450b4" alt="Mac, Windows i Linux">
+<a href="LICENSE"><img src="https://img.shields.io/badge/licencja-GPL--3.0-1450b4" alt="Licencja GPL-3.0"></a>
+</p>
+<p align="center"><a href="https://dhdominiq.github.io/code-blocks/"><strong>Pobierz ze strony</strong></a></p>
 
-**Edytor C i C++ do nauki.** Działa jak Code::Blocks i otwiera te same projekty, tylko łatwiej się w nim odnaleźć.
+![Okno CePlus: program sumujący liczby i jego wynik w konsoli](docs/img/run-pl.webp)
 
 *A simple, modern C and C++ IDE for learners. It works like Code::Blocks and opens the same projects. The interface is available in Polish and English.*
 
-**Film (półtorej minuty):** [po polsku](docs/video/CePlus-demo-pl.mp4) · [in English](docs/video/CePlus-demo-en.mp4)
+**Film (półtorej minuty):** [po polsku](docs/video/CePlus-demo-pl.mp4) i [in English](docs/video/CePlus-demo-en.mp4)
 
 ## Co umie
 
@@ -38,7 +47,7 @@
 
 | System | Plik | Kompilator |
 |---|---|---|
-| Windows 10/11 (64-bit) | `…-windows-setup.exe` albo `…-windows.zip` bez instalacji | w zestawie |
+| Windows 10/11 (64-bit) | `CePlus-windows-setup.exe` albo `CePlus-windows.zip` bez instalacji | w zestawie |
 | Linux (64-bit) | `.deb` albo `.AppImage` | `sudo apt install g++ gdb` (pakiet `.deb` doda je sam) |
 | macOS (Apple Silicon) | `.dmg` | narzędzia Apple, program pomoże je zainstalować |
 

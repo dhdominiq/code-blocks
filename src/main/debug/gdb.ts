@@ -227,7 +227,8 @@ export class GdbDebugger implements Debugger {
     }
     const has = +(r.data.numchild ?? 0) > 0 || r.data.has_more === '1' || r.data.dynamic === '1'
     let value = String(r.data.value ?? '')
-    if (has || /^[{[]/.test(value)) value = await this.plain(expr).catch(() => value)
+    // GDB prints a reference to an object as a bare address, so it is asked for the object itself.
+    if (has || /^[{[]/.test(value)) value = await this.plain(/&$/.test(type) ? `*&(${expr})` : expr).catch(() => value)
     return { name, value: tidyValue(value), type: tidyType(type), ref: has && !isText(type) ? this.ref({ kind: 'var', name: id }) : 0 }
   }
 

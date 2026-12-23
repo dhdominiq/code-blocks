@@ -9,3 +9,5 @@
 - Nazwy instalatorów bez numeru wersji, bo strona linkuje do `releases/latest/download/...`.
 - Strona w `docs/`: polski i angielski obok siebie w HTML, bez zewnętrznych skryptów. Fakty o C++ tylko ze źródłem.
 - Testów `npm test` i `npm run test:e2e` nie uruchamiać jednocześnie, bo przeciążają komputer i dają fałszywe błędy.
+- Strona skaluje się z ekranem: rozmiary w `docs/style.css` w `rem`, sprawdzać też 2560 px (monitor Dominika). Zdjęcia programu bez uciętych napisów na krawędziach.
+- Nazwa w filmach wymawiana po ludzku: po polsku zapis „Ceplus”, po angielsku „See Plus” (`tools/film/scenes.json`). Film zawsze w języku strony.

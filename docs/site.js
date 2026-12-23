@@ -37,6 +37,20 @@ for (const c of $('.era code')) {
   c.replaceChildren(...out, text.slice(at))
 }
 
+// What happens when a program reads past the end of a list.
+const memory = document.querySelector('[data-memory]'); let cell = 7, way = 'plain'
+function read() {
+  const value = $('[data-cell]', memory)[cell].dataset.value, result = value ? 'fine' : way
+  for (const b of $('[data-cell]', memory)) b.setAttribute('aria-pressed', String(Number(b.dataset.cell) === cell))
+  for (const b of $('[data-way]', memory)) b.setAttribute('aria-pressed', String(b.dataset.way === way))
+  memory.querySelector('[data-call]').textContent = way === 'at' ? `.at(${cell})` : `[${cell}]`
+  memory.querySelector('[data-number]').textContent = value ?? ''
+  for (const p of $('[data-result]', memory)) p.hidden = p.dataset.result !== result
+}
+for (const b of $('[data-cell]', memory)) b.onclick = () => { cell = Number(b.dataset.cell); read() }
+for (const b of $('[data-way]', memory)) b.onclick = () => { way = b.dataset.way; read() }
+read()
+
 // Trying out the installation: the icon can be dragged, or moved with Enter.
 const box = document.querySelector('[data-dmg]'), icon = box.querySelector('[data-drag]'), drop = box.querySelector('[data-drop]')
 let from = null, moved = false

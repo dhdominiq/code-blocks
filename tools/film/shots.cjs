@@ -16,7 +16,7 @@ const one = async (lang) => {
   const shot = async (n) => { await page.mouse.move(2, 2); await wait(500); await page.screenshot({ path: path.join(root, `${n}-${lang}.png`) }) }
   await until(() => window.__ceplus?.state().ready && window.__ceplus.state().tools)
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1280, 800)); await wait(400)
-  await shot('start'); await page.keyboard.press('Escape')
+  await page.locator('.launcher').screenshot({ path: path.join(root, `start-${lang}.png`) }); await page.keyboard.press('Escape')
   await send('openPath', main); await until(() => window.__ceplus.state().lsp === 'on'); await wait(800); await send('command', 'run.buildRun')
   await until(() => window.__ceplus.console().includes('108') && !window.__ceplus.state().running); await shot('run')
   await page.keyboard.press('ControlOrMeta+g'); await page.keyboard.type('10'); await page.keyboard.press('Enter'); await wait(300); await send('command', 'debug.breakpoint'); await send('command', 'debug.start')
