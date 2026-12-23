@@ -1,0 +1,23 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		CE0000000000000000000001 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2700; }; buildConfigurationList = CE0000000000000000000006; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, pl, Base); mainGroup = CE0000000000000000000002; productRefGroup = CE0000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (CE0000000000000000000005); };
+		CE0000000000000000000002 = {isa = PBXGroup; children = (CE000000000000000000000A, CE000000000000000000000B, CE000000000000000000000C, CE000000000000000000000D, CE0000000000000000000003); sourceTree = "<group>"; };
+		CE0000000000000000000003 = {isa = PBXGroup; children = (CE0000000000000000000004); name = Products; sourceTree = "<group>"; };
+		CE0000000000000000000004 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CePlus.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CE000000000000000000000A = {isa = PBXFileReference; lastKnownFileType = folder; path = src; sourceTree = "<group>"; };
+		CE000000000000000000000B = {isa = PBXFileReference; lastKnownFileType = folder; path = tests; sourceTree = "<group>"; };
+		CE000000000000000000000C = {isa = PBXFileReference; lastKnownFileType = text.json; path = package.json; sourceTree = "<group>"; };
+		CE000000000000000000000D = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		CE0000000000000000000005 = {isa = PBXNativeTarget; buildConfigurationList = CE0000000000000000000007; buildPhases = (CE0000000000000000000008); buildRules = (); dependencies = (); name = CePlus; productName = CePlus; productReference = CE0000000000000000000004; productType = "com.apple.product-type.application"; };
+		CE0000000000000000000008 = {isa = PBXShellScriptBuildPhase; alwaysOutOfDate = 1; buildActionMask = 2147483647; files = (); inputPaths = (); name = "Build CePlus"; outputPaths = ("$(TARGET_BUILD_DIR)/CePlus.app/Contents/Info.plist"); runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/sh; shellScript = "exec \"$SRCROOT/scripts/xcode.sh\"\n"; };
+		CE0000000000000000000006 = {isa = XCConfigurationList; buildConfigurations = (CE0000000000000000000010); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		CE0000000000000000000007 = {isa = XCConfigurationList; buildConfigurations = (CE0000000000000000000011); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		CE0000000000000000000010 = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = macosx; MACOSX_DEPLOYMENT_TARGET = 12.0; }; name = Release; };
+		CE0000000000000000000011 = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_NAME = CePlus; ALWAYS_SEARCH_USER_PATHS = NO; PRODUCT_BUNDLE_IDENTIFIER = org.ceplus.ide; CODE_SIGNING_ALLOWED = NO; ENABLE_USER_SCRIPT_SANDBOXING = NO; GENERATE_INFOPLIST_FILE = NO; ONLY_ACTIVE_ARCH = YES; SUPPORTED_PLATFORMS = macosx; }; name = Release; };
+	};
+	rootObject = CE0000000000000000000001;
+}

@@ -328,4 +328,4 @@ export const tidyType = (t: string) =>
     .replace(/std::/g, '').replace(/ >/g, '>')
 
 export const tidyValue = (v: string) =>
-  v.replace(/std::(?:__debug::|__cxx11::)?\w+(?:<[^{=]*>)? (?:of length|with) (\d+)(?: elements?)?(?:, capacity \d+)?(?: = )?/g, (_, n) => (n === '0' ? '{}' : ''))
+  v.replace(/^@0x[0-9a-f]+: /, '').replace(/std::(?:__debug::|__cxx11::)?\w+(?:<[^{=]*>)? (?:of length|with) (\d+)(?: elements?)?(?:, capacity \d+)?(?: = )?/g, (_, n) => (n === '0' ? '{}' : ''))

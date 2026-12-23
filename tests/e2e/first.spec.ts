@@ -86,6 +86,6 @@ test('work from the first version of the course is carried over', async ({ ide }
   expect(ide.read('Kurs/05-for.cpp')).toContain('moje rozwiazanie')
   await ide.menu('help.about')
   await expect(ide.page.getByRole('dialog')).toContainText('© 2026 Dominik Pala')
-  await expect(ide.page.getByRole('dialog')).toContainText('CePlus 1.2.0')
+  await expect(ide.page.getByRole('dialog')).toContainText(`CePlus ${JSON.parse(fs.readFileSync('package.json', 'utf8')).version}`)
   if (process.env.CEPLUS_SHOTS) await ide.page.screenshot({ path: `${process.env.CEPLUS_SHOTS}/about.png` })
 })

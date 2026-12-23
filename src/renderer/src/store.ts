@@ -163,7 +163,7 @@ export function sessionOf(s: App): Session {
   const open = s.previous && !s.docs.length && !s.projects.length ? s.previous
     : { files: s.docs.map((d) => d.path), active: s.active, projects: s.projects.map((p) => p.file), activeProject: s.activeProject }
   return {
-    files: open.files, active: open.active, projects: open.projects, activeProject: open.activeProject,
+    folder: s.folder, files: open.files, active: open.active, projects: open.projects, activeProject: open.activeProject,
     target: s.target, recent: s.recent, breakpoints: s.breakpoints, bookmarks: s.bookmarks, watches: s.watches
   }
 }

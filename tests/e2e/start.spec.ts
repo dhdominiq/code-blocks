@@ -184,3 +184,37 @@ test('going back, to a file and to a function; encoding and line ends from the s
   await page.getByRole('menuitem', { name: 'Windows-1250' }).click()
   await expect.poll(() => fs.readFileSync(b)[3]).toBe(0xbf)
 })
+
+test('the chosen folder is where the work is saved, also after the next start', async ({ ide }) => {
+  const dir = path.join(ide.work, 'Moje programy')
+  fs.mkdirSync(path.join(dir, 'Lekcja 1'), { recursive: true })
+  await ide.start({ startScreen: 'ask' })
+  const { page } = ide
+  await ide.answer([dir])
+  await page.click('[data-start=folder]')
+  await expect(page.locator('.launcher')).toHaveCount(0)
+  await expect(page.locator('.side')).toContainText('Folder: Moje programy')
+  await ide.fresh()
+  await page.keyboard.press('ControlOrMeta+s')
+  await expect(page.locator('[data-save=dir]')).toHaveValue(dir)
+  await ide.saveAs('pierwszy')
+  expect(fs.existsSync(path.join(dir, 'pierwszy.cpp'))).toBe(true)
+  // A file from a folder inside does not move the work elsewhere.
+  await ide.openAndWait(ide.write(path.join('Moje programy', 'Lekcja 1', 'a.cpp'), 'int main() {}\n'))
+  expect(await ide.state((s) => s.folder)).toBe(dir)
+  await page.waitForTimeout(700)
+  await ide.app.close()
+  await ide.start()
+  expect(await ide.state((s) => s.folder)).toBe(dir)
+  await expect(ide.page.locator('.launcher-list')).toContainText('Moje programy')
+})
+
+test('an empty folder opens with a program ready for typing', async ({ ide }) => {
+  const dir = path.join(ide.work, 'Pusty')
+  fs.mkdirSync(dir)
+  await ide.start({ startScreen: 'ask' })
+  await ide.answer([dir])
+  await ide.page.click('[data-start=folder]')
+  await expect.poll(() => ide.state((s) => s.docs.length)).toBe(1)
+  expect(fs.readdirSync(dir)).toEqual([])
+})

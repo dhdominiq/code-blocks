@@ -42,7 +42,7 @@ export const COMMANDS: Command[] = [
   { id: 'file.quick', keys: ['Mod+N'], run: () => a.quickProgram() },
   { id: 'file.new', keys: ['Mod+Shift+N'], run: () => set({ dialog: { kind: 'new' } }) },
   { id: 'file.open', keys: ['Mod+O'], run: async () => { for (const p of await api.openDialog('open', get().folder ?? undefined)) await a.openPath(p) } },
-  { id: 'file.openFolder', run: async () => { const [d] = await api.openDialog('folder', get().folder ?? undefined); if (d) set({ folder: d, side: 'files', sideOpen: true }) } },
+  { id: 'file.openFolder', run: async () => { const [d] = await api.openDialog('folder', get().folder ?? undefined); if (d) void a.openFolder(d) } },
   { id: 'file.save', keys: ['Mod+S'], run: () => a.save(), on: hasFile },
   { id: 'file.saveAs', run: () => a.saveAs(), on: hasFile },
   { id: 'file.saveAll', keys: ['Mod+Shift+S'], run: () => a.saveAll(), on: hasFile },

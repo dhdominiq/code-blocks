@@ -1,0 +1,11 @@
+# CePlus: trwałe zasady
+
+- Wysokości linii w stylach są całkowite i parzyste (tekst 14/20), inaczej ikona i napis rozjeżdżają się o piksel.
+- Nazwy klawiszy w interfejsie zawsze przez `keyLabel(...)`: na Macu ⌘↩, gdzie indziej F9.
+- Pasek narzędzi i menu mają się mieścić w oknie 820×540, po polsku i po angielsku.
+- Ikonę zmienia się tylko w `tools/icon/make.py` (i w `Logo` w `ui/Icon.tsx`). Pliki w `build/`, `resources/icon.png` i `docs/img/icon.svg` są z niej generowane.
+- Otwarty folder jest miejscem pracy: tam trafiają nowe pliki i ten folder wraca przy następnym starcie.
+- Program ma się przedstawiać jako CePlus, nigdy jako Electron.
+- Nazwy instalatorów bez numeru wersji, bo strona linkuje do `releases/latest/download/...`.
+- Strona w `docs/`: polski i angielski obok siebie w HTML, bez zewnętrznych skryptów. Fakty o C++ tylko ze źródłem.
+- Testów `npm test` i `npm run test:e2e` nie uruchamiać jednocześnie, bo przeciążają komputer i dają fałszywe błędy.

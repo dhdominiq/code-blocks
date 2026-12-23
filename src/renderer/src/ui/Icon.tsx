@@ -17,11 +17,15 @@ export function fileIcon(path: string): IconName {
 export const FileIcon = ({ path }: { path: string }) => <Icon name={fileIcon(path)} />
 
 export function Logo({ size = 24 }: { size?: number }) {
+  // The same numbers as in tools/icon/make.py.
   return (
     <svg width={size} height={size} viewBox="0 0 1024 1024" aria-hidden="true">
-      <rect x="64" y="64" width="896" height="896" rx="200" fill="#1f5fbf" />
-      <path d="M572 346a214 214 0 1 0 0 332" fill="none" stroke="#fff" strokeWidth="98" />
-      <path d="M562 424v176M474 512h176M762 424v176M674 512h176" stroke="#ffc83d" strokeWidth="60" />
+      <linearGradient id="logo-tile" x2="0" y2="1"><stop stopColor="#2f74e0" /><stop offset="1" stopColor="#174fa8" /></linearGradient>
+      <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#logo-tile)" />
+      <g fill="none" strokeLinecap="round">
+        <path d="M561.5 334.2a212 212 0 1 0 0 355.6" stroke="#fff" strokeWidth="104" />
+        <path d="M569 459v106M516 512h106M764 459v106M711 512h106" stroke="#ffc83d" strokeWidth="52" />
+      </g>
     </svg>
   )
 }

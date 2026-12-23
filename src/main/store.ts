@@ -4,7 +4,7 @@ import path from 'node:path'
 import { DEFAULT_SETTINGS, type Session, type Settings } from '../shared/types'
 
 const EMPTY: Session = {
-  files: [], active: null, projects: [], activeProject: null, target: {}, recent: [], breakpoints: {}, bookmarks: {}, watches: []
+  folder: null, files: [], active: null, projects: [], activeProject: null, target: {}, recent: [], breakpoints: {}, bookmarks: {}, watches: []
 }
 
 function load<T extends object>(name: string, fallback: T): T {

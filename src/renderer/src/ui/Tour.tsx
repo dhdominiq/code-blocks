@@ -87,7 +87,7 @@ function Step({ n }: { n: number }) {
       {hole && <div className="tour-hole" style={{ left: hole.left - 3, top: hole.top - 3, width: hole.width + 6, height: hole.height + 6 }} />}
       <div className="tour-box" role="dialog" aria-modal="true" aria-label={t(s.title)} ref={box} style={pos ?? { visibility: 'hidden' }}>
         <h2>{t(s.title)}</h2>
-        <p>{t(s.text, keyLabel('file.save'))}</p>
+        <p>{t(s.text, keyLabel('file.save'), keyLabel('run.buildRun'))}</p>
         <div className="tour-end">
           <small>{n + 1} / {STEPS.length}</small>
           {!last && <button className="btn small" onClick={end} data-tour="skip">{t('tourSkip')}</button>}

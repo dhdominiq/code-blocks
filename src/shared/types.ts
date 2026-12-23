@@ -215,6 +215,8 @@ export interface DirEntry {
 }
 
 export interface Session {
+  /** The folder the user works in. */
+  folder: string | null
   files: string[]
   active: string | null
   projects: string[]

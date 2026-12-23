@@ -19,7 +19,9 @@ const pickFiles = async () => {
 }
 const pickFolder = async () => {
   const [d] = await api.openDialog('folder')
-  if (d) set({ dialog: null, folder: d, side: 'files', sideOpen: true })
+  if (!d) return
+  close()
+  await a.openFolder(d)
 }
 
 function Actions() {
@@ -44,7 +46,7 @@ function Recent({ max }: { max: number }) {
   const t = useT()
   const recent = useApp((s) => s.recent)
   if (!recent.length) return <p className="empty">{t('noRecentYet')}</p>
-  return <>{recent.slice(0, max).map((p) => <button key={p} className="row recent" title={p} onClick={() => { close(); void a.openPath(p) }}><FileIcon path={p} /><span>{basename(p)}</span><small>{dirname(p)}</small></button>)}</>
+  return <>{recent.slice(0, max).map((p) => <button key={p} className="row recent" title={p} onClick={() => { close(); void a.openPath(p) }}>{/\.[^.]+$/.test(basename(p)) ? <FileIcon path={p} /> : <Icon name="folder" />}<span>{basename(p)}</span><small>{dirname(p)}</small></button>)}</>
 }
 
 /** Opens with the program and asks what to work on, like the start pages of other IDEs. */

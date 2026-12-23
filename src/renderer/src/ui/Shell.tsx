@@ -142,7 +142,7 @@ export function TitleBar() {
   useEffect(() => { document.title = active ? `${basename(active)} · CePlus` : 'CePlus' }, [active])
   return (
     <header className={isMac ? 'titlebar mac' : 'titlebar'}>
-      {!isMac && <><span className="logo"><Logo size={19} /></span><MenuBar /></>}
+      {!isMac && <><span className="logo"><Logo size={20} /></span><MenuBar /></>}
       <span className="title">{title}</span>
     </header>
   )
@@ -251,7 +251,7 @@ export function Tabs() {
   const docs = useApp((s) => s.docs)
   const active = useApp((s) => s.active)
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => { box.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }, [active, docs.length])
+  useEffect(() => { box.current?.querySelector('.tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }, [active, docs.length])
   if (!docs.length) return null
   const names = docs.map((d) => basename(d.path))
   const move = (from: string, to: string) => set((s) => {
@@ -315,7 +315,7 @@ export function StatusBar() {
   return (
     <footer className={`status ${kind}`}>
       <span className="state" role="status"><i />{text}</span>
-      <button onClick={() => a.show('problems')} title={t('problems')}>{t('errors', errors)}{'  '}{t('warningsN', warns)}</button>
+      <button onClick={() => a.show('problems')} title={t('problems')}><span>{t('errors', errors)}</span><span>{t('warningsN', warns)}</span></button>
       <span className="grow" />
       {s.settings.examMode && <button className="exam" title={t('examNote')} onClick={() => run(s.settings.exam ? 'exam.open' : 'view.exam')}>{t('examOn')}</button>}
       {doc && <span>{t('line', s.cursor.line, s.cursor.col)}</span>}

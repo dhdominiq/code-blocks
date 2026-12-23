@@ -36,7 +36,7 @@ export const LESSONS: Lesson[] = [
     task: ['Dopisz polecenie, które w drugiej linii wypisze: Uczę się C++', 'Add an instruction that prints on the second line: I am learning C++'],
     hint: ['Skopiuj linię z cout i zmień tekst w cudzysłowie. Pamiętaj o średniku na końcu.', 'Copy the line with cout and change the text in quotes. Remember the semicolon at the end.'],
     files: (p) => [{ name: '01-start.cpp', text: `// ${p('To jest komentarz: kompilator go pomija, jest dla ludzi.', 'This is a comment: the compiler skips it, it is for people.')}
-// ${p('Naciśnij F9, aby uruchomić program i zobaczyć wynik w konsoli.', 'Press F9 to run the program and see the result in the console.')}
+// ${p('Naciśnij Uruchom, aby zobaczyć wynik w konsoli.', 'Press Run to see the result in the console.')}
 
 #include <iostream>     // ${p('daje dostęp do cout i cin', 'gives access to cout and cin')}
 

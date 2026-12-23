@@ -20,7 +20,7 @@ export function Modal({ children, onClose, className = '', label }: { children: 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
     const box = ref.current!
-    if (!box.contains(document.activeElement)) (box.querySelector<HTMLElement>('[data-first], input, select, .btn') ?? box).focus()
+    if (!box.contains(document.activeElement)) (box.querySelector<HTMLElement>('[data-first], input:not([type=checkbox]), select, .btn') ?? box).focus()
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation()

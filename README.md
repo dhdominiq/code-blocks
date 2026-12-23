@@ -4,12 +4,12 @@
 
 *A simple, modern C and C++ IDE for learners. It works like Code::Blocks and opens the same projects. The interface is available in Polish and English.*
 
-**Film (niecałe 2,5 minuty):** [po polsku](docs/video/CePlus-demo-pl.mp4) · [in English](docs/video/CePlus-demo-en.mp4)
+**Film (półtorej minuty):** [po polsku](docs/video/CePlus-demo-pl.mp4) · [in English](docs/video/CePlus-demo-en.mp4)
 
 ## Co umie
 
 **To, co znasz z Code::Blocks**
-- Okno startowe: nowy projekt, nowy plik, otwarcie z dysku albo powrót do ostatniej pracy
+- Okno startowe: nowy projekt, nowy plik, otwarcie pliku albo folderu, powrót do ostatniej pracy. W otwartym folderze zapisują się nowe pliki, a program pamięta go przy następnym starcie
 - `Ctrl+S` zapisuje nowy plik pod wybraną nazwą, jako `.cpp`. Plik bez nazwy nie ginie nawet po awarii
 - Projekty `.cbp` i `.workspace`: otwiera je i zapisuje tak, że nadal działają w Code::Blocks 25.03
 - Te same skróty: `F9` zbuduj i uruchom, `Ctrl+F9` zbuduj, `F8` debuguj, `F7` następna linia, `F5` punkt przerwania, `F4` do kursora
@@ -55,12 +55,16 @@ npm run build && npm run test:e2e
 npm run dist          # instalatory w folderze dist/
 ```
 
+**Xcode:** otwórz `CePlus.xcodeproj` i naciśnij ▶. Powstanie i uruchomi się `CePlus.app`. Potrzebne są Node.js i Xcode 26 lub nowszy (ikona ma warstwy dla jasnego, ciemnego, przezroczystego i barwionego wyglądu).
+
 | Folder | Zawartość |
 |---|---|
 | `src/shared` | typy, objaśnienia błędów, szablony |
 | `src/main` | pliki, format `.cbp`, budowanie, uruchamianie, debuggery (GDB i LLDB), clangd |
 | `src/renderer` | interfejs |
 | `tests/unit`, `tests/e2e` | testy, w tym naciśnięcie każdego przycisku i każdego polecenia z menu |
-| `tools/film` | nagrywanie filmów: `voice.py`, `record.cjs`, `compose.py` |
+| `tools/film` | filmy (`voice.py`, `record.cjs`, `compose.py`) i zrzuty na stronę (`shots.cjs`) |
+| `tools/icon` | `make.py` rysuje ikonę dla wszystkich systemów i dla strony |
+| `docs` | strona internetowa z pobieraniem, filmami i historią C++ |
 
 Uzasadnienie decyzji: [docs/DECYZJE.md](docs/DECYZJE.md). © 2026 Dominik Pala. Licencja: GPL-3.0, tak jak Code::Blocks. Projekt niezależny, niezwiązany z zespołem Code::Blocks. Użyte składniki: [THIRD-PARTY.md](THIRD-PARTY.md).

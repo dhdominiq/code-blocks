@@ -25,17 +25,20 @@ fileAssociations:
   - { ext: cpp, name: C++ source, role: Editor }
   - { ext: c, name: C source, role: Editor }
 win:
+  icon: build/icon.ico
   files: ['!**/node_modules/node-pty/prebuilds/{darwin-x64,darwin-arm64,win32-arm64}/**', out/**, package.json, LICENSE]
   extraResources: [{ from: vendor/win32-x64, to: . }]
   target: [{ target: nsis, arch: x64 }, { target: zip, arch: x64 }]
-  artifactName: CePlus-${version}-windows.${ext}
+  artifactName: CePlus-windows.${ext}
 nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
   installerLanguages: [pl_PL, en_US]
-  artifactName: CePlus-${version}-windows-setup.${ext}
+  artifactName: CePlus-windows-setup.${ext}
 mac:
+  # Layers for macOS 26 and newer: light, dark, clear and tinted. Needs Xcode 26; an ordinary icon for older systems is made from it too.
+  icon: build/icon.icon
   files: ['!**/node_modules/node-pty/prebuilds/{win32-x64,win32-arm64}/**', out/**, package.json, LICENSE]
   extraResources: [{ from: 'vendor/darwin-${arch}', to: . }]
   category: public.app-category.developer-tools
@@ -43,13 +46,14 @@ mac:
   # Ad-hoc signature: enough to run, but macOS asks for confirmation on the first start.
   identity: '-'
   hardenedRuntime: false
-  artifactName: CePlus-${version}-mac-${arch}.${ext}
+  artifactName: CePlus-mac-${arch}.${ext}
 linux:
+  icon: build/icons
   files: ['!**/node_modules/node-pty/prebuilds/**', out/**, package.json, LICENSE]
   extraResources: [{ from: vendor/linux-x64, to: . }]
   category: Development
   target: [{ target: AppImage }, { target: deb }]
-  artifactName: CePlus-${version}-linux-${arch}.${ext}
+  artifactName: CePlus-linux-${arch}.${ext}
   maintainer: Dominik Pala
   synopsis: Friendly C and C++ IDE
 deb:

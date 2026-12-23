@@ -15,9 +15,9 @@ describe('debugging', () => {
     expect(ctx.tools.debugger, 'a debugger must be installed').not.toBeNull()
     const f = write('dbg.cpp', [
       '#include <iostream>', '#include <vector>', '#include <string>', 'struct P { int x; double y; };',
-      'int kwadrat(int n) {', '  int w = n * n;', '  return w;', '}',
+      'int kwadrat(int n, const std::vector<int>& lista, const std::string& tekst, const P& punkt) {', '  int w = n * n;', '  return w;', '}',
       'int main() {', '  std::vector<int> v = {1, 2, 3};', '  std::string s = "abc";', '  P p = {4, 1.5};', '  int suma = 0;',
-      '  for (int i = 0; i < 3; i++) {', '    suma += kwadrat(v[i]);', '  }', '  int z = 0; std::cin >> z;', '  std::cout << "wynik " << suma + p.x + z << s << std::endl;', '  return 5;', '}', ''
+      '  for (int i = 0; i < 3; i++) {', '    suma += kwadrat(v[i], v, s, p);', '  }', '  int z = 0; std::cin >> z;', '  std::cout << "wynik " << suma + p.x + z << s << std::endl;', '  return 5;', '}', ''
     ].join('\n'))
     const b = await single(f)
     expect(b.ok, log).toBe(true)
@@ -62,6 +62,12 @@ describe('debugging', () => {
     s = await until('stopped')
     expect(s.frames[0].name).toContain('kwadrat')
     expect(s.frames[1].line).toBe(15)
+    // What a function gets by reference reads like the variable itself, not like an address.
+    const inside = Object.fromEntries((await d.variables(s.frames[0].id)).map((v) => [v.name, v]))
+    expect(inside.lista.value).toBe(by.v.value)
+    expect((await d.children(inside.lista.ref)).filter((c) => /\d/.test(c.name)).map((c) => c.value)).toEqual(['1', '2', '3'])
+    expect(inside.tekst.value).toBe('"abc"')
+    expect(inside.punkt.value).toBe(by.p.value)
     await d.action('stepOut')
     s = await until('stopped')
     expect(s.frames[0].name).toBe('main')

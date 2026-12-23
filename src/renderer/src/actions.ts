@@ -20,6 +20,8 @@ const remember = (p: string) => set((s) => ({ recent: [p, ...s.recent.filter((x)
 /** Files that have no name yet. They live in the program's own folder. */
 const drafts = new Set<string>()
 
+const inside = (p: string, dir: string | null) => !!dir && samePath(p.slice(0, dir.length), dir) && /[\\/]/.test(p.slice(dir.length, dir.length + 1) || dir.slice(-1))
+
 const LIBRARY = /[\\/](include[\\/]c\+\+|MacOSX[^\\/]*\.sdk|lib[\\/]gcc|mingw(32|64)?[\\/]include|usr[\\/]include)[\\/]/i
 
 export async function openPath(path: string, quiet = false): Promise<boolean> {
@@ -46,10 +48,20 @@ export async function openPath(path: string, quiet = false): Promise<boolean> {
     return true
   } catch (e) {
     const msg = (e as Error).message
+    if (/not-a-file/.test(msg)) return openFolder(path)
     if (!quiet) toast(/ENOENT/.test(msg) ? t('missing', path) : /binary/.test(msg) ? t('binary', basename(path)) : /too-large/.test(msg) ? t('tooLarge', basename(path)) : t('openFailed', basename(path)), 'error')
     if (/ENOENT/.test(msg)) set((s) => ({ recent: s.recent.filter((x) => x !== path) }))
     return false
   }
+}
+
+/** From now on new files are saved here, and the Files panel shows it. */
+export async function openFolder(path: string): Promise<boolean> {
+  set({ folder: path, side: 'files', sideOpen: true })
+  remember(path)
+  // An empty folder means a new start: a program ready for typing instead of an empty window.
+  if (!get().docs.length && !(await api.listDir(path).catch(() => [])).some((e) => e.dir || isCode(e.name) || /\.(cbp|workspace)$/i.test(e.name))) await quickProgram()
+  return true
 }
 
 async function convertToUtf8(path: string) {
@@ -62,7 +74,8 @@ export function activate(path: string | null) {
   ed.showModel(path)
   const p = projectOf(path)
   if (p && p.file !== get().activeProject) set({ activeProject: p.file })
-  if (path && !p && isCode(path) && !LIBRARY.test(path) && !drafts.has(path)) set({ folder: dirname(path) })
+  // A file from inside the chosen folder does not change where the user works.
+  if (path && !p && isCode(path) && !LIBRARY.test(path) && !drafts.has(path) && !inside(path, get().folder)) set({ folder: dirname(path) })
   void refreshSymbols()
   void loadTests()
 }
@@ -903,6 +916,8 @@ export async function start() {
   ed.applySettings()
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(); ed.applySettings() })
   const tools = api.getToolchain().then((x) => set({ tools: x }))
+  // The folder may have been deleted, or be on a drive that is not there today.
+  if (session.folder && (await api.listDir(session.folder).catch(() => null))) set({ folder: session.folder })
   const known = session.files.length + session.recent.length + session.projects.length > 0
   // An exam in progress goes straight back to its files.
   const askFirst = settings.startScreen === 'ask' && !settings.exam && !given.length

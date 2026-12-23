@@ -3,6 +3,7 @@ import { explain } from '../../../shared/explain'
 import * as a from '../actions'
 import { basename } from '../api'
 import * as con from '../console'
+import { keyLabel } from '../commands'
 import { useT } from '../i18n'
 import { set, useApp, type BottomTab } from '../store'
 import { Icon, type IconName } from './Icon'
@@ -46,7 +47,7 @@ function Console({ visible }: { visible: boolean }) {
   return (
     <div className="console" style={{ display: visible ? undefined : 'none' }}>
       <div ref={ref} className="console-host" />
-      {!used && <p className="empty over">{t('consoleIdle')}</p>}
+      {!used && <p className="empty over">{t('consoleIdle', keyLabel('run.buildRun'))}</p>}
     </div>
   )
 }

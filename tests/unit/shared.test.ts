@@ -113,6 +113,7 @@ describe('gdb interface', () => {
     expect(tidyType('std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, int, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, int> > >')).toBe('map<string, int>')
     expect(tidyValue('std::vector of length 3, capacity 4 = {1, 2, 3}')).toBe('{1, 2, 3}')
     expect(tidyValue('std::vector of length 0, capacity 0')).toBe('{}')
+    expect(tidyValue('@0x7ffe10: std::vector of length 2, capacity 2 = {1, 2}')).toBe('{1, 2}')
     expect(tidyValue('std::map with 2 elements = {["a"] = 1, ["b"] = 2}')).toBe('{["a"] = 1, ["b"] = 2}')
   })
 })
