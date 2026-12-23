@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-title="CePlus - darmowy edytor C++ do nauki" data-about="Darmowy edytor C i C++ z debugerem, kursem i zadaniami maturalnymi. Otwiera projekty Code::Blocks. Na Maca, Windowsa i Linuksa.">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="A free C and C++ editor with a debugger, a course and exam tasks. Opens Code::Blocks projects. For Mac, Windows and Linux.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:title" content="CePlus - free C++ editor for learning">
-<meta property="og:description" content="A free C and C++ editor with a debugger, a course and exam tasks. For Mac, Windows and Linux.">
+<meta property="og:description" content="A free C and C++ editor with a debugger, a course and exam tasks. Opens Code::Blocks projects. For Mac, Windows and Linux.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ceplus.dominikpala.com/">
 <meta property="og:image" content="https://ceplus.dominikpala.com/img/og.png">
@@ -23,7 +23,7 @@
   h.lang = saved === 'pl' || saved === 'en' ? saved : /^pl/i.test((navigator.languages || [navigator.language])[0] || '') ? 'pl' : 'en'
   h.dataset.os = /iPhone|iPad|Android/i.test(p) || (/Mac/.test(p) && navigator.maxTouchPoints > 1) ? 'phone' : /Win/i.test(p) ? 'win' : /Mac/i.test(p) ? 'mac' : /Linux|X11/i.test(p) ? 'linux' : 'phone'
   h.classList.add('js')
-  if (h.lang === 'pl') document.title = 'CePlus - darmowy edytor C++ do nauki'
+  if (h.lang === 'pl') document.title = h.dataset.title
 })()
 </script>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
@@ -36,13 +36,13 @@
 <a class="skip" href="#main"><span lang="pl">Przejdź do treści</span><span lang="en">Skip to content</span></a>
 
 <header class="top wrap">
-  <a class="brand" href="#"><img src="img/icon.svg" alt="" width="36" height="36">CePlus</a>
-  <nav>
-    <a href="#film"><span lang="pl">Film</span><span lang="en">Film</span></a>
-    <a href="#inside"><span lang="pl">Co jest w środku</span><span lang="en">What's inside</span></a>
-    <a href="#history"><span lang="pl">Historia C++</span><span lang="en">History of C++</span></a>
-    <a href="#download"><span lang="pl">Pobierz</span><span lang="en">Download</span></a>
+  <a class="brand" href="./"><img src="img/icon.svg" alt="" width="36" height="36">CePlus</a>
+  <nav aria-label="CePlus">
+    <a href="./" aria-current="page"><span lang="pl">Program</span><span lang="en">The program</span></a>
+    <a href="history"><span lang="pl">Historia C++</span><span lang="en">History of C++</span></a>
+    <a href="is-cpp-dying"><span lang="pl">Czy C++ umiera?</span><span lang="en">Is C++ dying?</span></a>
   </nav>
+  <a class="get" href="#download"><span lang="pl">Pobierz</span><span lang="en">Download</span></a>
   <div class="langs" role="group" aria-label="Język / Language"><button type="button" data-lang="pl">PL</button><button type="button" data-lang="en">EN</button></div>
 </header>
 
@@ -69,7 +69,7 @@
 
 <section class="film" id="film">
   <div class="wrap">
-    <h2><span lang="pl">Półtorej minuty w programie</span><span lang="en">Ninety seconds in the program</span></h2>
+    <h2><span lang="pl">Od pierwszego programu do zadań maturalnych</span><span lang="en">From the first program to exam tasks</span></h2>
     <video lang="pl" controls preload="none" playsinline poster="img/film-pl.webp" width="1920" height="1080"><source src="video/CePlus-demo-pl.mp4" type="video/mp4"></video>
     <video lang="en" controls preload="none" playsinline poster="img/film-en.webp" width="1920" height="1080"><source src="video/CePlus-demo-en.mp4" type="video/mp4"></video>
   </div>
@@ -99,157 +99,6 @@
       <p><span lang="pl">Są 32 lekcje, a każda kończy się zadaniem, które program sprawdza. Do tego 6 zadań z plikami danych i próbna matura na czas.</span><span lang="en">There are 32 lessons, each ending with a task that gets checked. Then come 6 tasks with data files and a timed mock exam.</span></p>
       <p class="note" lang="pl">CePlusa nie ma na liście programów dopuszczonych przez CKE. Na samej maturze używa się programu z listy, na przykład Code::Blocks. Skróty i projekty są te same.</p></div>
     </div>
-  </div>
-</section>
-
-<section class="history" id="history">
-  <div class="wrap">
-    <div class="history-head">
-      <h2><span lang="pl">Ten sam program przez czterdzieści lat</span><span lang="en">The same program across forty years</span></h2>
-      <div>
-        <p><span lang="pl">W 1979 roku Bjarne Stroustrup z Bell Labs zaczął dodawać do języka C klasy, znane z języka Simula. Nazwał to „C with Classes”. Nazwę C++ wymyślił w 1983 roku Rick Mascitti: „++” oznacza w C zwiększenie o jeden.</span><span lang="en">In 1979 Bjarne Stroustrup of Bell Labs began adding classes, an idea from the Simula language, to C. He called it “C with Classes”. Rick Mascitti came up with the name C++ in 1983: in C, “++” means add one.</span></p>
-        <p><span lang="pl">Wybierz rok i zobacz, jak wtedy sumowało się cztery liczby.</span><span lang="en">Choose a year to see how four numbers were added up back then.</span></p>
-      </div>
-    </div>
-    <div class="years" role="tablist" aria-label="C++">
-      <button role="tab" id="t1985" aria-controls="y1985" type="button">1985</button><button role="tab" id="t1998" aria-controls="y1998" type="button">1998</button><button role="tab" id="t2011" aria-controls="y2011" type="button">2011</button><button role="tab" id="t2020" aria-controls="y2020" type="button">2020</button><button role="tab" id="t2023" aria-controls="y2023" type="button">2023</button>
-    </div>
-    <div class="eras">
-    <article class="era" id="y1985" role="tabpanel" aria-labelledby="t1985">
-      <div><h3>1985</h3><p><span lang="pl">W październiku wychodzi pierwsza wersja, którą można kupić, a razem z nią książka „The C++ Programming Language”. Tablicę trzeba wypełnić i policzyć ręcznie.</span><span lang="en">The first version you can buy comes out in October, together with the book “The C++ Programming Language”. You fill and count the array by hand.</span></p><p class="note"><span lang="pl">Tak pisało się wtedy. Dzisiejszy kompilator nie przyjmie już tego kodu, bo nagłówek stream.h zniknął.</span><span lang="en">This is how it was written then. A compiler of today rejects it, because the header stream.h is gone.</span></p></div>
-<pre><code>#include &lt;stream.h&gt;
-
-main()
-{
-    int numbers[4];
-    int i, sum = 0;
-    numbers[0] = 4;  numbers[1] = 8;
-    numbers[2] = 15; numbers[3] = 16;
-    for (i = 0; i &lt; 4; i++)
-        sum = sum + numbers[i];
-    cout &lt;&lt; "Sum: " &lt;&lt; sum &lt;&lt; "\n";
-}</code></pre></article>
-    <article class="era" id="y1998" role="tabpanel" aria-labelledby="t1998">
-      <div><h3>1998</h3><p><span lang="pl">Powstaje pierwszy międzynarodowy standard ISO. Do biblioteki trafiają gotowe kontenery, na przykład vector, który sam pilnuje pamięci. Chodzenie po nich jest jeszcze rozwlekłe.</span><span lang="en">The first international ISO standard. The library gains ready containers such as vector, which looks after its own memory. Walking through them is still wordy.</span></p></div>
-<pre><code>#include &lt;iostream&gt;
-#include &lt;vector&gt;
-
-int main()
-{
-    std::vector&lt;int&gt; numbers;
-    numbers.push_back(4);
-    numbers.push_back(8);
-    numbers.push_back(15);
-    numbers.push_back(16);
-
-    int sum = 0;
-    for (std::vector&lt;int&gt;::iterator i = numbers.begin();
-         i != numbers.end(); ++i)
-        sum += *i;
-    std::cout &lt;&lt; "Sum: " &lt;&lt; sum &lt;&lt; std::endl;
-}</code></pre></article>
-    <article class="era" id="y2011" role="tabpanel" aria-labelledby="t2011">
-      <div><h3>2011</h3><p><span lang="pl">C++11 zmienia codzienne pisanie. Dochodzi auto, prosta pętla po elementach, listy w klamrach, lambdy i inteligentne wskaźniki. Tego stylu uczy też kurs w CePlusie.</span><span lang="en">C++11 changes everyday code. It brings auto, a simple loop over elements, lists in braces, lambdas and smart pointers. The course in CePlus teaches this style, too.</span></p></div>
-<pre><code>#include &lt;iostream&gt;
-#include &lt;vector&gt;
-
-int main()
-{
-    std::vector&lt;int&gt; numbers = {4, 8, 15, 16};
-
-    int sum = 0;
-    for (auto n : numbers)
-        sum += n;
-    std::cout &lt;&lt; "Sum: " &lt;&lt; sum &lt;&lt; std::endl;
-}</code></pre></article>
-    <article class="era" id="y2020" role="tabpanel" aria-labelledby="t2020">
-      <div><h3>2020</h3><p><span lang="pl">C++20 to kolejna duża zmiana: koncepty, zakresy, moduły i korutyny. Tekst składa się przez std::format, a typ elementów w vector kompilator odgaduje sam (to już od C++17).</span><span lang="en">C++20 is the next big change: concepts, ranges, modules and coroutines. Text is put together with std::format, and the compiler works out the element type of vector by itself (since C++17).</span></p></div>
-<pre><code>#include &lt;format&gt;
-#include &lt;iostream&gt;
-#include &lt;numeric&gt;
-#include &lt;vector&gt;
-
-int main()
-{
-    std::vector numbers = {4, 8, 15, 16};
-
-    int sum = std::accumulate(numbers.begin(), numbers.end(), 0);
-    std::cout &lt;&lt; std::format("Sum: {}\n", sum);
-}</code></pre></article>
-    <article class="era" id="y2023" role="tabpanel" aria-labelledby="t2023">
-      <div><h3>2023</h3><p><span lang="pl">C++23 to obowiązujący standard, opublikowany przez ISO w 2024 roku. Wypisywanie jest wreszcie jednym poleceniem: std::println.</span><span lang="en">C++23 is the current standard, published by ISO in 2024. Printing is finally a single call: std::println.</span></p></div>
-<pre><code>#include &lt;algorithm&gt;
-#include &lt;functional&gt;
-#include &lt;print&gt;
-#include &lt;vector&gt;
-
-int main()
-{
-    std::vector numbers = {4, 8, 15, 16};
-
-    auto sum = std::ranges::fold_left(numbers, 0, std::plus());
-    std::println("Sum: {}", sum);
-}</code></pre></article>
-    </div>
-
-    <div class="today">
-      <h3><span lang="pl">A kto używa C++ dzisiaj?</span><span lang="en">Who uses C++ today?</span></h3>
-      <div>
-      <p><span lang="pl">Wielu programistów. W grudniu 2026 roku C++ jest czwarty w rankingu popularności TIOBE, z wynikiem 8,04%. Rok wcześniej był trzeci, ale wyprzedziła go Java.</span><span lang="en">A lot of people. In December 2026 C++ is fourth in the TIOBE popularity index, with 8.04%. A year earlier it was third, before Java overtook it.</span></p>
-      <p><span lang="pl">Stroustrup wymienia na swojej liście między innymi przeglądarki Chromium i Firefox, Photoshopa, narzędzia do analizy danych w CERN oraz system jazdy łazików marsjańskich.</span><span lang="en">Stroustrup's own list includes the Chromium and Firefox browsers, Photoshop, the data analysis tools at CERN and the driving system of the Mars rovers.</span></p>
-      <p><span lang="pl">Następny jest C++26. Komitet skończył nad nim prace w listopadzie 2026 roku i standard czeka na ponowne głosowanie.</span><span lang="en">C++26 comes next. The committee finished its work in November 2026, and the standard is waiting for a second ballot.</span></p>
-      <p class="sources"><span lang="pl">Źródła:</span><span lang="en">Sources:</span>
-        <a href="https://www.stroustrup.com/bs_faq.html" target="_blank" rel="noopener noreferrer">Bjarne Stroustrup, FAQ</a>,
-        <a href="https://www.stroustrup.com/applications.html" target="_blank" rel="noopener noreferrer">C++ Applications</a>,
-        <a href="https://www.iso.org/standard/83626.html" target="_blank" rel="noopener noreferrer">ISO/IEC 14882:2024</a>,
-        <a href="https://www.tiobe.com/tiobe-index/" target="_blank" rel="noopener noreferrer">TIOBE</a>,
-        <a href="https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/" target="_blank" rel="noopener noreferrer">Herb Sutter</a></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="dying" id="dying">
-  <div class="wrap">
-    <div class="history-head">
-      <h2><span lang="pl">Czy C++ umiera?</span><span lang="en">Is C++ dying?</span></h2>
-      <div>
-        <p><span lang="pl">Nie, ale traci część nowych projektów, zwłaszcza tam, gdzie najważniejsze jest bezpieczeństwo. Główny powód zobaczysz poniżej: C++ pozwala programowi sięgnąć do pamięci, która do niego nie należy.</span><span lang="en">No, but it is losing some new projects, above all where security matters most. You can see the main reason below: C++ lets a program reach into memory that does not belong to it.</span></p>
-      </div>
-    </div>
-
-    <div class="memory" data-memory>
-      <div>
-        <p><span lang="pl">Lista ma trzy oceny, pod numerami 0, 1 i&nbsp;2. Kliknij dowolne pole pamięci.</span><span lang="en">The list holds three grades, at numbers 0, 1 and 2. Click any memory cell.</span></p>
-        <div class="cells" role="group" aria-label="C++"><button type="button" data-cell="0" data-value="5"><b>5</b><small>0</small></button><button type="button" data-cell="1" data-value="4"><b>4</b><small>1</small></button><button type="button" data-cell="2" data-value="3"><b>3</b><small>2</small></button><button type="button" data-cell="3"><b>?</b><small>3</small></button><button type="button" data-cell="4"><b>?</b><small>4</small></button><button type="button" data-cell="5"><b>?</b><small>5</small></button><button type="button" data-cell="6"><b>?</b><small>6</small></button><button type="button" data-cell="7"><b>?</b><small>7</small></button></div>
-        <div class="ways" role="group" aria-label="C++"><button type="button" data-way="plain"><code><span lang="pl">oceny[i]</span><span lang="en">grades[i]</span></code></button><button type="button" data-way="at"><code><span lang="pl">oceny.at(i)</span><span lang="en">grades.at(i)</span></code></button></div>
-      </div>
-      <div class="outcome" role="status">
-        <code>std::cout &lt;&lt; <span lang="pl">oceny</span><span lang="en">grades</span><span data-call>[7]</span>;</code>
-        <p data-result="fine" hidden><span lang="pl">To pole należy do listy. Program wypisze</span><span lang="en">This cell belongs to the list. The program prints</span> <span data-number></span>.</p>
-        <p data-result="plain"><span lang="pl">Tego pola nie ma na liście, ale program i&nbsp;tak je czyta. Może wypisać przypadkową liczbę, wyłączyć się albo pokazać cudze dane.</span><span lang="en">This cell is not on the list, yet the program reads it anyway. It may print a random number, crash or reveal data that is not yours.</span></p>
-        <p data-result="at" hidden><span lang="pl">at() sprawdza numer i&nbsp;przerywa program z&nbsp;błędem out_of_range. Nic obcego nie wycieka.</span><span lang="en">at() checks the number and stops the program with an out_of_range error. Nothing leaks.</span></p>
-      </div>
-    </div>
-
-    <div class="sides">
-      <div>
-        <h3><span lang="pl">Co go osłabia</span><span lang="en">What weakens it</span></h3>
-        <p><span lang="pl">Błędy pamięci. Google podaje, że w&nbsp;kodzie C i&nbsp;C++ Androida było ich historycznie około 1000 na milion linii. Dla kodu w&nbsp;języku Rust szacuje 0,2.</span><span lang="en">Memory errors. Google says the C and C++ code of Android has historically had about 1,000 of them per million lines. For code in Rust it estimates 0.2.</span></p>
-        <p><span lang="pl">Zalecenia urzędów. Amerykańskie CISA i&nbsp;FBI odradzają zaczynanie w&nbsp;C lub C++ nowych produktów dla infrastruktury krytycznej, jeśli da się użyć bezpieczniejszego języka.</span><span lang="en">Official advice. In the United States, CISA and the FBI advise against starting new products for critical infrastructure in C or C++ where a safer language could be used.</span></p>
-        <p><span lang="pl">Czterdzieści lat historii. Stare sposoby pisania nadal działają, więc jest dużo do nauczenia i&nbsp;łatwo o&nbsp;pomyłkę.</span><span lang="en">Forty years of history. The old ways of writing still work, so there is a lot to learn and it is easy to slip.</span></p>
-      </div>
-      <div>
-        <h3><span lang="pl">Co go trzyma przy życiu</span><span lang="en">What keeps it alive</span></h3>
-        <p><span lang="pl">Szybkość. Gry, przeglądarki i&nbsp;programy naukowe potrzebują pełnej mocy komputera.</span><span lang="en">Speed. Games, browsers and scientific programs need the full power of the computer.</span></p>
-        <p><span lang="pl">Ludzie. Herb Sutter, wieloletni szef komitetu C++, na podstawie danych SlashData pisze, że w&nbsp;latach 2022–2025 C++ i&nbsp;Rust rosły najszybciej z&nbsp;dużych języków.</span><span lang="en">People. Herb Sutter, who chaired the C++ committee for many years, cites SlashData figures to say that C++ and Rust grew fastest among the major languages from 2022 to 2025.</span></p>
-        <p><span lang="pl">Poprawki. C++26 ma ograniczyć takie błędy jak ten powyżej, często po samym ponownym skompilowaniu programu.</span><span lang="en">Repairs. C++26 is meant to cut down errors like the one above, often just by compiling the program again.</span></p>
-      </div>
-    </div>
-    <p class="sources"><span lang="pl">Źródła:</span><span lang="en">Sources:</span>
-      <a href="https://blog.google/security/rust-in-android-move-fast-fix-things/" target="_blank" rel="noopener noreferrer">Google</a>,
-      <a href="https://www.cisa.gov/resources-tools/resources/product-security-bad-practices" target="_blank" rel="noopener noreferrer"><span lang="pl">CISA i&nbsp;FBI</span><span lang="en">CISA and FBI</span></a>,
-      <a href="https://herbsutter.com/2025/12/30/software-taketh-away-faster-than-hardware-giveth-why-c-programmers-keep-growing-fast-despite-competition-safety-and-ai/" target="_blank" rel="noopener noreferrer">Herb Sutter</a></p>
   </div>
 </section>
 
@@ -314,6 +163,7 @@ $ ceplus</code></pre></div>
     </article>
   </div>
 </section>
+<a class="next" href="history"><span class="wrap"><span class="next-small"><span lang="pl">Następna strona</span><span lang="en">Next page</span></span><strong><span lang="pl">Historia C++</span><span lang="en">History of C++</span></strong></span></a>
 </main>
 
 <footer class="wrap">

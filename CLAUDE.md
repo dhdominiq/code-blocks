@@ -13,3 +13,6 @@
 - Nazwa w filmach wymawiana po ludzku: po polsku zapis „Ceplus”, po angielsku „See Plus” (`tools/film/scenes.json`). Film zawsze w języku strony.
 - Strona jest na Cloudflare pod https://ceplus.dominikpala.com (`wrangler.jsonc`). Po zmianie w `docs/`: `npx wrangler deploy`. Po zmianie skryptu w `<head>` podmienić jego skrót w `docs/_headers`.
 - Odstępy między sekcjami strony trzymać małe (`--gap` w `docs/style.css`), bez podwójnych pustych pasów, także na telefonie.
+- Tekst lektora to jedna opowieść (pierwszy program, błąd, poprawka, kurs, matura), a nie lista funkcji. Każde zdanie wynika z poprzedniego i pasuje do obrazu. Głos: Gemini „Achird”, ten się Dominikowi podoba.
+- Strona ma trzy podstrony: `index.html` (program i pobieranie), `history.html`, `is-cpp-dying.html`. Nagłówek i stopka są w każdej takie same, zmieniać wszędzie. Skrypt w `<head>` ma być identyczny co do znaku, bo jego skrót jest w `docs/_headers`.
+- Filmy muszą dać się przewijać: robi to `tools/video-worker.js` dla `/video/*`. Po zmianie sprawdzić, czy `curl -r 0-1` zwraca 206.

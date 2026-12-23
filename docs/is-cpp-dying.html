@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-title="Czy C++ umiera? - CePlus" data-about="Co osłabia język C++, co trzyma go przy życiu i na czym polega błąd pamięci, o który chodzi w całym sporze.">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is C++ dying? - CePlus</title>
+<meta name="description" content="What weakens C++, what keeps it alive, and how the memory error at the centre of the argument works.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:title" content="Is C++ dying? - CePlus">
+<meta property="og:description" content="What weakens C++, what keeps it alive, and how the memory error at the centre of the argument works.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ceplus.dominikpala.com/is-cpp-dying">
+<meta property="og:image" content="https://ceplus.dominikpala.com/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ceplus.dominikpala.com/is-cpp-dying">
+<script>
+// Before the first paint, so neither the language nor the button changes in front of the reader.
+(function () {
+  var h = document.documentElement, saved = null, p = (navigator.userAgentData && navigator.userAgentData.platform || navigator.platform || '') + ' ' + navigator.userAgent
+  try { saved = localStorage.getItem('lang') } catch (e) {}
+  h.lang = saved === 'pl' || saved === 'en' ? saved : /^pl/i.test((navigator.languages || [navigator.language])[0] || '') ? 'pl' : 'en'
+  h.dataset.os = /iPhone|iPad|Android/i.test(p) || (/Mac/.test(p) && navigator.maxTouchPoints > 1) ? 'phone' : /Win/i.test(p) ? 'win' : /Mac/i.test(p) ? 'mac' : /Linux|X11/i.test(p) ? 'linux' : 'phone'
+  h.classList.add('js')
+  if (h.lang === 'pl') document.title = h.dataset.title
+})()
+</script>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main"><span lang="pl">Przejdź do treści</span><span lang="en">Skip to content</span></a>
+
+<header class="top wrap">
+  <a class="brand" href="./"><img src="img/icon.svg" alt="" width="36" height="36">CePlus</a>
+  <nav aria-label="CePlus">
+    <a href="./"><span lang="pl">Program</span><span lang="en">The program</span></a>
+    <a href="history"><span lang="pl">Historia C++</span><span lang="en">History of C++</span></a>
+    <a href="is-cpp-dying" aria-current="page"><span lang="pl">Czy C++ umiera?</span><span lang="en">Is C++ dying?</span></a>
+  </nav>
+  <a class="get" href="./#download"><span lang="pl">Pobierz</span><span lang="en">Download</span></a>
+  <div class="langs" role="group" aria-label="Język / Language"><button type="button" data-lang="pl">PL</button><button type="button" data-lang="en">EN</button></div>
+</header>
+
+<main id="main">
+<section class="hero opening">
+  <div class="wrap hero-text">
+    <h1><span lang="pl">Czy C++ umiera?</span><span lang="en">Is C++ dying?</span></h1>
+    <div class="hero-side"><p><span lang="pl">Nie, ale traci część nowych projektów, zwłaszcza tam, gdzie najważniejsze jest bezpieczeństwo.</span><span lang="en">No, but it is losing some new projects, above all where security matters most.</span></p></div>
+  </div>
+</section>
+
+<section class="history">
+  <div class="wrap">
+    <div class="history-head">
+      <h2><span lang="pl">Główny powód możesz sprawdzić sam</span><span lang="en">Try out the main reason yourself</span></h2>
+      <p><span lang="pl">C++ pozwala programowi sięgnąć do pamięci, która do niego nie należy.</span><span lang="en">C++ lets a program reach into memory that does not belong to it.</span></p>
+    </div>
+    <div class="memory" data-memory>
+      <div>
+        <p><span lang="pl">Lista ma trzy oceny, pod numerami 0, 1 i&nbsp;2. Kliknij dowolne pole pamięci.</span><span lang="en">The list holds three grades, at numbers 0, 1 and 2. Click any memory cell.</span></p>
+        <div class="cells" role="group" aria-label="C++"><button type="button" data-cell="0" data-value="5"><b>5</b><small>0</small></button><button type="button" data-cell="1" data-value="4"><b>4</b><small>1</small></button><button type="button" data-cell="2" data-value="3"><b>3</b><small>2</small></button><button type="button" data-cell="3"><b>?</b><small>3</small></button><button type="button" data-cell="4"><b>?</b><small>4</small></button><button type="button" data-cell="5"><b>?</b><small>5</small></button><button type="button" data-cell="6"><b>?</b><small>6</small></button><button type="button" data-cell="7"><b>?</b><small>7</small></button></div>
+        <div class="ways" role="group" aria-label="C++"><button type="button" data-way="plain"><code><span lang="pl">oceny[i]</span><span lang="en">grades[i]</span></code></button><button type="button" data-way="at"><code><span lang="pl">oceny.at(i)</span><span lang="en">grades.at(i)</span></code></button></div>
+      </div>
+      <div class="outcome" role="status">
+        <code>std::cout &lt;&lt; <span lang="pl">oceny</span><span lang="en">grades</span><span data-call>[7]</span>;</code>
+        <p data-result="fine" hidden><span lang="pl">To pole należy do listy. Program wypisze</span><span lang="en">This cell belongs to the list. The program prints</span> <span data-number></span>.</p>
+        <p data-result="plain"><span lang="pl">Tego pola nie ma na liście, ale program i&nbsp;tak je czyta. Może wypisać przypadkową liczbę, wyłączyć się albo pokazać cudze dane.</span><span lang="en">This cell is not on the list, yet the program reads it anyway. It may print a random number, crash or reveal data that is not yours.</span></p>
+        <p data-result="at" hidden><span lang="pl">at() sprawdza numer i&nbsp;przerywa program z&nbsp;błędem out_of_range. Nic obcego nie wycieka.</span><span lang="en">at() checks the number and stops the program with an out_of_range error. Nothing leaks.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="counts">
+  <div class="wrap">
+    <h2><span lang="pl">Błędy pamięci na milion linii kodu Androida</span><span lang="en">Memory errors per million lines of Android code</span></h2>
+    <div class="dots">
+      <figure><div class="many" role="img" aria-label="1000"></div><figcaption><strong><span lang="pl">około 1000</span><span lang="en">about 1,000</span></strong> <span lang="pl">w C i C++, tyle było ich historycznie</span><span lang="en">in C and C++, the historical figure</span></figcaption></figure>
+      <figure><div class="few" role="img" aria-label="0.2"></div><figcaption><strong><span lang="pl">0,2</span><span lang="en">0.2</span></strong> <span lang="pl">w języku Rust, według szacunku Google</span><span lang="en">in Rust, as estimated by Google</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="dying">
+  <div class="wrap">
+    <div class="sides">
+      <div>
+        <h2><span lang="pl">Co go osłabia</span><span lang="en">What weakens it</span></h2>
+        <p><span lang="pl"><b>Zalecenia urzędów.</b> Amerykańskie CISA i&nbsp;FBI odradzają zaczynanie w&nbsp;C lub C++ nowych produktów dla infrastruktury krytycznej, jeśli da się użyć bezpieczniejszego języka.</span><span lang="en"><b>Official advice.</b> In the United States, CISA and the FBI advise against starting new products for critical infrastructure in C or C++ where a safer language could be used.</span></p>
+        <p><span lang="pl"><b>Czterdzieści lat historii.</b> Stare sposoby pisania nadal działają, więc jest dużo do nauczenia i&nbsp;łatwo o&nbsp;pomyłkę.</span><span lang="en"><b>Forty years of history.</b> The old ways of writing still work, so there is a lot to learn and it is easy to slip.</span></p>
+      </div>
+      <div>
+        <h2><span lang="pl">Co go trzyma przy życiu</span><span lang="en">What keeps it alive</span></h2>
+        <p><span lang="pl"><b>Szybkość.</b> Gry, przeglądarki i&nbsp;programy naukowe potrzebują pełnej mocy komputera.</span><span lang="en"><b>Speed.</b> Games, browsers and scientific programs need the full power of the computer.</span></p>
+        <p><span lang="pl"><b>Ludzie.</b> Herb Sutter, wieloletni szef komitetu C++, na podstawie danych SlashData pisze, że w&nbsp;latach 2022–2025 C++ i&nbsp;Rust rosły najszybciej z&nbsp;dużych języków.</span><span lang="en"><b>People.</b> Herb Sutter, who chaired the C++ committee for many years, cites SlashData figures to say that C++ and Rust grew fastest among the major languages from 2022 to 2025.</span></p>
+        <p><span lang="pl"><b>Poprawki.</b> C++26 ma ograniczyć takie błędy jak ten powyżej, często po samym ponownym skompilowaniu programu.</span><span lang="en"><b>Repairs.</b> C++26 is meant to cut down errors like the one above, often just by compiling the program again.</span></p>
+      </div>
+    </div>
+    <p class="sources"><span lang="pl">Źródła:</span><span lang="en">Sources:</span>
+      <a href="https://blog.google/security/rust-in-android-move-fast-fix-things/" target="_blank" rel="noopener noreferrer">Google</a>,
+      <a href="https://www.cisa.gov/resources-tools/resources/product-security-bad-practices" target="_blank" rel="noopener noreferrer"><span lang="pl">CISA i&nbsp;FBI</span><span lang="en">CISA and FBI</span></a>,
+      <a href="https://herbsutter.com/2025/12/30/software-taketh-away-faster-than-hardware-giveth-why-c-programmers-keep-growing-fast-despite-competition-safety-and-ai/" target="_blank" rel="noopener noreferrer">Herb Sutter</a></p>
+  </div>
+</section>
+
+<a class="next" href="./#download"><span class="wrap"><span class="next-small"><span lang="pl">Mimo wszystko warto go znać</span><span lang="en">Still worth knowing</span></span><strong><span lang="pl">Pobierz CePlus</span><span lang="en">Download CePlus</span></strong></span></a>
+</main>
+
+<footer class="wrap">
+  <p>© <span data-year>2026</span> Dominik Pala</p>
+  <p><span lang="pl">Wolne oprogramowanie na licencji GPL‑3.0. Projekt niezależny, niezwiązany z zespołem Code::Blocks.</span><span lang="en">Free software under the GPL‑3.0 licence. An independent project, not connected with the Code::Blocks team.</span></p>
+  <p><a href="https://github.com/dhdominiq/code-blocks" target="_blank" rel="noopener noreferrer"><span lang="pl">Kod źródłowy</span><span lang="en">Source code</span></a></p>
+</footer>
+</body>
+</html>
