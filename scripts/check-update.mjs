@@ -99,7 +99,17 @@ try {
   await button.click()
   await until('the end of the old program', () => !old.some((p) => running().includes(p)))
   say('old version closed')
-  await until('the new files', () => { const now = state(); return now && now !== before })
+  // The Windows installer first removes the old version, file by file; what it is doing shows when it gets stuck.
+  let told = 0
+  await until('the new files', () => {
+    if (os === 'win32' && Date.now() - told > 15000) {
+      told = Date.now()
+      const busy = execFileSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process | Where-Object { $_.Path -match 'CePlus|nst|nsu|~ns|old-uninstaller' } | ForEach-Object { $_.CommandLine }"], { encoding: 'utf8' }).trim()
+      say(`${fs.existsSync(target) ? fs.readdirSync(target, { recursive: true }).length : 'no'} files; ${busy.replace(/\s*\n\s*/g, ' | ')}`)
+    }
+    const now = state()
+    return now && now !== before
+  }, 300)
   await until('the restart', () => running().length)
   say('new version started')
   await sleep(6000)
