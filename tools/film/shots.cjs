@@ -17,8 +17,10 @@ const one = async (lang) => {
   await until(() => window.__ceplus?.state().ready && window.__ceplus.state().tools)
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1280, 800)); await wait(400)
   await page.locator('.launcher').screenshot({ path: path.join(root, `start-${lang}.png`) }); await page.keyboard.press('Escape')
+  const size = (w, h) => app.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0].setContentSize(w, h), [w, h])
+  await size(1440, 900) // tall enough for the whole program above the console
   await send('openPath', main); await until(() => window.__ceplus.state().lsp === 'on'); await wait(800); await send('command', 'run.buildRun')
-  await until(() => window.__ceplus.console().includes('108') && !window.__ceplus.state().running); await shot('run')
+  await until(() => window.__ceplus.console().includes('108') && !window.__ceplus.state().running); await shot('run'); await size(1280, 800); await wait(400)
   await page.keyboard.press('ControlOrMeta+g'); await page.keyboard.type('10'); await page.keyboard.press('Enter'); await wait(300); await send('command', 'debug.breakpoint'); await send('command', 'debug.start')
   await until(() => window.__ceplus.state().debug === 'paused'); await wait(500)
   for (let i = 0; i < 4; i++) { await page.keyboard.press('F7'); await wait(500) }
