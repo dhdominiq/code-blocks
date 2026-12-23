@@ -1,7 +1,7 @@
 {
   "name": "ceplus",
   "productName": "CePlus",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "description": "A modern, friendly C and C++ IDE for learners, compatible with Code::Blocks projects",
   "license": "GPL-3.0-or-later",
   "private": true,
