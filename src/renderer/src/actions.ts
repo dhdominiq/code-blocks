@@ -951,7 +951,31 @@ export async function start() {
   await tools
   await startLsp()
 }
-export const getUpdate = () => void api.openLink('https://ceplus.dominikpala.com/#download')
+const updatePage = () => void api.openLink('https://ceplus.dominikpala.com/#download')
+on('updateProgress', (n) => get().updating !== null && set({ updating: n }))
+export async function getUpdate() {
+  const v = get().update
+  if (!v || get().updating !== null) return
+  set({ updating: 0 })
+  toast(t('updateStarted', v))
+  try {
+    if (!(await api.prepareUpdate(v))) {
+      toast(t('updateByHand'))
+      return updatePage()
+    }
+    // Nothing the user is in the middle of ends by itself.
+    const { settings, running, debug, dialog, ask } = get()
+    if (settings.examMode) return
+    if (running || debug !== 'off' || dialog || ask) return toast(t('updateWaits', v), 'info', { label: t('updateRestart'), run: () => void restart() })
+    await restart()
+  } catch {
+    updateFailed()
+  } finally {
+    set({ updating: null })
+  }
+}
+const restart = () => quit(true).catch(updateFailed)
+const updateFailed = () => toast(t('updateFailed'), 'error', { label: t('updateWeb'), run: updatePage })
 /** Without internet nothing happens. The message comes once for each version, the button in the status bar stays. */
 async function lookForUpdate() {
   const v = await api.newestVersion().catch(() => null)
@@ -959,7 +983,7 @@ async function lookForUpdate() {
   set({ update: v })
   if (get().settings.examMode || localStorage.getItem('toldAbout') === v) return
   localStorage.setItem('toldAbout', v)
-  toast(t('updateReady', v), 'info', { label: t('updateGet'), run: getUpdate })
+  toast(t('updateReady', v), 'info', { label: t('updateGet'), run: () => void getUpdate() })
 }
 /** The introduction waits until the start window and the dialogs opened from it are closed. */
 function tourWhenFree() {
@@ -978,7 +1002,7 @@ on('openPath', (p) => {
 })
 on('closeRequested', () => void quit())
 let quitting = false
-export async function quit() {
+export async function quit(updating = false) {
   if (quitting) return
   quitting = true
   try {
@@ -986,7 +1010,7 @@ export async function quit() {
     if (!kept) return
     for (const p of kept) if (docOf(p)?.draft) forget(p)
     await api.setSession(sessionOf(get())).catch(() => null)
-    await api.closeNow()
+    await api.closeNow(updating)
   } finally {
     quitting = false
   }

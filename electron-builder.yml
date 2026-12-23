@@ -12,6 +12,7 @@ files:
   - '!**/node_modules/node-pty/build/{Makefile,config.gypi,*.mk,*.vcxproj*}'
   - '!**/node_modules/node-pty/build/Release/obj.target/**'
   - '!**/node_modules/node-pty/**/*.{pdb,map,test.js}'
+afterAllArtifactBuild: ./scripts/checksums.mjs
 asarUnpack: ['**/node_modules/node-pty/**']
 # node-pty ships ready binaries for Windows and macOS and is compiled by npm on Linux.
 npmRebuild: false

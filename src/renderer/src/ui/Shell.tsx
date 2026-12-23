@@ -323,7 +323,7 @@ export function StatusBar() {
       <span className="state" role="status"><i />{text}</span>
       <button onClick={() => a.show('problems')} title={t('problems')}><span>{t('errors', errors)}</span><span>{t('warningsN', warns)}</span></button>
       <span className="grow" />
-      {s.update && !s.settings.examMode && <button className="update" onClick={a.getUpdate}>{t('updateShort', s.update)}</button>}
+      {s.update && !s.settings.examMode && <button className="update" disabled={s.updating !== null} onClick={() => void a.getUpdate()}>{s.updating === null ? t('updateShort', s.update) : t('updateLoading', s.updating)}</button>}
       {s.settings.examMode && <button className="exam" title={t('examNote')} onClick={() => run(s.settings.exam ? 'exam.open' : 'view.exam')}>{t('examOn')}</button>}
       {doc && <span>{t('line', s.cursor.line, s.cursor.col)}</span>}
       {doc && <button disabled={doc.readOnly} title={t('encoding')} data-status="encoding" onMouseDown={(e) => e.stopPropagation()} onClick={(e) => above(e, (['utf-8', 'utf-8-bom', 'windows-1250'] as const).map((x) => ({ label: ENCODINGS[x], checked: doc.encoding === x, run: () => void a.changeFormat(doc.path, { encoding: x }) })))}>{ENCODINGS[doc.encoding]}</button>}

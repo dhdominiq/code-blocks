@@ -108,6 +108,8 @@ export interface App {
   previous: Session | null
   /** Number of a newer version waiting on the web page. */
   update: string | null
+  /** Percent of the new version already downloaded. */
+  updating: number | null
   /** Name of the file that has just been saved, shown for a moment. */
   saved: string | null
   /** Position in the list of visited places, and its length. */
@@ -134,7 +136,7 @@ export const useApp = create<App>(() => ({
   recent: [], closed: [], side: 'files', sideOpen: true, bottom: 'console', bottomOpen: true, dialog: null, ask: null, toast: null, context: null,
   building: false, running: false, log: [], buildDiags: [], liveDiags: {}, lastBuild: null, cursor: { line: 1, col: 1 }, symbols: [], lsp: 'off',
   debug: 'off', frames: [], frame: 0, stops: 0, crash: null, watches: [], breakpoints: {}, bookmarks: {},
-  testsOwner: null, tests: [], results: [], testing: false, lesson: null, tour: null, previous: null, update: null, saved: null, trail: [-1, 0], examTask: null, examScore: null, checking: false
+  testsOwner: null, tests: [], results: [], testing: false, lesson: null, tour: null, previous: null, update: null, updating: null, saved: null, trail: [-1, 0], examTask: null, examScore: null, checking: false
 }))
 export const get = useApp.getState
 export const set = useApp.setState

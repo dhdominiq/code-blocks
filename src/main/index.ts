@@ -15,6 +15,7 @@ import { shipped } from './paths'
 import * as runner from './run'
 import { getSession, getSettings, setSession, setSettings, takeOver } from './store'
 import { findToolchain, toolEnv } from './toolchain'
+import * as update from './update'
 
 const mac = process.platform === 'darwin'
 const win32 = process.platform === 'win32'
@@ -160,8 +161,7 @@ const api: Async<Api> = {
     if (/^https:\/\//.test(url)) void shell.openExternal(url)
   },
   async newestVersion() {
-    // A test run asks only an address of its own.
-    const from = process.env.CEPLUS_UPDATES ?? (process.env.CEPLUS_USER_DATA ? '' : 'https://github.com/dhdominiq/code-blocks/releases/latest')
+    const from = update.latest()
     if (!from) return null
     // GitHub sends this address on to the page of the newest version. Only that new address is read; nothing about the user is sent.
     return new Promise((done, fail) => {
@@ -172,6 +172,7 @@ const api: Async<Api> = {
       ask.end()
     })
   },
+  prepareUpdate: (version) => update.prepare(version, (percent) => emit('updateProgress', percent)),
 
   async createProject({ dir, name, lang: _lang, files: list }) {
     const root = path.join(dir, name)
@@ -299,7 +300,8 @@ const api: Async<Api> = {
     if (!mac) win?.setTitleBarOverlay({ color: bg, symbolColor: fg, height: 40 })
     win?.setBackgroundColor(bg)
   },
-  closeNow() {
+  closeNow(updating) {
+    if (updating) update.apply()
     closing = true
     win?.close()
   }
@@ -373,6 +375,7 @@ else {
     if (!mac) Menu.setApplicationMenu(null)
     pendingPaths.push(...pathsFrom(process.argv, process.cwd()))
     createWindow()
+    void update.cleanUp()
   })
 }
 

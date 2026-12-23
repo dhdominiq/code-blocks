@@ -266,6 +266,8 @@ export interface Api {
   openLink(url: string): void
   /** Number of the newest published version, or null when it is not known. */
   newestVersion(): string | null
+  /** Downloads and checks a version; false when this copy of the program has to be updated by hand. */
+  prepareUpdate(version: string): boolean
   clipboardText(): string
 
   createProject(opts: { dir: string; name: string; lang: 'c' | 'cpp'; files: { name: string; text: string }[] }): Project
@@ -305,7 +307,8 @@ export interface Api {
 
   setMenu(menu: MenuDef[]): void
   setTitleBar(bg: string, fg: string): void
-  closeNow(): void
+  /** With `updating` the prepared version takes the place of this one and starts. */
+  closeNow(updating?: boolean): void
 }
 
 export interface ProjectChange {
@@ -346,6 +349,7 @@ export interface Events {
   command: string
   openPath: string
   closeRequested: null
+  updateProgress: number
 }
 
 export const DEFAULT_SETTINGS: Settings = {

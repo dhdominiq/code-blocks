@@ -224,7 +224,7 @@ test('an empty folder opens with a program ready for typing', async ({ ide }) =>
 test('a newer version is announced once and stays in the status bar; the same or an unknown one is not', async ({ ide }) => {
   let newest = '99.10.0'
   // Like GitHub: the "latest" address leads to the page of the newest version.
-  const server = http.createServer((q, r) => (q.url === '/latest' ? r.writeHead(302, { location: `/tag/v${newest}` }) : r.writeHead(200)).end())
+  const server = http.createServer((q, r) => (q.url === '/latest' ? r.writeHead(302, { location: `/tag/v${newest}` }) : r.writeHead(404)).end())
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
   const env = { CEPLUS_UPDATES: `http://127.0.0.1:${(server.address() as import('node:net').AddressInfo).port}/latest` }
   const button = () => ide.page.locator('.status .update')
@@ -237,13 +237,22 @@ test('a newer version is announced once and stays in the status bar; the same or
     await ide.openAndWait(ide.write('a.cpp', 'int main() {}\n'))
     expect(await ide.page.locator('.status').evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
     await shot(ide, 'update')
-    await ide.page.click('.toast button:not(.x)')
-    await button().click()
-    expect(await ide.app.evaluate(() => (globalThis as unknown as { calls: string[] }).calls)).toEqual(Array(2).fill('https://ceplus.dominikpala.com/#download'))
+    // A packaged Mac program would install the update, which this server does not have; other test copies cannot replace themselves.
+    const replaces = process.platform === 'darwin' && !!process.env.CEPLUS_APP
+    for (const press of [() => ide.page.click('.toast button:not(.x)'), () => button().click()]) {
+      const n = (await ide.calls()).length
+      await press()
+      if (replaces) {
+        await expect(ide.page.locator('.toast.error')).toContainText('Obecna działa dalej')
+        await ide.page.click('.toast.error button:not(.x)')
+      }
+      await expect.poll(async () => (await ide.calls()).slice(n)).toEqual(['https://ceplus.dominikpala.com/#download'])
+      await expect(button()).toBeEnabled()
+    }
     await ide.app.close()
 
     await ide.start({}, [], env)
-    await expect(button()).toHaveText('Pobierz wersję 99.10.0')
+    await expect(button()).toHaveText('Zainstaluj wersję 99.10.0')
     await expect(ide.page.locator('.toast')).toHaveCount(0)
     await ide.app.close()
 
