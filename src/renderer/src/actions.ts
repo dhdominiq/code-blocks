@@ -4,6 +4,7 @@ import { explainExit } from '../../shared/explain'
 import { searchRegex } from '../../shared/search'
 import { TEMPLATES } from '../../shared/templates'
 import { isCode, isHeader, isSource, type Encoding, type BuildMode, type BuildRequest, type BuildResult, type Project, type SearchHit, type SearchQuery, type Session, type Settings } from '../../shared/types'
+import { NUMBER } from './about'
 import { api, basename, dirname, isWin, joinPath, on, samePath, validName } from './api'
 import * as con from './console'
 import * as ed from './editor'
@@ -946,8 +947,19 @@ export async function start() {
   if (!settings.tourDone) tourWhenFree()
   if (settings.exam) set({ side: 'exam', sideOpen: true })
   watchClock()
+  void lookForUpdate()
   await tools
   await startLsp()
+}
+export const getUpdate = () => void api.openLink('https://ceplus.dominikpala.com/#download')
+/** Without internet nothing happens. The message comes once for each version, the button in the status bar stays. */
+async function lookForUpdate() {
+  const v = await api.newestVersion().catch(() => null)
+  if (!v || v.localeCompare(NUMBER, 'en', { numeric: true }) <= 0) return
+  set({ update: v })
+  if (get().settings.examMode || localStorage.getItem('toldAbout') === v) return
+  localStorage.setItem('toldAbout', v)
+  toast(t('updateReady', v), 'info', { label: t('updateGet'), run: getUpdate })
 }
 /** The introduction waits until the start window and the dialogs opened from it are closed. */
 function tourWhenFree() {

@@ -264,6 +264,8 @@ export interface Api {
   print(title: string, text: string): void
   fullScreen(): void
   openLink(url: string): void
+  /** Number of the newest published version, or null when it is not known. */
+  newestVersion(): string | null
   clipboardText(): string
 
   createProject(opts: { dir: string; name: string; lang: 'c' | 'cpp'; files: { name: string; text: string }[] }): Project

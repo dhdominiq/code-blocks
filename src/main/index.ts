@@ -1,4 +1,4 @@
-import { app, clipboard, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, shell, type MenuItemConstructorOptions } from 'electron'
+import { app, clipboard, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, net, shell, type MenuItemConstructorOptions } from 'electron'
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
@@ -158,6 +158,19 @@ const api: Async<Api> = {
   clipboardText: async () => clipboard.readText(),
   openLink(url) {
     if (/^https:\/\//.test(url)) void shell.openExternal(url)
+  },
+  async newestVersion() {
+    // A test run asks only an address of its own.
+    const from = process.env.CEPLUS_UPDATES ?? (process.env.CEPLUS_USER_DATA ? '' : 'https://github.com/dhdominiq/code-blocks/releases/latest')
+    if (!from) return null
+    // GitHub sends this address on to the page of the newest version. Only that new address is read; nothing about the user is sent.
+    return new Promise((done, fail) => {
+      const ask = net.request({ url: from, method: 'HEAD', redirect: 'manual', credentials: 'omit' })
+      ask.on('redirect', (_code, _method, to) => { done(/\/tag\/v(\d+(?:\.\d+)*)$/.exec(to)?.[1] ?? null); ask.abort() })
+      ask.on('response', () => done(null))
+      ask.on('error', fail)
+      ask.end()
+    })
   },
 
   async createProject({ dir, name, lang: _lang, files: list }) {

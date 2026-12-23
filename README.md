@@ -53,6 +53,8 @@
 
 Pliki nie mają płatnego podpisu cyfrowego. Windows pokaże „System Windows ochronił ten komputer": kliknij **Więcej informacji → Uruchom mimo to**. Na macOS: **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**.
 
+Przy starcie program sprawdza na GitHubie, czy jest nowsza wersja, i wtedy pokazuje przycisk „Pobierz”. Nie wysyła przy tym żadnych danych o Tobie ani Twoich plików.
+
 ## Dla programistów
 
 ```bash

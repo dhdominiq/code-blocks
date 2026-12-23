@@ -188,7 +188,7 @@ div.empty .btn { margin-top: 10px; }
 .status { flex: none; border-top: 1px solid var(--line); height: 27px; display: flex; align-items: center; gap: 18px; padding: 0 16px; font-size: 13px; color: var(--soft); white-space: nowrap; overflow: hidden; }
 .status button { display: flex; gap: 12px; } .status button:hover:not(:disabled) { color: var(--text); } .state { display: flex; align-items: center; gap: 7px; } .state i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
 .live .state i { background: var(--green); } .busy .state i, .paused .state i { background: var(--amber); }
-.status .exam { background: var(--run); color: #fff; padding: 2px 9px; border-radius: var(--r); font-weight: 600; } .status .warn { color: var(--coral-text); font-weight: 600; }
+.status .exam { background: var(--run); color: #fff; padding: 2px 9px; border-radius: var(--r); font-weight: 600; } .status .warn { color: var(--coral-text); font-weight: 600; } .status .update, .status .update:hover:not(:disabled) { color: var(--blue-text); font-weight: 600; }
 
 /* start page */
 .start { position: absolute; inset: 0; overflow-y: auto; background: var(--surface); container-type: inline-size; }

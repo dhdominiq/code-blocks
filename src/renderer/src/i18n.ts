@@ -122,7 +122,7 @@ const T = {
   'view.nextTab': ['Następna karta', 'Next tab'], 'view.prevTab': ['Poprzednia karta', 'Previous tab'], 'view.full': ['Pełny ekran', 'Full screen'],
   'project.workspace': ['Zapisz projekty jako workspace…', 'Save projects as workspace…'], 'debug.watch': ['Obserwuj zaznaczone wyrażenie', 'Watch selected expression'], watchAdded: ['Obserwowane: {0}', 'Watching: {0}'],
   'exam.open': ['Zadania maturalne', 'Exam tasks'], 'exam.start': ['Próbna matura…', 'Mock exam…'], 'exam.finish': ['Zakończ i sprawdź…', 'Finish and check…'],
-  space: ['Spacja', 'Space'], untitled: ['Bez nazwy', 'Untitled'], recovered: ['Odzyskano plik, który nie był zapisany.', 'An unsaved file was recovered.'], savedAs: ['Zapisano {0}', 'Saved {0}'],
+  space: ['Spacja', 'Space'], updateReady: ['Jest nowa wersja: CePlus {0}', 'A new version is ready: CePlus {0}'], updateGet: ['Pobierz', 'Download'], updateShort: ['Pobierz wersję {0}', 'Get version {0}'], untitled: ['Bez nazwy', 'Untitled'], recovered: ['Odzyskano plik, który nie był zapisany.', 'An unsaved file was recovered.'], savedAs: ['Zapisano {0}', 'Saved {0}'],
   fileFilter: ['Wpisz nazwę pliku', 'Type a file name'], symbolFilter: ['Wpisz nazwę funkcji lub klasy', 'Type a function or class name'],
   welcome: ['Nad czym chcesz pracować?', 'What do you want to work on?'], goOnLast: ['Kontynuuj', 'Continue'], goOnFiles: ['Ostatnio otwarte pliki: {0}', 'Files open last time: {0}'], projectN: ['Projekt {0}', 'Project {0}'],
   newProjectNote: ['Folder z kilkoma plikami, format .cbp', 'A folder with several files, .cbp format'], newFile: ['Nowy plik', 'New file'], newFileNote: ['Pojedynczy program .cpp', 'A single .cpp program'],
