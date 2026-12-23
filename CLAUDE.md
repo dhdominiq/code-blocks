@@ -25,3 +25,4 @@
 - Rysunki z powtarzanych kształtów (np. 1000 kropek) robić jednym plikiem SVG, nie powtarzanym tłem CSS: Safari zaokrągla kafelki i ucina brzegi. Sprawdzać w Safari na symulatorze.
 - Przejścia między podstronami i zmiana języka: menu stoi w miejscu, stary tekst znika, dopiero potem pojawia się nowy. Dwa teksty nigdy nie leżą na sobie. Po dotknięciu bez szarego prostokąta i drugiej kreski.
 - Program przy starcie sprawdza na GitHubie, czy jest nowsza wersja (`newestVersion` w `src/main/index.ts`): komunikat raz na wersję, przycisk w dolnym pasku zostaje. Bez internetu i w trybie egzaminu nic nie pokazuje, a testy nie łączą się z siecią (`CEPLUS_UPDATES`).
+- Na dole podstron tylko zwykły link do następnej (`.next`), bez niebieskiego pola na całą szerokość i bez małego napisu „Następna strona”.
