@@ -27,8 +27,6 @@ async function thisCopy(): Promise<Copy | null> {
     const target = path.resolve(exe, '../../..')
     if (process.arch === 'arm64' && target.endsWith('.app') && !/^\/Volumes\/|\/AppTranslocation\//.test(target)) copy = { target, file: 'CePlus-mac-arm64.dmg' }
   } else if (process.platform === 'win32') {
-    // shortcut: off until the restart after the silent installer passes its check, then drop this line and the skip in update.spec.ts.
-    if (!process.env.CEPLUS_UPDATES) return null
     if (existsSync(path.join(path.dirname(exe), 'Uninstall CePlus.exe'))) copy = { target: path.dirname(exe), file: 'CePlus-windows-setup.exe' }
   } else if (process.env.APPIMAGE) copy = { target: process.env.APPIMAGE, file: 'CePlus-linux-x86_64.AppImage' }
   if (!copy) return null
@@ -86,8 +84,10 @@ export async function prepare(version: string, progress: (percent: number) => vo
   if (!/^[0-9a-f]{64}$/.test(sum) || (await download(`${from}/${copy.file}`, file, progress)) !== sum) throw new Error('the file is damaged')
 
   if (process.platform === 'win32') {
-    // The installer replaces the files itself, once this program has ended, and starts the new one.
-    staged = { version, apply: () => app.once('quit', () => spawn(file, ['/S', '--updated', '--force-run'], { detached: true, stdio: 'ignore' }).unref()) }
+    // The installer replaces the files itself once this program has ended. Its own restart is not used: it does not
+    // always work after a silent installation. The command line waits for it and starts whichever version is there.
+    const command = `"start "" /wait "${file}" /S --updated & start "" "${app.getPath('exe')}""`
+    staged = { version, apply: () => app.once('quit', () => spawn('cmd.exe', ['/d', '/s', '/c', command], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true }).unref()) }
     return true
   }
   const fresh = beside(copy.target, 'new')

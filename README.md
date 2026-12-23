@@ -53,7 +53,7 @@
 
 Pliki nie mają płatnego podpisu cyfrowego. Windows pokaże „System Windows ochronił ten komputer": kliknij **Więcej informacji → Uruchom mimo to**. Na macOS: **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**.
 
-Przy starcie program sprawdza na GitHubie, czy jest nowsza wersja, i wtedy pokazuje przycisk „Zainstaluj”. Po kliknięciu sam pobiera nową wersję, sprawdza jej sumę kontrolną, instaluje ją i uruchamia się ponownie. Na Windowsie oraz w wersji z pliku .deb aktualizuje się na razie ze strony. Nie wysyła przy tym żadnych danych o Tobie ani Twoich plików.
+Przy starcie program sprawdza na GitHubie, czy jest nowsza wersja, i wtedy pokazuje przycisk „Zainstaluj”. Po kliknięciu sam pobiera nową wersję, sprawdza jej sumę kontrolną, instaluje ją i uruchamia się ponownie. Wersje z pliku .deb i .zip aktualizuje się ze strony. Nie wysyła przy tym żadnych danych o Tobie ani Twoich plików.
 
 ## Dla programistów
 
