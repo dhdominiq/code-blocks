@@ -20,7 +20,7 @@ export function Bottom() {
     <section className="bottom">
       <div className="bottom-tabs" role="tablist">
         {TABS.map(([id, icon]) => (
-          <button key={id} role="tab" aria-selected={tab === id} onClick={() => a.show(id)} data-tab={id}>
+          <button key={id} role="tab" aria-selected={tab === id} onClick={() => a.show(id)} data-tab={id} title={t(id)}>
             <Icon name={icon} /><span>{t(id)}</span>
             {id === 'problems' && count > 0 && <b className="badge">{count}</b>}
             {id === 'tests' && results.some(Boolean) && <b className={`badge${passed === results.length ? ' ok' : ''}`}>{passed}/{results.length}</b>}

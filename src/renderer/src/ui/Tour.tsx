@@ -33,7 +33,9 @@ function Step({ n }: { n: number }) {
     s.before?.()
     const place = () => {
       const r = document.querySelector(s.at)?.getBoundingClientRect() ?? null
-      setHole(r)
+      // The frame stays inside the window, also around a part at its edge.
+      const [l, u] = r ? [Math.max(0, r.left - 3), Math.max(0, r.top - 3)] : [0, 0]
+      setHole(r && new DOMRect(l, u, Math.min(innerWidth, r.right + 3) - l, Math.min(innerHeight, r.bottom + 3) - u))
       const b = box.current!.getBoundingClientRect()
       const clamp = (v: number, size: number, max: number) => Math.max(GAP, Math.min(v, max - size - GAP))
       if (!r) return setPos({ left: (innerWidth - b.width) / 2, top: (innerHeight - b.height) / 2 })
@@ -84,7 +86,7 @@ function Step({ n }: { n: number }) {
   }, [n])
   return (
     <div className="tour">
-      {hole && <div className="tour-hole" style={{ left: hole.left - 3, top: hole.top - 3, width: hole.width + 6, height: hole.height + 6 }} />}
+      {hole && <div className="tour-hole" style={{ left: hole.left, top: hole.top, width: hole.width, height: hole.height }} />}
       <div className="tour-box" role="dialog" aria-modal="true" aria-label={t(s.title)} ref={box} style={pos ?? { visibility: 'hidden' }}>
         <h2>{t(s.title)}</h2>
         <p>{t(s.text, keyLabel('file.save'), keyLabel('run.buildRun'))}</p>

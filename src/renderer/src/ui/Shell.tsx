@@ -251,7 +251,13 @@ export function Tabs() {
   const docs = useApp((s) => s.docs)
   const active = useApp((s) => s.active)
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => { box.current?.querySelector('.tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }, [active, docs.length])
+  // The open file's tab stays in view, also when the window or a panel changes its width.
+  useEffect(() => {
+    if (!box.current) return
+    const ro = new ResizeObserver(() => box.current?.querySelector('.tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
+    ro.observe(box.current)
+    return () => ro.disconnect()
+  }, [active, docs.length])
   if (!docs.length) return null
   const names = docs.map((d) => basename(d.path))
   const move = (from: string, to: string) => set((s) => {

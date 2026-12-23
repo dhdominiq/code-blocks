@@ -36,7 +36,7 @@ const one = async (lang) => {
   await page.locator('.bottom button', { hasText: T('Dodaj test', 'Add test') }).click(); const boxes = page.locator('.test-io textarea')
   for (const [i, v] of ['2 3', '5', '10 -4', '6'].entries()) await boxes.nth(i).fill(v)
   await page.locator('.bottom button', { hasText: T('Sprawdź wszystkie', 'Check all') }).click(); await wait(4000); await shot('tests')
-  await send('command', 'file.closeAll'); await send('command', 'view.bottom'); await size(1280, 900); await send('command', 'exam.open'); await wait(300); await page.locator('[data-task]').first().click(); await wait(1200); await shot('exam')
+  await send('command', 'file.closeAll'); await send('command', 'view.bottom'); await size(1280, 940); await send('command', 'exam.open'); await wait(300); await page.locator('[data-task]').first().click(); await wait(1200); await shot('exam')
   await send('command', 'file.settings'); await wait(500); await page.locator('.settings').screenshot({ path: path.join(root, `settings-${lang}.png`) }); await page.keyboard.press('Escape')
   await send('command', 'file.quick'); await wait(500); await page.keyboard.press('ControlOrMeta+s'); await page.locator('[data-save=name]').fill(T('powitanie', 'hello'))
   await page.evaluate((d) => { document.querySelector('[data-save=dir]').value = d }, T('/Users/ania/Moje programy', '/Users/ann/My programs')) // not the temporary folder of this script

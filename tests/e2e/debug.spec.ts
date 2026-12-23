@@ -47,3 +47,17 @@ test('a crash shows the guilty line', async ({ ide }) => {
   await ide.page.click('[data-cmd="debug.stop"]')
   await expect.poll(() => ide.state((s) => s.debug)).toBe('off')
 })
+
+test('the smallest window: nothing cut off while debugging, the open tab in view', async ({ ide }) => {
+  await ide.start()
+  for (const n of ['pierwszy.cpp', 'drugi.cpp', 'trzeci.cpp', 'd.cpp']) await ide.openAndWait(ide.write(n, P))
+  await ide.line(13)
+  await ide.page.keyboard.press('F5')
+  await ide.page.keyboard.press('F8')
+  await expect.poll(() => ide.state((s) => s.debug), { timeout: 40000 }).toBe('paused')
+  await ide.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(820, 540))
+  await expect.poll(() => ide.page.evaluate(() => innerWidth)).toBe(820)
+  const cut = () => ide.page.evaluate(() => ['.bottom-tabs button', '.side-tabs button', '.tab.active'].flatMap((q) => [...document.querySelectorAll<HTMLElement>(q)]
+    .filter((e) => { const r = e.getBoundingClientRect(), p = e.parentElement!.getBoundingClientRect(); return r.right > p.right + 1 || r.left < p.left - 1 || e.scrollWidth > e.clientWidth + 1 }).map((e) => e.innerText || e.title)))
+  await expect.poll(cut).toEqual([])
+})

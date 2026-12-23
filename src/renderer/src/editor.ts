@@ -306,7 +306,7 @@ export function createEditor(el: HTMLElement): () => void {
     folding: true, scrollBeyondLastLine: false, padding: { top: 12, bottom: 12 }, smoothScrolling: true, cursorSmoothCaretAnimation: 'off', bracketPairColorization: { enabled: true },
     guides: { bracketPairs: false, indentation: true }, autoClosingBrackets: 'languageDefined', autoIndent: 'full', formatOnType: false, contextmenu: false, mouseWheelZoom: false, fixedOverflowWidgets: true,
     lineNumbersMinChars: 3, stickyScroll: { enabled: false }, occurrencesHighlight: 'singleFile', unicodeHighlight: { ambiguousCharacters: false }, 'semanticHighlighting.enabled': true,
-    renderLineHighlight: 'line', overviewRulerBorder: false, copyWithSyntaxHighlighting: true, linkedEditing: false
+    renderLineHighlight: 'line', overviewRulerBorder: false, hideCursorInOverviewRuler: true, copyWithSyntaxHighlighting: true, linkedEditing: false
   })
   const ed = editor
   ed.onMouseDown((e) => {

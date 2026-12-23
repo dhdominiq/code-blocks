@@ -20,3 +20,4 @@
 - CePlus jest open source (GPL-3.0, publiczne repo). Ma to być widać na stronie głównej, w stopce i w README.
 - Regułę `@view-transition` trzymać w `<style>` w nagłówku każdej podstrony: z pliku CSS przeglądarka wczytuje ją czasem za późno i przejście nie działa.
 - Poradnik (`docs/guide.html`) ma być prosty i bardzo zrozumiały: krótkie zdania, zwykłe słowa, nazwy przycisków i skróty dokładnie takie jak w programie (`src/renderer/src/commands.ts`). Zdjęcia robi `tools/film/shots.cjs`.
+- W najmniejszym oknie (820×540) nic nie może być ucięte, także przy debugowaniu: panele ustępują miejsca edytorowi, karta otwartego pliku jest zawsze widoczna. Pilnuje tego test w `tests/e2e/debug.spec.ts`. Edytor bez kreski kursora przy prawym brzegu.
