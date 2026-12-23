@@ -198,7 +198,8 @@ test('the chosen folder is where the work is saved, also after the next start', 
   await page.keyboard.press('ControlOrMeta+s')
   await expect(page.locator('[data-save=dir]')).toHaveValue(dir)
   await ide.saveAs('pierwszy')
-  expect(fs.existsSync(path.join(dir, 'pierwszy.cpp'))).toBe(true)
+  // The window closes first, the file is written a moment later.
+  await expect.poll(() => fs.existsSync(path.join(dir, 'pierwszy.cpp'))).toBe(true)
   // A file from a folder inside does not move the work elsewhere.
   await ide.openAndWait(ide.write(path.join('Moje programy', 'Lekcja 1', 'a.cpp'), 'int main() {}\n'))
   expect(await ide.state((s) => s.folder)).toBe(dir)
