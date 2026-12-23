@@ -124,6 +124,7 @@ const T = {
   'exam.open': ['Zadania maturalne', 'Exam tasks'], 'exam.start': ['Próbna matura…', 'Mock exam…'], 'exam.finish': ['Zakończ i sprawdź…', 'Finish and check…'],
   space: ['Spacja', 'Space'], updateReady: ['Jest nowa wersja: CePlus {0}', 'A new version is ready: CePlus {0}'], updateGet: ['Zainstaluj', 'Install'], updateShort: ['Zainstaluj wersję {0}', 'Install version {0}'], updateLoading: ['Pobieranie {0}%', 'Downloading {0}%'],
   updateStarted: ['Pobieram CePlus {0}. Potem program sam uruchomi się ponownie.', 'Downloading CePlus {0}. The program will then restart by itself.'],
+  updateStartedWin: ['Pobieram CePlus {0}. Potem program zamknie się i po minucie lub dwóch uruchomi ponownie.', 'Downloading CePlus {0}. The program will then close and start again after a minute or two.'],
   updateWaits: ['CePlus {0} jest gotowy do instalacji', 'CePlus {0} is ready to install'], updateRestart: ['Uruchom ponownie', 'Restart'],
   updateByHand: ['Tę wersję programu trzeba zaktualizować ze strony', 'This copy of the program has to be updated from the web page'],
   updateFailed: ['Nie udało się zainstalować nowej wersji. Obecna działa dalej.', 'The new version could not be installed. This one still works.'], updateWeb: ['Otwórz stronę', 'Open web page'],

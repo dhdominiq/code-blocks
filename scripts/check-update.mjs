@@ -67,8 +67,16 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r))
 const env = { CEPLUS_USER_DATA: home, CEPLUS_UPDATES: `http://127.0.0.1:${server.address().port}/latest` }
 const args = ['--remote-debugging-port=9377', ...(os === 'linux' ? ['--no-sandbox'] : [])]
 // On a Mac started like from the Finder, so that the system judges the program itself and not this script.
-if (os === 'darwin') execFileSync('open', ['-n', ...Object.entries(env).flatMap(([k, v]) => ['--env', `${k}=${v}`]), target, '--args', ...args])
-else spawn(exe, args, { env: { ...process.env, ...env, ...(os === 'linux' ? { APPIMAGE: target } : {}) }, detached: true, stdio: 'ignore' }).unref()
+async function launch() {
+  if (os === 'darwin') execFileSync('open', ['-n', ...Object.entries(env).flatMap(([k, v]) => ['--env', `${k}=${v}`]), target, '--args', ...args])
+  else spawn(exe, args, { env: { ...process.env, ...env, ...(os === 'linux' ? { APPIMAGE: target } : {}) }, detached: true, stdio: 'ignore' }).unref()
+  let browser
+  await until('the window', async () => (browser = await chromium.connectOverCDP('http://127.0.0.1:9377').catch(() => null)), 60)
+  let page
+  await until('the page', () => (page = browser.contexts()[0]?.pages()[0]), 30)
+  await page.locator('.status .update').waitFor({ timeout: 30000 })
+  return page
+}
 
 const running = () => {
   try {
@@ -79,13 +87,9 @@ const running = () => {
   } catch { return [] }
 }
 try {
-  let browser
-  await until('the window', async () => (browser = await chromium.connectOverCDP('http://127.0.0.1:9377').catch(() => null)), 60)
-  let page
-  await until('the page', () => (page = browser.contexts()[0]?.pages()[0]), 30)
+  let page = await launch()
   say('old version open')
   const button = page.locator('.status .update')
-  await button.waitFor({ timeout: 30000 })
   assert.equal(await button.innerText(), `Zainstaluj wersję ${version}`)
 
   await button.click()
@@ -94,9 +98,26 @@ try {
   say('damaged download refused, old version still works')
 
   damaged = false
+  if (os === 'win32') {
+    // A file held by another program: the installer has to give up and start the old version again.
+    const held = path.join(target, 'resources/mingw/bin/gdb.exe')
+    const holder = spawn('powershell', ['-NoProfile', '-Command', `$f = [IO.File]::Open('${held}', 'Open', 'Read', 'None'); 'held'; Start-Sleep 600`])
+    await new Promise((r) => holder.stdout.once('data', r))
+    const first = running()
+    await button.click()
+    await until('the end of the program', () => !first.some((p) => running().includes(p)))
+    await until('the old program again', () => running().length, 240)
+    holder.kill()
+    assert.equal(state(), before, 'a busy file changes nothing')
+    say('busy file: the old version is back')
+    for (const p of running()) try { process.kill(Number(p)) } catch { /* already gone */ }
+    await until('the end of the old program', () => !running().length)
+    await sleep(2000)
+    page = await launch()
+  }
   const old = running()
   assert.ok(old.length)
-  await button.click()
+  await page.locator('.status .update').click()
   await until('the end of the old program', () => !old.some((p) => running().includes(p)))
   say('old version closed')
   // The Windows installer first removes the old version, file by file; what it is doing shows when it gets stuck.

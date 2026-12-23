@@ -957,7 +957,7 @@ export async function getUpdate() {
   const v = get().update
   if (!v || get().updating !== null) return
   set({ updating: 0 })
-  toast(t('updateStarted', v))
+  toast(t(isWin ? 'updateStartedWin' : 'updateStarted', v))
   try {
     if (!(await api.prepareUpdate(v))) {
       toast(t('updateByHand'))
